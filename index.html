@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIV.version</title>
+<style>
+  :root {
+    --fond-bouton: rgba(14, 16, 14, 0.62);
+    --fond-survol: rgba(30, 34, 28, 0.82);
+    --liseré: rgba(225, 215, 185, 0.55);
+    --texte: #ece4cf;
+    --texte-doux: #bfb59c;
+    --accent: #d9a441;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #000; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--texte); }
+
+  /* Fond plein écran, centré : le centre de l'image reste toujours au centre de l'écran */
+  #fond {
+    position: fixed; inset: 0;
+    background: url("img/accueil/fond-ecran-1.webp") center center / cover no-repeat;
+    transform-origin: 50% 50%;
+    transition: transform 1.4s cubic-bezier(.55,0,.25,1), filter 1.4s;
+  }
+  body.zoom #fond { transform: scale(1.6); filter: brightness(.75); }
+
+  /* Léger assombrissement en bas pour la lisibilité des boutons */
+  #voile {
+    position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);
+    transition: opacity .6s;
+  }
+
+  /* Place réservée au titre (vide pour l'instant) */
+  #titre { position: fixed; top: 4vh; left: 0; right: 0; height: 14vh; }
+
+  #menu {
+    position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%);
+    display: flex; gap: 2.2vw; align-items: flex-start;
+    transition: opacity .5s;
+  }
+  body.zoom #menu, body.zoom #voile { opacity: 0; pointer-events: none; }
+
+  .mode { display: flex; flex-direction: column; align-items: center; width: 15.5rem; }
+  .bouton {
+    width: 100%; padding: .95rem 1rem .8rem;
+    background: var(--fond-bouton); color: var(--texte);
+    border: 1px solid var(--liseré); border-radius: 4px;
+    backdrop-filter: blur(3px);
+    cursor: pointer; text-align: center;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .bouton:hover { background: var(--fond-survol); border-color: var(--texte); transform: translateY(-2px); }
+  .bouton .nom { display: block; font-size: 1.35rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+  .bouton .expl { display: block; margin-top: .35rem; font-size: .85rem; color: var(--texte-doux); letter-spacing: .02em; }
+  .mode.actif > .bouton { border-color: var(--accent); background: var(--fond-survol); }
+  .mode.actif > .bouton .nom { color: var(--accent); }
+
+  /* Sous-choix Créer / Rejoindre, dépliés sous Wargame ou Duel */
+  .sous { width: 92%; overflow: hidden; max-height: 0; opacity: 0; transition: max-height .35s, opacity .35s, margin .35s; }
+  .mode.actif .sous { max-height: 8rem; opacity: 1; margin-top: .5rem; }
+  .sous button {
+    display: block; width: 100%; margin-top: .35rem; padding: .55rem;
+    background: rgba(14,16,14,.7); color: var(--texte);
+    border: 1px solid rgba(225,215,185,.35); border-radius: 3px;
+    font-size: .95rem; letter-spacing: .06em; cursor: pointer;
+  }
+  .sous button:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Cadre Rejoindre */
+  #cadre-rejoindre {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.45);
+  }
+  #cadre-rejoindre.visible { display: flex; }
+  .cadre {
+    background: rgba(18,20,17,.92); border: 1px solid var(--liseré); border-radius: 5px;
+    padding: 1.6rem 1.8rem; width: 22rem; text-align: center;
+  }
+  .cadre h2 { font-size: 1.05rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; margin-bottom: .4rem; }
+  .cadre p { font-size: .85rem; color: var(--texte-doux); margin-bottom: 1rem; }
+  .cadre input {
+    width: 100%; padding: .6rem; font-size: 1.3rem; letter-spacing: .3em; text-align: center; text-transform: uppercase;
+    background: #0c0d0b; color: var(--texte); border: 1px solid var(--liseré); border-radius: 3px;
+  }
+  .cadre .actions { display: flex; gap: .6rem; margin-top: 1rem; }
+  .cadre .actions button {
+    flex: 1; padding: .55rem; border-radius: 3px; cursor: pointer; font-size: .95rem;
+    background: transparent; color: var(--texte); border: 1px solid rgba(225,215,185,.35);
+  }
+  .cadre .actions button.valider { border-color: var(--accent); color: var(--accent); }
+
+  /* Repère de maquette : arrivée sur l'écran 2 */
+  #suite {
+    position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%);
+    display: none; text-align: center;
+    background: rgba(14,16,14,.75); border: 1px dashed var(--liseré); border-radius: 4px; padding: .9rem 1.4rem;
+  }
+  body.suite #suite { display: block; animation: apparait .6s 1.2s both; }
+  #suite button { margin-top: .6rem; padding: .4rem .9rem; background: transparent; color: var(--texte); border: 1px solid var(--liseré); border-radius: 3px; cursor: pointer; }
+  @keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+
+
+  /* ===== Écran 2 : choix du camp ===== */
+  #camps { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.8s ease-in-out; }
+  body.ecran2 #camps { opacity: 1; pointer-events: auto; transition-delay: 1.1s; }
+  .camp {
+    position: absolute; top: 44%; transform: translate(-50%, -50%);
+    width: 21vw; max-width: 340px; aspect-ratio: 1 / 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; background: none; border: 0; color: var(--texte);
+  }
+  .camp.fr { left: 24%; --lueur: 120, 170, 255; --lueur2: 255, 80, 80; }
+  .camp.ru { left: 76%; --lueur: 255, 190, 70; --lueur2: 255, 70, 40; }
+  /* rayons tournants derrière le symbole */
+  .camp .rayons {
+    position: absolute; inset: -38%; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(var(--lueur), .30) 0 4deg, rgba(var(--lueur), 0) 4deg 15deg);
+    -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%);
+            mask: radial-gradient(circle, #000 18%, transparent 68%);
+    animation: tourne 40s linear infinite; transition: opacity .4s; opacity: .7;
+  }
+  .camp .halo {
+    position: absolute; inset: -12%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--lueur), .55) 0%, rgba(var(--lueur), .18) 40%, rgba(var(--lueur), 0) 70%);
+    animation: pulse 3.2s ease-in-out infinite;
+  }
+  .camp img {
+    position: relative; max-width: 100%; max-height: 100%;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 18px rgba(var(--lueur), .9)) drop-shadow(0 0 40px rgba(var(--lueur2), .45));
+    transition: transform .35s, filter .35s;
+  }
+  .camp.ru img { max-height: 92%; }
+  .camp .nom-camp {
+    position: absolute; bottom: -3.2rem; white-space: nowrap;
+    font-size: 1.15rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600;
+    text-shadow: 0 0 10px rgba(var(--lueur), .9), 0 2px 4px #000;
+  }
+  .camp:hover img { transform: scale(1.08);
+    filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 28px rgba(var(--lueur), 1)) drop-shadow(0 0 70px rgba(var(--lueur2), .7)); }
+  .camp:hover .rayons { opacity: 1; animation-duration: 14s; }
+  .camp.elu img { transform: scale(1.3); transition: transform 1.6s cubic-bezier(.2,.7,.2,1), filter 1.6s;
+    filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 34px rgba(var(--lueur), 1)) drop-shadow(0 0 80px rgba(var(--lueur2), .8)); }
+  .camp.elu .halo { animation: none; transform: scale(1.7); opacity: 1; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+  #camps.choisi .camp:not(.elu) { opacity: .12; filter: grayscale(1); transition: opacity 1.2s ease-out, filter 1.2s; }
+  #retour-camp {
+    position: absolute; left: 1.5rem; bottom: 1.5rem; padding: .45rem .9rem;
+    background: rgba(14,16,14,.7); color: var(--texte-doux); border: 1px solid rgba(225,215,185,.35); border-radius: 3px; cursor: pointer;
+  }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { opacity: .65; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.05); } }
+
+
+  /* ===== Écran 3 : choix du champ de bataille (carte de l'Europe en traits de lumière, comme Raspoutitsa) ===== */
+  /* voile de nuit qui tombe en fondu sur la bataille (plus fluide qu'un filtre sur l'image) */
+  #nuit { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease-in-out;
+    background: radial-gradient(ellipse 80% 75% at 55% 55%, rgba(5,7,10,.72), rgba(5,7,10,.86) 75%, rgba(5,7,10,.94)); }
+  body.ecran3 #nuit { opacity: 1; }
+  #carte-europe { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none;
+    transform: scale(1.08); transition: opacity 1.4s ease-out, transform 2.2s cubic-bezier(.2,.7,.2,1); }
+  body.ecran3 #carte-europe { opacity: 1; transform: none; pointer-events: auto; transition-delay: .7s; }
+  #carte-europe .co { fill: none; stroke: #ffe9b0; stroke-width: 1.3; stroke-linejoin: round; opacity: .85; filter: url(#lueur); }
+  #carte-europe .fr { fill: none; stroke: #ffe9b0; stroke-width: .8; stroke-dasharray: 3 3; opacity: .45; }
+  #carte-europe g.vue { transition: transform 1.3s cubic-bezier(.55,0,.25,1); }
+  .zone { cursor: pointer; outline: none; }
+  .zone polygon.cadre { fill: url(#neutre-fond); fill-opacity: .16; stroke: url(#neutre-trait); stroke-width: 2.6; stroke-dasharray: 8 5;
+    filter: url(#lueur); vector-effect: non-scaling-stroke; transition: fill-opacity .25s, stroke-width .25s; }
+  .zone .onde { fill: none; stroke: url(#neutre-trait); stroke-width: 1.5; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center;
+    animation: onde 2.6s ease-out infinite; }
+  .zone text { font: 600 17px/1 "Segoe UI", Roboto, Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; fill: #fff;
+    paint-order: stroke; stroke: rgba(0,0,0,.9); stroke-width: 5px; text-anchor: middle; }
+  .zone line { stroke: #c9b8ff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  /* le nom de la zone n'apparaît qu'au survol */
+  .zone text, .zone line { opacity: 0; transition: opacity .25s; }
+  .zone:hover text, .zone:hover line, .zone:focus-visible text, .zone:focus-visible line { opacity: 1; }
+  .zone:hover polygon.cadre, .zone:focus-visible polygon.cadre { fill-opacity: .38; stroke-width: 3.8; }
+  @keyframes onde { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+  #titre-ecran3 { position: fixed; top: 6vh; left: 0; right: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity .8s;
+    font-size: 1.5rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; text-shadow: 0 0 14px rgba(255,233,176,.6), 0 2px 4px #000; }
+  #titre-ecran3 small { display: block; margin-top: .6rem; font-size: .8rem; letter-spacing: .14em; color: var(--texte-doux); font-weight: 400; text-transform: none; }
+  body.ecran3 #titre-ecran3 { opacity: 1; transition: opacity 1.2s; transition-delay: 1.6s; }
+  #retour-carte { position: fixed; left: 1.5rem; bottom: 1.5rem; padding: .45rem .9rem; display: none;
+    background: rgba(14,16,14,.7); color: var(--texte-doux); border: 1px solid rgba(225,215,185,.35); border-radius: 3px; cursor: pointer; }
+  body.ecran3 #retour-carte { display: block; }
+  #carte-europe.zoome text, #carte-europe.zoome line, #carte-europe.zoome .onde { opacity: 0; transition: opacity .3s; }
+  #carte-europe.zoome .co, #carte-europe.zoome .fr { opacity: .25; transition: opacity 1s; }
+  #carte-europe.zoome .cadre { fill-opacity: .5; }
+  #carte-europe.zoome .zone text, #carte-europe.zoome .zone line { opacity: 0 !important; }
+  body.zoomcarte #titre-ecran3, body.zoomcarte #retour-carte { opacity: 0; transition: opacity .3s; transition-delay: 0s; }
+
+
+  /* ===== Écran 4 (Français) : choix de la DIV, devant les Invalides ===== */
+  #fond-fr { position: fixed; inset: 0; opacity: 0; pointer-events: none;
+    background: url("img/accueil/fond-ecran-4-fr.webp") center / cover no-repeat;
+    transform: scale(1.06); transition: opacity 1.6s ease-in-out, transform 6s ease-out; }
+  body.ecran4fr #fond-fr { opacity: 1; transform: none; }
+  #divs-fr { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1.4s ease-in-out; }
+  body.ecran4fr #divs-fr { opacity: 1; pointer-events: auto; transition-delay: 1s; }
+  .div { position: absolute; top: 58%; transform: translate(-50%, -50%); width: 15vw; max-width: 250px; aspect-ratio: 3 / 4;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; background: none; border: 0; color: var(--texte);
+    --lueur: 90, 160, 255; }
+  .div.d1 { left: 20%; } .div.d3 { left: 80%; }
+  .div .rayons { position: absolute; inset: -30%; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(var(--lueur), .22) 0 4deg, rgba(var(--lueur), 0) 4deg 15deg);
+    -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%); mask: radial-gradient(circle, #000 18%, transparent 66%);
+    animation: tourne 45s linear infinite; opacity: .55; transition: opacity .4s; }
+  .div .halo { position: absolute; inset: -6%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--lueur), .42) 0%, rgba(var(--lueur), .14) 42%, rgba(var(--lueur), 0) 70%);
+    animation: pulse 3.4s ease-in-out infinite; }
+  .div img { position: relative; max-width: 100%; max-height: 100%;
+    filter: drop-shadow(0 0 4px rgba(220,235,255,.8)) drop-shadow(0 0 14px rgba(var(--lueur), .8)) drop-shadow(0 0 30px rgba(var(--lueur), .35));
+    transition: transform .35s, filter .35s; }
+  .div .nom-camp { position: absolute; bottom: -2.8rem; white-space: nowrap; font-size: 1.1rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600;
+    text-shadow: 0 0 10px rgba(var(--lueur), .9), 0 2px 4px #000; }
+  .div:hover img { transform: scale(1.07);
+    filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 22px rgba(var(--lueur), 1)) drop-shadow(0 0 50px rgba(var(--lueur), .6)); }
+  .div:hover .rayons { opacity: .9; animation-duration: 16s; }
+  .div.elu img { transform: scale(1.25); transition: transform 1.6s cubic-bezier(.2,.7,.2,1), filter 1.6s;
+    filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 30px rgba(var(--lueur), 1)) drop-shadow(0 0 70px rgba(var(--lueur), .7)); }
+  .div.elu .halo { animation: none; transform: scale(1.6); opacity: 1; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+  #divs-fr.choisi .div:not(.elu) { opacity: .12; filter: grayscale(1); transition: opacity 1.2s ease-out, filter 1.2s; }
+  .div .nom-camp sup { text-transform: none; font-size: .62em; letter-spacing: .06em; vertical-align: .7em; line-height: 0; margin-left: -.24em; margin-right: .05em; }
+  #titre-ecran4 { position: fixed; top: 6vh; left: 0; right: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1s;
+    font-size: 1.5rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; text-shadow: 0 0 14px rgba(90,160,255,.7), 0 2px 6px #000; }
+  body.ecran4fr #titre-ecran4 { opacity: 1; transition: opacity 1.2s; transition-delay: 1.8s; }
+  #retour-div, #retour-div-ru { position: absolute; left: 1.5rem; bottom: 1.5rem; padding: .45rem .9rem;
+    background: rgba(14,16,14,.7); color: var(--texte-doux); border: 1px solid rgba(225,215,185,.35); border-radius: 3px; cursor: pointer; }
+
+
+  /* ===== Écran 5 (Français) : constitution de la division ===== */
+  #fond-ville { position: fixed; inset: 0; opacity: 0; pointer-events: none; background: center / cover no-repeat;
+    transform: scale(1.05); transition: opacity 1.6s ease-in-out, transform 8s ease-out; }
+  body.ecran5fr #fond-ville { opacity: 1; transform: none; }
+  /* l'insigne devient un filigrane derrière le panneau, côté gauche (zone calme de l'image) */
+  #insigne-ville { position: fixed; left: calc(2.5vw + min(27vw, 425px)); top: 50%; height: 70vh; transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
+    transition: opacity 2s ease-in-out; z-index: 3; }
+  body.ecran5fr #insigne-ville { opacity: .09; transition-delay: .8s; }
+  #constitution { position: fixed; top: 2.5vh; max-height: 95vh; left: 2.5vw; width: min(56vw, 880px); z-index: 2;
+    background: rgba(8, 12, 20, .72); border: 1px solid rgba(150,180,230,.25); border-radius: 6px; backdrop-filter: blur(4px);
+    padding: 1.1rem 1.4rem 1rem; overflow-y: auto; opacity: 0; pointer-events: none; transform: translateX(-30px);
+    transition: opacity 1.2s ease-out, transform 1.2s ease-out; color: var(--texte); }
+  body.ecran5fr #constitution { opacity: 1; transform: none; pointer-events: auto; transition-delay: 1.2s; }
+  #constitution h2 { font-size: 1.35rem; letter-spacing: .24em; text-transform: uppercase; font-weight: 600; text-align: center;
+    text-shadow: 0 0 12px rgba(90,160,255,.6); margin-bottom: .3rem; }
+  #constitution h2 sup, .sup { text-transform: none; font-size: .6em; letter-spacing: .04em; vertical-align: .7em; line-height: 0; }
+  #constitution .aide { text-align: center; font-size: .85rem; color: var(--texte-doux); margin-bottom: .7rem; }
+  .brigade { border: 1px solid rgba(150,180,230,.18); border-radius: 5px; padding: .6rem .8rem .5rem; margin-bottom: .7rem; background: rgba(20,30,50,.35); }
+  .brigade .tete { display: flex; align-items: baseline; gap: .8rem; margin-bottom: .55rem; }
+  .brigade .nom-bde { font-size: 1.05rem; font-weight: 700; letter-spacing: .08em; }
+  .brigade .type { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; padding: .18rem .55rem; border-radius: 3px;
+    border: 1px solid rgba(110,170,255,.6); color: #b8d4ff; transition: background .4s, color .4s, border-color .4s; }
+  .brigade .type.blindee { background: rgba(110,170,255,.25); color: #fff; border-color: #8fc0ff; }
+  .brigade .regle { margin-left: auto; font-size: .75rem; color: var(--texte-doux); }
+  .brigade .regle .cadenas { margin-right: .3rem; }
+  .regts { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+  .regts.fixe { grid-template-columns: repeat(4, 1fr); }
+  .regt { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .15rem;
+    padding: .45rem .3rem .35rem; border-radius: 4px; border: 1px solid rgba(150,180,230,.3); background: rgba(30,45,75,.55);
+    color: var(--texte); font: inherit; cursor: pointer; transition: opacity .5s, filter .5s, border-color .25s, background .25s, transform .25s; }
+  .regt:hover { border-color: #8fc0ff; background: rgba(45,70,115,.7); transform: translateY(-2px); }
+  .fixe .regt { cursor: default; } .fixe .regt:hover { transform: none; border-color: rgba(150,180,230,.3); background: rgba(30,45,75,.55); }
+  .regt svg { width: 46px; height: 31px; }
+  .regt .n { font-weight: 700; font-size: .92rem; }
+  .regt .g, .regt .m { font-size: .7rem; color: var(--texte-doux); line-height: 1.2; }
+  .regt .ecarte-lbl { position: absolute; top: -.55rem; left: 50%; transform: translateX(-50%); padding: .05rem .45rem; border-radius: 2px; background: #3a2a12;
+    border: 1px solid #ffcf8f; font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: #ffcf8f; opacity: 0; transition: opacity .4s; }
+  .regt.ecarte { opacity: .45; border-style: dashed; }
+  .regt.ecarte > svg, .regt.ecarte > .n, .regt.ecarte > .g, .regt.ecarte > .m { filter: grayscale(1); opacity: .6; }
+  .regt.ecarte .ecarte-lbl { opacity: 1; }
+  #bats { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .regt.ecarte:hover { opacity: .7; }
+  .organiques { margin-top: .45rem; font-size: .72rem; color: var(--texte-doux); opacity: .75; }
+  .zarr { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .3rem 0 .9rem; padding: .6rem .8rem;
+    border: 1px solid rgba(150,180,230,.18); border-radius: 5px; background: rgba(20,30,50,.35); }
+  .zarr .titre-zarr { font-weight: 700; letter-spacing: .08em; margin-right: .4rem; }
+  .bat { display: flex; align-items: center; gap: .35rem; padding: .25rem .55rem .25rem .35rem; border-radius: 3px; background: rgba(30,45,75,.55); font-size: .82rem; }
+  .bat svg { width: 18px; height: 20px; }
+  .bat.flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { 0% { background: rgba(255,207,143,.6); } 100% { background: rgba(30,45,75,.55); } }
+  .appuis { font-size: .78rem; line-height: 1.45; color: #d9dfea; margin-bottom: .8rem; }
+  .valider { display: block; margin: 0 auto; padding: .75rem 2.4rem; font: inherit; font-size: 1rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600;
+    color: #fff; background: rgba(40,90,180,.85); border: 1px solid #8fc0ff; border-radius: 4px; cursor: pointer; box-shadow: 0 0 18px rgba(90,160,255,.45); transition: filter .2s, transform .2s; }
+  .valider:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  #retour-constitution { position: fixed; right: 1.5rem; bottom: 1.5rem; padding: .45rem .9rem; display: none;
+    background: rgba(14,16,14,.7); color: var(--texte-doux); border: 1px solid rgba(225,215,185,.35); border-radius: 3px; cursor: pointer; }
+  body.ecran5fr #retour-constitution { display: block; }
+
+
+  /* ===== Écran 4 (Russes) : choix de la DIV, devant le ministère de la Défense ===== */
+  #fond-ru { position: fixed; inset: 0; opacity: 0; pointer-events: none;
+    background: url("img/accueil/fond-ecran-4-ru.webp") center / cover no-repeat;
+    transform: scale(1.06); transition: opacity 1.6s ease-in-out, transform 6s ease-out; }
+  body.ecran4ru #fond-ru { opacity: 1; transform: none; }
+  #divs-ru { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1.4s ease-in-out; }
+  body.ecran4ru #divs-ru { opacity: 1; pointer-events: auto; transition-delay: 1s; }
+  #divs-ru .div { --lueur: 255, 70, 60; top: 60%; }
+  #divs-ru .div.d2 { left: 18%; } #divs-ru .div.d42 { left: 82%; }
+  #divs-ru .div .nom-camp { white-space: nowrap; font-size: 1rem; letter-spacing: .2em; text-align: center; line-height: 1.6; bottom: -3.6rem; }
+  #divs-ru .div .nom-camp small { display: block; font-size: .8em; letter-spacing: .2em; color: #ffd2c8; }
+  #divs-ru.choisi .div:not(.elu) { opacity: .12; filter: grayscale(1); transition: opacity 1.2s ease-out, filter 1.2s; }
+  #titre-ecran4ru { position: fixed; top: 6vh; left: 0; right: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1s;
+    font-size: 1.5rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; text-shadow: 0 0 14px rgba(255,80,60,.6), 0 2px 6px #000; }
+  body.ecran4ru #titre-ecran4ru { opacity: 1; transition: opacity 1.2s; transition-delay: 1.8s; }
+
+  @media (max-width: 820px) {
+    #menu { flex-direction: column; gap: .8rem; bottom: 3vh; }
+    .mode { width: 80vw; }
+  }
+  .lien-page { padding: .45rem 1rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 3px; text-decoration: none; }
+  .lien-page:hover { filter: brightness(1.2); }
+</style>
+</head>
+<body>
+  <div id="fond"></div>
+  <div id="voile"></div>
+  <div id="nuit"></div>
+  <div id="titre"><!-- titre du jeu : plus tard --></div>
+
+  <nav id="menu">
+    <div class="mode" data-mode="wargame">
+      <button class="bouton"><span class="nom">Wargame</span><span class="expl">Deux états-majors et un arbitre</span></button>
+      <div class="sous">
+        <button data-action="creer">Créer une partie</button>
+        <button data-action="rejoindre">Rejoindre une partie</button>
+      </div>
+    </div>
+    <div class="mode" data-mode="duel">
+      <button class="bouton"><span class="nom">Duel</span><span class="expl">Deux joueurs en ligne</span></button>
+      <div class="sous">
+        <button data-action="creer">Créer une partie</button>
+        <button data-action="rejoindre">Rejoindre une partie</button>
+      </div>
+    </div>
+    <div class="mode" data-mode="solo">
+      <button class="bouton"><span class="nom">Solo</span><span class="expl">Contre un général virtuel</span></button>
+    </div>
+  </nav>
+
+  <div id="cadre-rejoindre">
+    <div class="cadre">
+      <h2>Rejoindre une partie</h2>
+      <p id="rejoindre-expl">Saisissez le code donné par celui qui a créé la partie.</p>
+      <input id="code" maxlength="6" placeholder="······" autocomplete="off">
+      <div class="actions">
+        <button id="annuler">Annuler</button>
+        <button class="valider" id="valider">Rejoindre</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="camps">
+    <button class="camp fr" data-camp="bleu" title="Armée de terre française">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Armée de terre" src="img/accueil/embleme-adt.webp">
+      <span class="nom-camp">Armée de Terre</span>
+    </button>
+    <button class="camp ru" data-camp="rouge" title="Forces terrestres russes">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Forces terrestres russes" src="img/accueil/embleme-russe.webp">
+      <span class="nom-camp">Forces Armées Russes</span>
+    </button>
+    <button id="retour-camp">‹ Retour</button>
+  </div>
+
+
+  <div id="titre-ecran3">Choix du champ de bataille</div>
+  <svg id="carte-europe" viewBox="-420 -470 1240 760" preserveAspectRatio="xMidYMid slice" aria-label="Carte de l'Europe : choisissez le champ de bataille">
+    <defs>
+      <linearGradient id="neutre-trait" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8dff"/><stop offset=".5" stop-color="#b07cff"/><stop offset="1" stop-color="#ff4a4a"/></linearGradient>
+      <linearGradient id="neutre-fond" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8dff"/><stop offset="1" stop-color="#ff4a4a"/></linearGradient>
+      <filter id="lueur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g class="vue">
+      <path class="fr" d="M-100,-383 -104,-387 -109,-382M-169,-254 -165,-246M-150,-242 -147,-244 -138,-239M-56,-197 -57,-203M78,-252 84,-252M304,-171 308,-171M299,-168 304,-171M296,-168 299,-168M293,-165 296,-168M291,-161 293,-165M173,-145 184,-145M164,-142 173,-145M185,-146 190,-146M192,-146 211,-143M290,-146 287,-150 290,-161M148,-130 156,-141 162,-142M213,-144 217,-141M238,-144 242,-140M236,-140 238,-144M143,-132 148,-130M141,-127 143,-132M257,-146 263,-138M251,-137 257,-146M223,-140 228,-140 229,-136M231,-141 236,-140M229,-136 231,-141M245,-142 249,-138M242,-140 245,-142M270,-143 274,-142M266,-139 270,-143M280,-145 286,-139M275,-143 280,-145M290,-138 290,-146M559,391 561,393M556,394 559,391M562,393 561,398M563,397 566,398M567,398 569,402M569,402 571,406 568,412M567,412 564,418 567,421M567,421 564,420M561,421 557,427 560,433M187,-263 186,-276M188,-257 192,-263 188,-264M177,-250 183,-257M172,-227 176,-250M170,-226 172,-224M167,-224 170,-226M176,-222 175,-226M162,-219 165,-224M171,-224 174,-221M156,-213 159,-220M150,-210 155,-214M145,-212 147,-210M141,-211 145,-212M131,-210 134,-209M134,-209 137,-210M-58,-100 -58,-106M-54,-105 -53,-101M-52,-101 -49,-97M-65,-98 -59,-100M-78,-91 -74,-95M-84,-88 -82,-91M-89,-85 -87,-88M-92,-87 -89,-85M-99,-84 -96,-85M-103,-78 -100,-84M-108,-83 -103,-78M-102,-72 -108,-83M-100,-66 -102,-72M-98,-55 -102,-63 -101,-66M-93,-48 -98,-55M-79,-34 -92,-49M-72,-28 -77,-34M151,-356 151,-352M151,-352 149,-355M149,-355 144,-351M159,-351 153,-354M139,-350 135,-346M176,-339 160,-351M191,-341 184,-344M195,-342 202,-334 201,-319M192,-342 195,-342M203,-320 212,-310 214,-296M150,-299 155,-291 162,-290M78,-280 97,-293M113,-294 116,-291M108,-292 113,-294M143,-291 149,-297M105,-293 108,-292M100,-292 105,-293M120,-293 125,-292M116,-291 120,-293M131,-293 137,-291M137,-291 140,-293M166,-290 186,-276M-78,-487 -80,-477 -69,-464 -73,-453M-75,-453 -81,-452 -76,-433 -78,-421 -86,-413M-88,-414 -94,-404 -92,-391 -98,-379M-98,-379 -100,-383M-239,-84 -240,-89M-236,-80 -239,-85M-237,-67 -233,-75M-311,-136 -310,-127M-309,-127 -305,-122M-300,-124 -297,-113M-305,-122 -300,-124M-294,-113 -291,-105M-284,-105 -281,-102M-281,-102 -282,-97M-277,-90 -267,-96M-281,-98 -283,-92M-267,-94 -268,-83M-280,-91 -277,-90M-266,-83 -262,-79M-260,-79 -259,-76M-259,-76 -256,-71M-241,-93 -248,-83M-249,-83 -247,-77M-247,-78 -249,-72M581,62 571,63M571,63 569,70M595,63 583,60M583,60 581,62M601,62 597,62M610,63 602,61M635,57 627,56M627,56 621,61M615,62 612,62M621,61 617,61M673,65 667,64 668,60 637,55M637,55 635,57M698,50 693,50M693,50 692,55M692,55 686,53M686,53 673,65M707,53 700,49M728,63 718,60 717,51 710,51M710,51 707,53M91,228 92,209M95,237 91,228M99,243 95,237M104,244 101,242M83,194 81,188M92,209 91,200 85,194M654,108 658,107 659,110M650,115 654,108M627,120 630,120M635,120 637,117M660,109 670,112 670,115M631,119 635,120M645,115 650,115M670,114 673,116M676,114 679,116M673,116 676,114M-246,-68 -249,-72M-237,-67 -240,-69M-240,-69 -246,-68M-632,327 -632,324M706,102 711,100M700,105 703,105M686,114 693,108M682,115 686,114M-162,-246 -152,-242M715,96 721,100M720,101 727,102M728,101 735,104 733,114 750,120M751,120 753,123 751,129M751,129 747,130M747,130 746,133 759,136M735,145 741,150M732,148 735,145M743,148 749,150M755,144 759,151 765,152 768,157M749,150 755,144M129,4 135,-4M103,45 116,13 123,5M98,57 103,44M89,60 91,57M86,62 89,60M83,61 86,62M77,63 83,61M54,-56 61,-49M52,-53 54,-56M47,-49 51,-53M41,-52 44,-48M95,-53 99,-51M88,-47 92,-52M82,-50 85,-48M62,-49 64,-42M71,-46 74,-50M108,-51 116,-44M69,-42 70,-46M66,-43 69,-42M120,-43 125,-42M-470,-321 -480,-312M-485,-313 -486,-310M-484,-309 -489,-307M-491,-308 -495,-307 -490,-296M-473,-298 -470,-288M-477,-296 -473,-298M-482,-290 -478,-295M-489,-295 -486,-291M-470,-289 -470,-283M-43,-104 -44,-99M-35,-96 -40,-104M-29,-94 -34,-97M-25,-92 -27,-95M-22,-90 -23,-93M-13,-87 -17,-92M-2,-84 0,-76M3,-82 -0,-83M-7,-72 -15,-82M14,-72 15,-80M-4,-75 -7,-72M19,-68 15,-73M29,-66 22,-71M23,-70 19,-68M38,-58 34,-66M41,-52 39,-58M104,258 107,252 104,244M95,272 102,258M90,282 88,275 92,272M87,287 88,282M81,286 86,288M117,-18 125,-42M-45,-35 -42,-33M-47,-27 -45,-35M-39,-34 -29,-30M-42,-33 -39,-34M-24,-28 -21,-26M-11,-28 -7,-25M-15,-25 -12,-28M-53,-21 -49,-28M-72,-28 -67,-24M-19,-26 -15,-25M-3,-25 -1,-21M-68,-24 -61,-20M-61,-20 -58,-23M707,245 712,245M699,258 704,255 707,245M716,242 721,243M712,245 716,242M722,242 727,243M741,235 746,235 751,244M736,241 741,235M758,233 762,233M751,244 758,233M-2,11 2,10 0,5 3,-0M-10,8 -5,11M-13,11 -10,8M-12,21 -7,16 -9,13M-14,28 -13,20M-14,35 -12,29M-21,39 -17,34M-239,55 -219,58 -212,52 -212,47 -204,41 -204,49 -195,55 -197,59 -192,65 -183,43 -179,43 -177,50 -168,48 -164,53 -165,43 -161,40 -155,43 -154,32M-167,26 -172,24M-162,32 -167,26M-155,28 -158,30M-154,32 -155,28M-158,30 -162,32M724,149 731,151M721,165 724,149M718,165 721,165M736,197 716,166M739,214 737,196M744,215 741,214M756,227 747,215M762,233 757,226M122,-221 119,-224M131,-210 130,-217 123,-222M-201,-194 -208,-173M-211,-174 -215,-171 -211,-167M-210,-167 -209,-160 -218,-154 -215,-151 -224,-148M-231,-149 -234,-146M-234,-146 -230,-136 -234,-126M-233,-127 -239,-122M-237,-120 -237,-115M-174,24 -174,17M-237,130 -231,117 -239,118 -247,113 -250,102 -243,98 -244,93 -250,89 -252,82 -240,78 -238,73 -245,60 -239,55M219,-504 205,-475 185,-447M723,88 719,88M719,88 715,96M741,90 724,87M67,63 63,62M61,62 54,69M70,62 67,63M54,69 50,68M-6,56 -10,52M8,70 -4,56M21,77 10,70M40,72 36,76M29,76 26,77M-16,44 -17,39M-17,39 -20,39M-11,52 -15,44M272,191 263,186M258,187 256,190M248,192 245,198M242,198 241,202M-112,135 -114,138M-114,138 -112,135M-237,-111 -234,-107 -235,-103M-234,-103 -233,-96M-234,-96 -239,-90M-113,28 -115,34 -105,43M-124,31 -113,28M-142,37 -133,30M-149,33 -148,36M-101,44 -88,48M-83,47 -79,49M-80,52 -87,57 -86,60M-85,59 -81,61M-81,61 -84,68M-81,68 -82,74 -75,80 -77,82M-468,103 -468,100M-461,114 -463,112 -460,106M-455,117 -458,112M-458,112 -461,114M-449,120 -454,117M-446,123 -447,120M-444,127 -446,123M-411,133 -413,138M-434,130 -436,127M-406,136 -409,134M-400,140 -405,136M-430,134 -433,129M-423,136 -425,134M-425,134 -430,134M-395,145 -400,140M-414,138 -417,137M-391,144 -387,146 -388,150M-388,150 -382,157M-357,157 -354,159M-375,155 -369,160M-382,157 -378,155M-366,160 -363,158M-395,147 -394,151M-394,151 -390,150M149,231 152,224M145,232 148,230M136,232 139,233M134,233 136,232M125,241 132,232M116,242 121,243M112,244 116,242M104,244 110,243M113,196 110,201M110,201 105,197M105,197 97,202 95,210M135,190 130,192M130,192 126,191M124,192 120,195M138,131 141,125M141,152 133,140 138,131M144,171 151,160 143,153M137,191 141,186 138,182 140,172M147,200 137,191M154,224 156,210 150,200M37,187 38,192M33,186 21,176M92,166 91,163 96,161M97,162 106,170M91,170 92,166M85,177 90,170M106,170 108,173M109,173 112,178M113,178 118,180M120,180 117,195M85,177 81,180M78,179 78,187M55,153 68,166M68,166 72,168M74,167 85,177M-290,-138 -291,-143M-273,-139 -283,-135M-283,-135 -286,-139M-286,-139 -290,-138M-260,-139 -261,-142M-261,-142 -264,-140M-266,-142 -269,-138M-254,-134 -255,-140M-255,-140 -258,-138M-258,-138 -261,-139M-243,-128 -247,-132M-243,-120 -241,-123M-244,-113 -246,-117 -243,-120M-198,1 -197,-3M-190,-1 -187,2M-180,2 -173,7M-202,1 -199,3M-211,2 -202,1M-216,2 -213,1M-236,-67 -231,-58M-231,-58 -228,-55M-226,-57 -223,-53M-215,-54 -210,-49M-218,-52 -215,-54M-222,-54 -218,-52M-204,-48 -198,-45 -208,-34 -216,-18 -218,0M-174,17 -171,12 -173,7M-174,24 -174,17M-236,6 -232,2M-260,41 -257,30 -232,6M-232,6 -236,6M-242,49 -242,38 -247,36M-247,36 -254,38 -255,41M-255,41 -259,45M-263,45 -260,41M-239,55 -241,51M-653,218 -646,212M-74,-21 -73,-26M-79,-22 -75,-20M-97,-7 -82,-15 -79,-22M-93,8 -98,-7M-112,10 -110,6M-92,12 -92,7M-106,7 -104,10M-104,10 -100,8M-98,9 -94,16M-117,9 -112,10M-125,10 -120,10M-128,12 -125,10M-171,8 -167,6M-160,18 -153,14 -152,8M-149,9 -145,11M-93,16 -92,13M-143,10 -138,16M-134,16 -129,12M-162,10 -161,15M-158,14 -160,18M-21,39 -24,40 -23,46M-23,46 -27,44M-33,45 -36,47M-42,46 -46,46M-38,46 -42,46M-51,47 -54,51M-71,51 -74,50M-63,53 -70,51M-55,52 -58,55M49,157 50,153M50,163 49,156M48,160 50,163M42,171 42,164 48,160M38,187 36,174 40,171M-2,94 -5,97M5,98 1,95M-5,97 -11,96M-11,96 -17,103M-17,103 -24,96M-27,96 -31,106 -29,114M9,99 7,97M20,101 16,98M38,101 30,98M28,100 25,98M25,98 20,101M46,108 41,100M49,107 46,108M-26,114 -23,120M-23,119 -21,125M-21,125 -15,136M-15,136 7,156 7,162 16,171 15,174M53,105 49,107M56,128 52,124 58,106M61,132 57,127M64,135 61,132M62,138 65,135M62,152 57,137M46,71 46,83 51,85 49,90M3,-0 -4,-13 -1,-21M38,-51 41,-52M32,-48 35,-52M23,-35 31,-48M19,-32 22,-35M12,-28 19,-32M5,-30 8,-28M-1,-21 5,-30M86,-22 91,-20M75,-10 79,-20 86,-22M101,-22 103,-20M97,-20 101,-22M104,-20 109,-15M109,-15 115,-17M67,-6 72,-10M56,-4 60,-9M53,-4 56,-4M38,7 42,5 40,1 46,-3M4,-1 13,6M14,6 19,8M29,8 36,7M19,8 26,8M-48,-99 -43,-113 -51,-132 -47,-141 -52,-152 -49,-158 -60,-168 -53,-181 -56,-197M123,-13 121,-17M129,-8 125,-13M135,-4 132,-9M132,-9 129,-8M141,125 150,129 146,133 148,138M248,115 253,116M213,137 227,124 248,115M254,116 257,119M263,118 266,120M257,119 263,118M270,118 274,123 285,125M266,120 270,118M157,135 165,136M148,138 157,135M167,136 179,138M186,135 193,137M179,138 186,135M199,136 210,138M193,137 199,136M285,125 288,124M77,63 89,76M91,75 91,85 100,91M100,90 109,95 106,100 111,103 109,105M107,105 110,108M112,107 115,111M133,108 140,111 140,114M127,116 133,108M119,110 127,116M115,111 119,110M138,113 135,117 141,125M237,215 234,204 238,201M195,213 198,217M183,218 184,215M199,217 203,219M205,217 211,219M167,221 172,221M160,225 164,221M233,217 237,215M226,218 230,216M211,219 216,222M154,224 160,225M223,218 226,218M216,222 221,219M242,202 248,205M249,205 250,214M248,214 243,218 244,230M242,230 239,237M69,183 58,200 61,211M72,190 70,186M227,-22 229,-20M229,-20 232,-16M233,-16 244,1M244,1 257,14M258,14 266,32M266,32 264,49 268,62M267,62 270,67M213,-21 220,-23M206,-11 211,-13 213,-21M141,-9 147,-6M138,-5 141,-9M151,-7 154,-6M182,0 190,-7 205,-11M161,-6 165,-5M167,-5 171,-7M174,-7 182,0M271,67 274,71 283,73M297,63 305,65 306,70M288,71 295,64M285,69 288,71M283,73 285,69M237,-31 240,-34M244,-33 254,-27M233,-28 235,-31M229,-29 233,-28M223,-24 223,-28M259,-28 259,-24M256,-27 259,-28M261,-26 263,-23M264,-26 270,-25 275,-20M263,-23 264,-26M277,-22 281,-19 282,-4M275,-20 277,-22M283,-4 289,1M290,-2 292,8M293,6 294,12M295,12 300,14M303,14 306,25M289,33 287,27M287,27 282,31 285,46 280,48 276,65M306,25 309,27M299,31 294,27M294,27 292,30M304,31 300,27M300,27 299,31M276,65 271,65M134,-203 131,-210M132,-151 130,-153 134,-161 144,-170 142,-184 134,-203M140,-128 139,-148M153,-105 155,-106 142,-120 141,-127M128,-45 126,-59 147,-88 153,-90 155,-95 152,-105M132,-39 128,-45M129,-41 132,-39M213,-297 204,-283M199,-282 195,-283M195,-283 189,-277M204,-283 200,-283M86,-253 98,-247M109,-248 112,-243M104,-247 107,-247M100,-245 104,-247M113,-244 116,-239 114,-234 116,-223M217,-293 214,-296M228,-291 221,-296M221,-296 217,-293M240,-292 231,-295M231,-295 228,-291M242,-285 240,-292M264,-288 255,-293M253,-292 250,-292M250,-292 247,-288M246,-289 242,-285M275,-267 270,-276 268,-287M277,-256 272,-259 274,-267M297,-238 287,-242 278,-256M301,-229 298,-229 298,-238M311,-229 305,-231M305,-231 301,-229M317,-222 312,-229M320,-217 319,-222M313,-208 316,-215M299,-209 304,-206M304,-186 301,-194 293,-201 296,-208M310,-172 303,-186M335,-184 337,-187M349,-189 363,-175M345,-186 349,-189M317,-171 320,-174 321,-182M324,-182 329,-181M332,-181 335,-184M311,-172 313,-170M363,-176 366,-170M365,-170 361,-167 367,-158M368,-159 369,-154M370,-155 374,-155M375,-156 379,-154M379,-154 383,-157M385,-157 390,-152M391,-153 399,-136 405,-132M441,-145 459,-131M435,-139 441,-145M410,-136 419,-133M405,-132 410,-136M426,-132 433,-139M421,-135 426,-132M461,-132 461,-137M463,-138 469,-135M472,-137 480,-133M484,-137 489,-133M480,-133 484,-137M491,-135 501,-131M504,-134 507,-134 506,-130 511,-125 508,-115M501,-131 504,-134M504,-113 509,-109M512,-110 511,-107M509,-107 507,-98M508,-99 513,-97M513,-96 516,-90M517,-90 517,-81M517,-81 516,-73M503,-69 498,-69M498,-69 496,-62M508,-71 503,-69M516,-73 513,-73M495,-62 488,-56 489,-46M490,-46 490,-40M679,116 690,125 691,133M690,133 697,147 707,147M713,143 723,147M709,145 713,143M726,147 729,149M731,151 738,157M739,156 745,162M749,161 756,166 771,163M669,270 689,259 692,252M695,253 699,258M660,271 669,270M619,301 634,293 660,271M590,300 608,303M572,316 590,300M548,315 558,315 561,319M552,336 554,334 548,328 548,315M614,301 619,301M608,303 614,301M566,317 572,316M547,346 546,338M544,353 545,348M538,351 544,353M764,236 762,233M770,244 765,236M781,254 770,244M793,265 783,252M805,267 795,263M795,263 793,265M817,276 814,272M820,296 819,288M821,309 817,304 818,296M815,309 821,309M818,318 815,309M822,332 820,331 822,324 819,317M835,340 823,331M839,341 838,337M838,337 835,340M114,-223 52,-223M699,258 690,280 680,287 683,305M683,305 689,316 689,331 694,346 692,362 647,410M-239,376 -235,375 -236,371M-278,489 -281,478 -280,468 -271,463 -269,457 -256,451 -248,430 -251,427 -251,409 -245,388 -250,385 -240,375M198,-407 194,-411M192,-342 194,-352 199,-354 191,-366 187,-384 194,-404M-550,437 -551,429 -546,417 -547,406 -543,403 -547,397 -543,393 -552,378M490,394 487,395M476,400 472,393M472,393 470,395M470,395 466,395M457,401 453,398M464,396 459,400M485,396 486,399M452,398 457,402M466,396 470,397M473,395 475,401M459,401 462,398M394,20 397,17 415,22 420,20 429,26M475,45 469,35 472,32 469,18M-11,52 -16,50 -17,56 -32,61 -32,74 -42,78 -40,86 -44,88M-44,88 -53,87 -58,79 -64,86 -81,86M50,91 53,93M55,94 59,96 50,98 52,104 49,107M-637,96 -637,93M-646,212 -641,207 -642,203M-642,203 -646,198 -645,189 -648,180 -635,184 -628,175 -630,168 -622,164 -617,147 -618,141 -594,129 -601,123 -599,113 -613,107 -622,111 -632,103 -640,105 -635,98 -637,93 -652,94M-673,264 -671,249 -660,239 -653,240 -649,235 -654,234 -657,223 -653,218" vector-effect="non-scaling-stroke"/>
+      <path class="co" d="M-729,383 -692,375 -668,352 -648,324 -629,326 -633,332 -629,344 -612,359 -598,359 -595,362 -592,360 -582,366 -575,365 -570,360 -570,372 -567,373 -569,368 -565,374 -545,380 -526,376 -519,369 -507,364 -502,367 -493,363 -485,368 -471,357 -450,352 -406,357 -395,351 -380,355 -368,352 -343,358 -330,369 -304,363 -297,358 -283,367 -274,365 -275,361 -270,362 -258,366 -260,370 -256,372 -230,370 -218,362 -203,360 -200,361 -202,365 -201,367 -199,363 -189,367 -193,368 -187,378 -192,380 -188,383 -168,372 -165,380 -176,394 -183,396 -186,405 -183,415 -171,423 -172,434 -169,438 -188,461 -206,473 -205,481 -198,490 -187,491 -188,498M-184,499 -179,494 -175,499M541,439 542,424 546,420 544,409 551,398 544,386 541,369 534,365 534,355 537,348 529,339 538,324 533,317 521,326 524,326 523,330 515,334 495,329 485,340 480,355 476,352 473,359 458,363 449,369 435,366 423,355 403,350 384,350 381,375 375,373 360,382 343,376 342,370 339,371 341,366 336,364 334,369 322,361 321,365 317,363 318,368 312,374 309,373 313,371 309,370 313,366 308,369 302,369 301,372 292,373 300,367 310,367 310,361 314,362 318,357 288,363 287,358 296,357 296,351 292,353 290,347 284,350 284,342 278,340 284,336 283,328 272,328 268,322 264,326 254,321 261,315 257,315 257,307 263,312 266,319 266,314 269,317 278,312 272,313 265,307 274,297 266,296 267,291 259,285 267,274 244,280 245,263 258,246 272,242 277,246 285,245 288,242 282,239 284,238 292,239 290,243 319,238 320,235 311,233 340,222 322,222 314,216 315,214 315,211 315,211 317,208 371,203 374,195 393,176 418,161 453,155 460,148 465,149 463,153 470,159 478,160 489,155 493,162 501,167 510,161 521,166 532,167 538,162 542,166 554,165 579,150 599,151 625,125 630,108 612,81 603,81 593,74 580,76 575,71 568,70 531,50 517,50 503,42 505,45 497,46 487,37 471,35 479,29 475,30 474,27 472,29 474,24 483,26 482,30 491,22 497,23 496,18 492,14 492,20 490,13 495,8 495,-2 498,-4 499,4 499,-7 509,-8 494,-15 492,-13 484,-22 490,-22 495,-28 497,-26 503,-27 498,-28 498,-32 515,-44 517,-48 514,-46 512,-52 496,-43 497,-46 502,-48 502,-50 497,-46 495,-42 491,-40 489,-36 487,-38 476,-35 473,-27 470,-28 463,-21 463,-20 462,-15 459,-19 451,-11 442,-10 434,-1 430,11 426,15 432,4 427,-1 427,6 421,12 428,24 440,36 445,38 451,30 455,32 461,27 471,29 467,33 469,39 455,46 446,44 439,57 425,62 423,70 415,77 400,74 404,71 399,55 372,50 386,34 399,26 395,26 393,19 390,24 384,22 384,19 368,28 350,24 355,19 347,17 346,20 341,15 361,16 367,8 361,12 353,11 349,-1 347,-1 347,-4 345,-6 343,-7 342,-9 342,-7 346,-4 346,-0 350,1 350,11 341,14 342,7 338,8 339,14 325,20 325,25 315,46 310,47 306,56 302,49 303,58 305,57 303,61 307,61 308,66 305,70 307,82 293,90 294,80 289,82 292,88 288,93 291,90 293,90 293,91 288,93 289,99 292,93 287,105 290,133 288,138 280,137 274,145 276,162 272,163 267,172 276,175 290,201 315,208 314,217 304,219 302,216 302,219 292,217 287,222 276,223 271,234 256,244 244,260 244,250 258,240 258,237 240,241 238,233 213,230 205,236 197,233 187,242 177,243 183,250 182,254 186,252 197,262 184,256 179,256 179,260 186,264 187,270 171,260 170,264 180,271 170,271 168,262 156,257 156,248 148,255 150,258 149,269 172,298 168,301 164,302 168,298 160,293 158,298 162,305 165,304 151,311 165,314 167,318 172,317 174,322 180,321 195,332 193,333 196,350 182,337 166,344 171,346 172,353 177,356 178,352 182,359 173,364 170,363 171,359 160,356 176,395 160,383 155,390 156,398 145,376 139,378 138,387 133,384 128,374 131,364 114,348 120,343 121,336 128,337 133,331 162,343 165,341 162,339 172,334 160,333 155,327 153,331 148,326 148,329 136,328 124,333 119,326 117,332 112,332 112,325 106,316 102,316 103,311 111,313 113,309 105,308 104,305 102,308 104,310 102,310 102,311 94,300 87,296 86,288 80,286 76,274 66,268 61,261 66,264 65,256 61,253 63,244 66,244 62,227 65,223 63,221 68,220 67,212 56,209 48,197 40,193 44,193 43,190 39,193 23,180 1,172 6,172 19,178 -3,158 -14,153 -26,155 -26,148 -46,131 -43,126 -39,128 -36,128 -49,118 -52,99 -60,92 -65,90 -70,103 -72,101 -76,110 -82,99 -80,97 -83,97 -85,84 -77,81 -83,74 -87,78 -93,74 -94,79 -111,85 -107,81 -111,81 -117,89 -113,99 -109,101 -112,107 -116,106 -114,127 -85,151 -75,185 -58,203 -47,209 -22,210 -21,215 -29,220 -27,226 27,254 40,272 36,284 29,280 23,267 6,263 9,259 -2,261 -14,285 -12,289 4,298 6,311 3,315 -2,314 -11,319 -12,332 -23,342 -26,349 -38,346 -38,339 -30,330 -32,324 -23,321 -21,317 -37,274 -46,275 -56,268 -53,262 -59,253 -70,256 -67,250 -71,246 -78,248 -86,231 -103,231 -123,212 -128,203 -133,201 -137,193 -144,188 -151,188 -149,182 -159,173 -158,169 -165,167 -163,157 -170,132 -192,116 -203,112 -211,115 -222,128 -246,134 -247,137 -261,144 -260,147 -273,151 -293,142 -293,137 -300,137 -294,133 -299,129 -299,134 -304,136 -306,133 -306,129 -307,127 -307,133 -305,135 -323,125 -345,133 -352,141 -354,155 -349,164 -355,166 -355,178 -386,193 -416,195 -426,202 -423,207 -431,208 -463,240 -463,258 -454,269 -477,279 -492,297 -489,302 -506,300 -517,304 -535,322 -540,317 -552,320 -557,316 -597,305 -606,311 -622,309 -629,318 -630,315 -632,319 -637,320 -647,310 -651,296 -649,298 -647,298 -652,292 -652,287 -649,287 -648,284 -644,284 -643,283 -648,283 -650,286 -659,269 -657,265 -660,269 -675,264 -686,267 -705,255 -717,255 -702,234 -703,225 -696,212 -698,207 -695,210 -690,212 -693,206 -694,208 -697,206 -706,206 -704,198 -700,200 -694,197 -694,192 -686,188 -691,189 -698,194 -699,198 -709,195 -708,191 -700,180 -699,173 -694,174 -688,170 -674,155 -676,151 -667,138 -662,136 -664,135 -664,134 -663,133 -663,132 -667,137 -659,122 -657,103 -653,103 -658,101 -652,94 -656,96 -654,89 -645,85 -644,83 -651,84 -644,80 -649,79 -650,76 -648,78 -643,71 -652,73 -645,65 -651,66 -650,60 -653,60 -651,54 -646,53 -649,52 -637,49 -635,52 -625,51 -623,55 -621,52 -624,50 -620,50 -624,49 -623,46 -605,44 -598,55 -593,57 -593,59 -590,57 -569,64 -563,62 -554,71 -533,82 -510,84 -498,94 -491,91 -481,99 -471,101 -458,95 -445,64 -439,61 -441,57 -444,61 -432,31 -427,41 -427,48 -425,57 -426,37 -435,25 -432,23 -429,27 -431,21 -427,6 -441,-4 -446,-17 -441,-23 -446,-28 -443,-32 -433,-28 -439,-33 -445,-32 -451,-35 -446,-39 -448,-42 -445,-41 -456,-44 -457,-46 -453,-45 -452,-46 -451,-47 -452,-48 -457,-50 -458,-47 -461,-49 -463,-45 -460,-53 -463,-51 -466,-54 -463,-56 -468,-54 -481,-66 -483,-63 -487,-64 -487,-70 -493,-74 -482,-73 -483,-78 -488,-77 -486,-83 -486,-81 -480,-79 -478,-79 -484,-82 -479,-84 -491,-84 -487,-91 -469,-92 -468,-88 -466,-91 -461,-88 -458,-93 -452,-92 -452,-89 -449,-91 -451,-87 -448,-89 -443,-76 -434,-81 -432,-76 -428,-77 -428,-73 -425,-78 -423,-75 -413,-73 -416,-78 -412,-94 -417,-101 -416,-113 -402,-108 -403,-96 -378,-89 -373,-91 -368,-91 -366,-92 -374,-95 -369,-101 -347,-105 -338,-111 -335,-110 -337,-113 -334,-128 -328,-135 -312,-136 -287,-144 -281,-140 -273,-140 -272,-136 -272,-141 -281,-142 -288,-148 -279,-149 -271,-142 -277,-148 -272,-147 -272,-150 -278,-156 -273,-156 -274,-161 -261,-171 -253,-192 -246,-190 -234,-200 -225,-203 -208,-202 -201,-194 -198,-195 -204,-198 -204,-201 -197,-208 -182,-207 -180,-197 -178,-203 -172,-200 -174,-199 -174,-194 -172,-201 -173,-206 -169,-212 -157,-210 -152,-200 -146,-198 -154,-208 -157,-211 -162,-212 -164,-213 -165,-217 -161,-218 -165,-222 -161,-226 -168,-227 -160,-232 -165,-241 -164,-255 -168,-254 -167,-257 -164,-255 -164,-264 -169,-271 -170,-267 -173,-271 -171,-285 -171,-279 -166,-282 -168,-288 -171,-286 -169,-304 -166,-310 -165,-304 -160,-304 -159,-301 -158,-306 -150,-311 -151,-303 -149,-306 -146,-301 -147,-316 -133,-318 -148,-320 -157,-317 -163,-309 -160,-308 -161,-305 -166,-312 -157,-323 -142,-323 -130,-337 -126,-337 -119,-341 -117,-340 -122,-335 -121,-323 -125,-316 -132,-319 -133,-318 -126,-315 -126,-306 -130,-306 -137,-304 -126,-305 -127,-302 -129,-301 -130,-298 -127,-302 -115,-295 -120,-286 -122,-289 -125,-284 -128,-288 -126,-291 -129,-288 -132,-276 -138,-277 -135,-275 -136,-271 -144,-273 -139,-269 -146,-265 -143,-264 -143,-256 -149,-250 -144,-248 -143,-244 -144,-242 -147,-246 -150,-242 -147,-244 -140,-240 -139,-232 -143,-230 -137,-230 -138,-224 -134,-228 -126,-222 -118,-224 -119,-217 -126,-213 -123,-210 -118,-212 -112,-207 -107,-216 -99,-216 -99,-214 -99,-213 -99,-216 -89,-226 -82,-224 -88,-224 -90,-222 -91,-223 -93,-219 -79,-223 -71,-211 -66,-214 -64,-211 -66,-209 -63,-205 -65,-204 -65,-203 -49,-193 -48,-202 -64,-203 -60,-208 -65,-209 -64,-211 -65,-214 -53,-205 -17,-216 -9,-226 23,-235 27,-235 35,-231 36,-229 28,-234 34,-220 48,-220 57,-228 59,-241 67,-241 75,-249 79,-268 79,-254 70,-241 84,-241 76,-296 77,-306 83,-313 87,-332 104,-340 105,-334 114,-327 118,-318 125,-314 131,-316 138,-326 134,-345 137,-363 134,-365 130,-359 123,-362 117,-374 124,-377 116,-376 115,-382 119,-384 115,-385 115,-392 126,-395 125,-399 128,-398 130,-402 137,-402 138,-406 148,-405 149,-411 153,-408 153,-412 155,-409 158,-411 175,-407 192,-408 194,-422 200,-418 200,-424 207,-423 211,-432 229,-430 230,-434 219,-440 208,-438 200,-443 196,-449 201,-446 199,-456 191,-447 184,-448 181,-443 175,-447 167,-440 163,-442 165,-446 167,-445 165,-448 161,-437 153,-440 157,-436 152,-437 154,-432 151,-434 151,-432 149,-436 139,-427 139,-429 133,-425 131,-426 130,-420 127,-423 112,-418 114,-422 109,-413 103,-412 109,-416 110,-419 107,-416 109,-420 102,-423 105,-431 96,-425 97,-432 82,-434 83,-439 79,-434 76,-437 73,-453 76,-454 77,-466 74,-468 77,-469 75,-471 79,-470 70,-486M7,-484 6,-478 8,-471 6,-474 2,-475 4,-471 1,-470 5,-460 2,-460 6,-441 3,-438 10,-437 12,-432 17,-435 21,-426 25,-427 28,-423 23,-426 27,-417 29,-420 31,-415 32,-419 36,-411 36,-409 33,-412 30,-406 36,-406 22,-396 23,-393 18,-394 22,-391 23,-393 26,-391 26,-395 29,-391 23,-391 25,-385 18,-381 16,-375 12,-385 11,-375 8,-376 6,-371 1,-371 3,-369 -1,-366 -14,-368 -15,-367 -4,-366 -1,-362 -11,-361 -4,-356 -4,-349 -7,-352 -4,-341 -9,-345 -10,-341 -6,-336 -11,-341 -5,-334 -9,-332 -6,-326 -10,-319 -10,-302 -22,-279 -27,-283 -44,-282 -43,-277 -48,-278 -54,-272 -51,-261 -55,-256 -72,-254 -82,-256 -77,-267 -87,-289 -80,-286 -84,-292 -77,-296 -88,-310 -92,-329 -95,-327 -94,-337 -98,-338 -93,-359 -100,-357 -97,-363 -99,-364 -100,-360 -102,-358 -101,-364 -105,-361 -105,-384 -101,-387 -100,-383 -101,-387 -104,-387 -104,-390 -106,-388 -111,-392 -110,-395 -113,-410 -111,-414 -110,-410 -109,-415 -114,-414 -112,-405 -115,-402 -116,-408 -119,-410 -115,-395 -120,-387 -121,-389 -122,-385 -128,-384 -133,-390 -131,-384 -138,-382 -137,-379 -143,-378 -141,-375 -146,-374 -147,-370 -161,-358 -164,-362 -166,-358 -183,-357 -180,-360 -185,-359 -186,-361 -183,-362 -188,-362 -187,-364 -188,-362 -187,-360 -191,-362 -185,-367 -193,-368 -205,-379 -207,-387 -204,-396 -202,-390 -199,-393 -196,-388 -193,-388 -194,-392 -185,-394 -194,-393 -196,-391 -198,-396 -187,-404 -192,-403 -194,-407 -184,-412 -190,-411 -188,-416 -191,-409 -196,-406 -196,-410 -191,-410 -197,-413 -201,-409 -197,-406 -202,-405 -202,-409 -204,-405 -208,-415 -202,-421 -204,-413 -201,-418 -198,-416 -196,-419 -192,-419 -187,-422 -192,-420 -193,-424 -195,-421 -198,-424 -186,-432 -189,-432 -189,-435 -183,-440 -178,-441 -181,-436 -182,-432 -182,-430 -178,-440 -170,-443 -173,-444 -171,-446 -178,-442 -177,-445 -184,-441 -186,-444 -188,-437 -196,-429 -194,-436 -198,-435 -194,-443 -201,-434 -204,-443 -200,-448 -195,-444 -192,-454 -193,-455 -196,-451 -202,-450 -205,-459 -198,-452 -200,-457 -195,-460 -202,-459 -202,-467 -195,-464 -184,-467 -180,-462 -175,-468 -170,-464 -172,-459 -169,-459 -168,-455 -169,-464 -162,-463 -157,-467 -162,-467 -163,-470 -158,-476 -163,-474 -163,-466 -170,-465 -168,-467 -176,-469 -173,-473 -172,-475 -178,-466 -184,-470 -199,-469 -201,-472 -198,-471 -202,-475 -198,-477 -196,-473 -197,-477 -190,-476 -198,-477 -200,-477 -199,-480 -201,-480 -197,-481 -192,-479 -187,-479 -197,-483 -194,-484 -197,-486 -193,-485 -200,-488 -199,-491 -196,-490 -191,-496 -187,-495 -188,-492 -183,-492 -184,-489 -182,-492 -179,-489 -181,-492 -174,-490 -168,-491 -174,-490 -186,-494 -182,-495 -196,-497 -192,-499M-466,-262 -466,-257 -469,-258 -469,-244 -483,-226 -485,-227 -483,-225 -485,-220 -492,-226 -497,-222 -496,-224 -496,-228 -498,-223 -510,-226 -511,-222 -517,-224 -522,-220 -529,-225 -529,-219 -543,-217 -553,-219 -553,-222 -562,-221 -555,-224 -562,-224 -552,-226 -553,-229 -567,-228 -552,-233 -565,-233 -566,-237 -569,-236 -565,-242 -553,-243 -567,-247 -566,-249 -557,-251 -555,-247 -551,-246 -553,-253 -546,-253 -545,-256 -538,-253 -527,-253 -530,-255 -529,-257 -538,-254 -543,-258 -551,-258 -540,-261 -531,-272 -528,-269 -523,-271 -537,-277 -534,-281 -540,-281 -538,-284 -545,-287 -541,-288 -544,-291 -534,-289 -537,-292 -536,-296 -528,-297 -535,-300 -532,-300 -530,-307 -533,-307 -532,-312 -536,-308 -534,-313 -531,-314 -531,-310 -527,-314 -517,-309 -517,-303 -513,-307 -504,-301 -505,-307 -495,-308 -492,-312 -499,-312 -497,-314 -504,-318 -493,-320 -494,-326 -489,-330 -482,-330 -481,-327 -479,-330 -480,-328 -479,-324 -479,-329 -476,-330 -475,-324 -480,-320 -475,-321 -473,-330 -468,-328 -470,-332 -463,-324 -471,-320 -455,-322 -447,-317 -444,-302 -450,-297 -443,-298 -442,-290 -445,-286 -444,-292 -447,-295 -447,-284 -453,-284 -459,-279 -462,-283 -461,-278 -465,-281 -466,-262M-384,-341 -384,-340 -383,-340 -375,-342 -371,-334 -388,-330 -396,-335 -395,-332 -384,-326 -374,-327 -366,-320 -360,-306 -360,-272 -348,-264 -342,-250 -345,-247 -341,-233 -341,-232 -342,-231 -348,-238 -356,-240 -358,-239 -349,-237 -341,-225 -341,-215 -350,-208 -343,-202 -339,-208 -330,-207 -317,-195 -317,-187 -324,-174 -330,-170 -331,-172 -333,-174 -331,-171 -335,-172 -331,-171 -332,-167 -336,-166 -338,-169 -344,-166 -339,-166 -341,-160 -351,-160 -353,-158 -346,-158 -349,-155 -341,-152 -332,-151 -334,-145 -343,-141 -345,-138 -361,-135 -372,-141 -383,-140 -386,-144 -391,-144 -396,-150 -394,-145 -410,-147 -409,-142 -418,-146 -420,-142 -427,-151 -439,-150 -440,-153 -448,-139 -456,-144 -458,-150 -459,-146 -469,-149 -478,-147 -483,-140 -485,-145 -493,-146 -493,-149 -483,-150 -473,-158 -471,-156 -471,-159 -462,-163 -459,-171 -454,-169 -449,-175 -426,-167 -423,-174 -408,-183 -430,-175 -435,-178 -439,-187 -449,-187 -443,-190 -448,-191 -448,-195 -462,-192 -465,-196 -459,-196 -457,-198 -466,-197 -463,-202 -467,-203 -460,-207 -456,-205 -443,-209 -432,-218 -435,-221 -431,-224 -434,-228 -431,-231 -446,-230 -431,-241 -424,-243 -413,-241 -409,-236 -409,-241 -406,-242 -404,-236 -400,-237 -405,-238 -406,-246 -401,-251 -402,-258 -398,-259 -394,-268 -397,-265 -399,-268 -402,-263 -402,-270 -404,-268 -408,-281 -399,-292 -392,-293 -402,-297 -403,-293 -412,-291 -419,-298 -420,-291 -428,-299 -430,-292 -433,-302 -431,-306 -429,-302 -428,-309 -417,-319 -420,-328 -418,-334 -410,-332 -415,-339 -416,-336 -416,-339 -412,-343 -415,-341 -416,-343 -419,-334 -421,-339 -421,-335 -423,-338 -424,-333 -426,-335 -425,-340 -415,-346 -427,-341 -427,-332 -435,-320 -440,-320 -429,-335 -433,-335 -429,-342 -433,-340 -428,-344 -426,-352 -423,-355 -418,-354 -416,-355 -414,-357 -418,-354 -422,-356 -418,-358 -421,-358 -418,-361 -412,-361 -416,-363 -413,-365 -426,-358 -431,-365 -422,-364 -433,-367 -434,-369 -425,-368 -426,-370 -424,-370 -422,-370 -426,-372 -424,-375 -422,-376 -421,-374 -419,-373 -418,-374 -422,-378 -415,-377 -419,-380 -416,-383 -414,-381 -413,-384 -419,-385 -414,-386 -413,-387 -420,-387 -418,-395 -415,-391 -412,-392 -417,-397 -414,-398 -415,-403 -412,-400 -410,-405 -404,-400 -406,-404 -402,-399 -406,-409 -401,-410 -403,-415 -395,-411 -398,-417 -395,-417 -392,-425 -387,-421 -390,-418 -384,-420 -385,-416 -376,-419 -358,-415 -364,-406 -383,-398 -382,-394 -389,-398 -384,-393 -379,-393 -392,-388 -384,-388 -390,-383 -373,-386 -348,-379 -346,-375 -346,-370 -367,-344 -384,-341M209,331 209,337 204,338 193,324 183,324 181,319 169,311 159,311 171,303 180,312 196,315 200,329 209,331M261,293 257,291 258,296 249,296 246,294 251,289 246,294 239,290 252,283 261,293M101,-427 103,-429 100,-418 95,-418 94,-422 97,-423 94,-423 94,-425 101,-427M310,53 313,48 314,48 310,53 307,56 306,57 310,53M287,418 288,419 284,421 285,419 287,418M295,381 295,383 292,383 292,380 295,381M184,361 182,363 178,364 181,362 184,361M182,347 181,350 179,350 178,347 182,347M-235,291 -235,294 -237,294 -237,292 -235,291M281,234 283,235 278,236 278,234 281,234M-19,170 -20,171 -24,172 -23,170 -19,170M-15,160 -16,161 -20,158 -18,158 -15,160M-63,117 -61,120 -65,117 -65,112 -63,117M-432,10 -437,7 -438,5 -432,8 -432,10M-446,-23 -445,-22 -445,-20 -448,-25 -446,-23M-464,-40 -466,-40 -466,-43 -466,-43 -464,-40M-342,-154 -343,-153 -346,-155 -345,-156 -342,-154M-422,-330 -424,-334 -423,-336 -421,-332 -422,-330M-444,-400 -444,-397 -447,-399 -446,-401 -444,-400M-424,-388 -423,-391 -422,-393 -423,-388 -424,-388M-353,-432 -354,-432 -354,-434 -352,-433 -353,-432M27,-426 24,-427 24,-432 26,-427 27,-426M-206,-449 -203,-448 -203,-445 -204,-445 -206,-449M380,26 381,27 381,27 371,28 380,26M114,-385 113,-383 109,-385 110,-385 114,-385M13,-379 12,-377 12,-376 11,-378 12,-382 13,-379M-203,-433 -203,-431 -204,-430 -204,-435 -203,-433M276,359 276,360 274,358 276,357 276,359M-195,-404 -193,-403 -196,-402 -196,-403 -195,-404M-178,487 -176,489 -182,494 -186,491 -185,485 -178,487M294,414 292,419 289,412 293,403 294,414M-70,420 -71,423 -74,422 -77,417 -70,420M171,400 174,402 171,406 169,397 171,400M264,378 268,380 264,383 262,380 264,378M211,380 213,382 207,384 208,380 211,380M289,365 291,367 280,374 280,372 289,365M253,369 255,370 247,376 246,375 253,369M232,367 230,370 228,369 231,364 232,367M239,361 241,368 238,371 234,366 239,361M234,354 232,355 233,351 236,352 234,354M225,349 222,346 230,349 229,351 225,349M205,348 206,350 203,353 203,349 205,348M260,342 257,346 250,349 252,344 260,342M279,338 272,341 266,339 272,335 279,338M108,351 111,354 106,356 100,349 103,347 108,351M222,343 221,346 213,337 220,338 222,343M-420,279 -419,280 -424,280 -422,276 -420,279M98,323 97,325 101,315 102,322 98,323M209,308 206,310 203,302 206,303 209,308M-415,265 -423,273 -427,270 -422,265 -415,265M83,295 84,297 78,294 72,283 79,283 77,287 79,294 83,295M225,263 224,272 220,267 220,272 215,271 214,265 221,266 225,263M240,256 239,258 233,260 231,259 237,254 240,256M230,248 227,250 223,247 227,246 230,248M205,240 205,245 198,245 201,238 205,240M-166,171 -168,175 -175,173 -174,171 -166,171M3,174 5,175 -4,176 -9,173 3,174M-8,168 -16,166 5,168 -1,168 -8,168M-13,163 -14,159 -3,162 -5,163 -13,163M-46,139 -45,142 -53,131 -49,134 -46,139M-52,118 -56,113 -44,127 -47,126 -52,118M-55,110 -57,108 -53,113 -55,111 -55,110M-61,114 -63,114 -66,105 -63,104 -65,96 -62,103 -61,114M-56,104 -63,99 -60,94 -54,102 -56,104M-432,18 -433,22 -436,13 -433,15 -432,18M-423,-98 -423,-95 -427,-96 -427,-99 -423,-98M-390,-141 -395,-138 -400,-142 -394,-144 -390,-141M-275,-151 -277,-149 -282,-153 -277,-153 -275,-151M-249,-196 -252,-193 -253,-193 -249,-199 -249,-196M-535,-303 -535,-300 -540,-306 -534,-305 -535,-303M-431,-271 -434,-273 -431,-277 -423,-282 -423,-277 -431,-271M-115,-227 -114,-225 -120,-227 -117,-229 -115,-227M-171,-249 -165,-246 -172,-246 -173,-242 -172,-247 -170,-252 -169,-253 -171,-249M-138,-246 -137,-243 -139,-243 -145,-250 -138,-246M-121,-247 -119,-251 -125,-237 -127,-241 -121,-247M-36,-246 -38,-241 -44,-243 -44,-252 -36,-246M-425,-322 -428,-320 -431,-323 -427,-330 -425,-322M-441,-335 -447,-331 -444,-338 -450,-336 -447,-341 -440,-342 -441,-335M-125,-276 -125,-279 -125,-281 -125,-272 -125,-276M-432,-346 -430,-347 -440,-337 -440,-341 -432,-346M-109,-326 -112,-321 -115,-324 -113,-325 -109,-326M-445,-394 -449,-389 -447,-387 -450,-388 -448,-398 -445,-394M-440,-404 -444,-402 -442,-400 -448,-405 -440,-404M-360,-421 -358,-421 -361,-421 -362,-426 -360,-421M-350,-425 -352,-422 -358,-425 -359,-432 -354,-432 -356,-428 -350,-425M-349,-433 -348,-435 -348,-431 -349,-431 -349,-433M-352,-438 -350,-439 -349,-435 -350,-434 -352,-438M88,-428 91,-428 92,-427 88,-427 88,-428M93,-429 92,-429 95,-429 93,-428 93,-429M-205,-438 -208,-440 -207,-446 -205,-442 -205,-438M74,-433 73,-434 73,-436 74,-435 74,-433M75,-436 77,-435 77,-433 74,-435 75,-436M74,-436 73,-437 72,-438 73,-439 74,-436M-305,-476 -307,-469 -309,-469 -309,-475 -305,-476M-304,-475 -303,-479 -301,-480 -300,-478 -304,-475M-391,-526 -393,-530 -393,-535 -392,-535 -391,-526M-385,-540 -387,-537 -389,-544 -386,-541 -385,-540M354,26 357,26 360,27 345,26 343,24 343,22 354,26M115,-370 113,-368 110,-371 112,-373 115,-370M-176,458 -176,457 -172,458 -174,459 -176,458M208,448 208,449 205,448 206,448 208,448M180,413 181,414 182,416 180,415 180,413M248,389 249,388 251,390 248,390 248,389M222,382 225,383 225,384 222,383 222,382M230,379 231,380 228,382 229,380 230,379M214,377 214,379 213,379 212,377 214,377M-690,266 -687,266 -687,267 -689,267 -690,266M227,371 226,371 225,370 227,368 227,371M-488,297 -489,299 -489,300 -489,299 -489,296 -488,297M-57,329 -57,328 -56,328 -56,330 -57,329M235,312 236,313 234,315 233,313 235,312M174,299 173,299 175,297 176,299 174,299M215,280 216,282 215,284 215,281 215,280M242,268 243,270 240,268 241,268 242,268M-156,187 -155,189 -156,190 -157,188 -156,187M-4,180 -2,180 -2,181 -5,182 -4,180M-33,150 -32,151 -33,150 -35,149 -33,150M-43,142 -43,142 -40,145 -44,142 -43,142M-113,86 -112,85 -111,86 -113,88 -113,86M-438,-245 -438,-244 -440,-247 -438,-247 -438,-245M-206,-209 -202,-209 -202,-209 -206,-209M-201,-210 -198,-210 -196,-210 -197,-209 -201,-210M-193,-210 -191,-210 -190,-210 -193,-209 -193,-210M-190,-210 -189,-211 -186,-210 -188,-210 -190,-210M-114,-210 -113,-211 -111,-211 -112,-209 -114,-210M-160,-233 -162,-231 -164,-232 -163,-233 -160,-233M-77,-229 -77,-229 -79,-225 -78,-229 -77,-229M-172,-240 -171,-238 -172,-238 -173,-239 -172,-240M-167,-262 -168,-264 -168,-267 -167,-265 -167,-262M-440,-348 -439,-348 -442,-346 -442,-346 -440,-348M-104,-303 -104,-304 -101,-304 -103,-303 -104,-303M-155,-310 -161,-310 -152,-317 -154,-314 -155,-310M-97,-350 -97,-348 -101,-347 -101,-350 -97,-350M-95,-356 -95,-352 -102,-351 -97,-358 -95,-356M42,-358 41,-357 40,-359 40,-359 42,-358M-345,-429 -345,-428 -348,-429 -347,-431 -345,-429M25,-389 24,-390 29,-389 28,-387 25,-389M-208,-406 -208,-402 -210,-401 -209,-410 -208,-406M-205,-422 -204,-420 -205,-419 -207,-422 -208,-417 -207,-426 -205,-422M-201,-425 -201,-422 -203,-422 -204,-422 -203,-429 -201,-425M-197,-432 -198,-426 -200,-426 -202,-430 -197,-432M94,-419 94,-421 95,-418 94,-417 94,-419M57,-420 57,-420 57,-418 56,-419 57,-420M76,-424 76,-423 77,-423 74,-423 76,-424M88,-425 87,-423 86,-422 86,-423 88,-425M59,-425 60,-424 59,-422 58,-424 59,-425M149,-431 148,-432 148,-433 150,-432 150,-430 149,-431M-302,-472 -304,-471 -305,-473 -303,-473 -302,-472M73,-447 72,-447 73,-450 74,-449 73,-447M20,-393 20,-393 22,-392 21,-391 20,-393M35,-402 34,-400 33,-400 34,-402 35,-402M33,-401 31,-400 34,-403 34,-402 33,-401M35,-408 35,-407 33,-407 34,-410 35,-408M222,-433 222,-432 220,-434 221,-434 222,-433M174,-427 174,-426 173,-429 173,-429 174,-427M30,-421 30,-422 31,-420 30,-420 30,-421M202,-440 201,-439 199,-442 199,-442 202,-440M165,-440 166,-440 164,-438 164,-439 165,-440M-566,-240 -567,-239 -569,-240 -567,-241 -566,-240M-539,-273 -539,-273 -542,-275 -539,-274 -539,-273M-167,-234 -166,-235 -167,-233 -168,-234 -167,-234M-2,-356 -3,-356 -4,-358 -3,-358 -2,-356M24,-378 24,-377 22,-376 22,-378 24,-378M21,-380 21,-378 19,-378 20,-380 21,-380M-311,-458 -311,-458 -312,-456 -312,-459 -311,-458M-205,-461 -206,-461 -207,-464 -205,-463 -205,-461M-207,-468 -207,-467 -208,-466 -208,-469 -207,-468M-126,431 -127,432 -129,431 -128,430 -126,431M300,387 302,388 299,389 299,388 300,387M288,376 288,377 286,378 286,377 288,376M268,352 267,353 267,355 266,352 268,352M108,321 108,322 106,324 106,322 108,321M104,321 103,322 104,323 103,322 102,321 104,321M-17,155 -16,155 -20,155 -18,155 -17,155M-200,-399 -200,-397 -203,-399 -203,-400 -200,-399M-205,-403 -205,-402 -205,-401 -206,-404 -205,-403M57,-415 58,-416 60,-415 58,-414 57,-415M-208,-453 -208,-452 -209,-452 -208,-455 -208,-453M-167,454 -167,456 -172,458 -168,453 -167,454M-78,413 -77,414 -76,415 -81,415 -78,413M238,387 241,389 240,392 237,391 238,387M307,374 307,376 304,375 306,372 307,374M234,379 234,376 237,379 237,381 234,379M-141,383 -140,385 -140,386 -143,384 -141,383M216,370 218,372 217,374 215,369 216,370M278,365 279,362 278,362 277,360 282,363 278,365M209,365 211,364 211,367 208,367 209,365M206,357 208,355 209,358 206,361 206,357M222,355 222,356 220,358 220,352 222,355M177,343 178,340 182,340 181,343 177,343M102,331 103,331 104,333 101,333 99,328 100,327 102,331M-232,296 -231,296 -233,300 -235,295 -232,296M181,300 180,299 178,297 184,299 181,300M188,295 187,297 185,298 188,293 188,295M-81,251 -83,250 -83,248 -80,250 -81,251M-228,227 -230,228 -227,224 -227,226 -228,227M17,181 19,183 8,180 10,179 17,181M-42,139 -43,137 -39,141 -41,140 -42,139M-43,137 -47,134 -48,132 -44,135 -43,137M-432,-109 -432,-106 -435,-107 -434,-108 -432,-109M-249,-200 -246,-202 -244,-202 -248,-199 -249,-200M-236,-205 -233,-205 -242,-204 -240,-205 -236,-205M-231,-206 -226,-205 -226,-205 -231,-204 -231,-206M-220,-205 -218,-205 -218,-205 -222,-204 -220,-205M-208,-207 -209,-206 -211,-207 -208,-208 -208,-207M-169,-242 -167,-241 -168,-240 -171,-241 -169,-242M-130,-243 -129,-241 -131,-241 -135,-246 -130,-243M-91,-245 -88,-242 -97,-241 -94,-246 -91,-245M-85,-267 -84,-264 -87,-262 -87,-265 -85,-267M-446,-366 -445,-365 -450,-364 -450,-366 -446,-366M-438,-368 -440,-367 -444,-366 -441,-368 -438,-368M-452,-385 -453,-383 -455,-384 -452,-387 -452,-385M-432,-380 -431,-378 -434,-376 -435,-379 -432,-380M42,-344 43,-344 39,-340 38,-344 42,-344M-355,-422 -354,-421 -356,-418 -356,-421 -355,-422M-342,-434 -341,-435 -343,-433 -347,-432 -342,-434M78,-421 79,-423 81,-422 80,-420 78,-421M82,-423 85,-423 82,-421 82,-423 82,-423M46,-423 46,-421 44,-420 44,-423 46,-423M86,-429 83,-430 83,-433 85,-432 86,-429M-203,-472 -203,-469 -206,-468 -204,-473 -203,-472M-200,-497 -199,-497 -194,-494 -200,-493 -200,-497M27,-383 25,-380 24,-380 25,-382 27,-383M29,-397 28,-397 27,-394 27,-397 31,-399 29,-397M53,-417 55,-418 56,-416 56,-415 53,-417M318,378 316,392 307,398 304,390 309,383 318,378M103,342 97,341 95,335 92,338 97,328 105,340 103,342M251,312 252,321 247,326 244,324 247,320 242,312 251,312M-364,251 -362,256 -375,267 -382,262 -383,255 -389,257 -392,254 -374,244 -368,244 -370,250 -364,251M-338,250 -340,254 -351,245 -343,244 -338,250M-428,-244 -436,-240 -437,-249 -432,-249 -428,-244M-66,-221 -65,-220 -66,-217 -67,-220 -72,-216 -77,-218 -75,-225 -77,-227 -70,-226 -72,-229 -75,-228 -75,-231 -67,-228 -66,-221M-103,-235 -111,-232 -119,-238 -118,-242 -114,-244 -107,-238 -106,-242 -103,-235M-125,-248 -134,-249 -138,-254 -137,-252 -138,-252 -143,-265 -130,-268 -126,-265 -128,-262 -124,-267 -122,-263 -126,-262 -126,-262 -123,-261 -121,-256 -125,-248M-427,-356 -430,-353 -441,-356 -434,-356 -437,-357 -432,-360 -438,-364 -434,-366 -427,-356M2,-321 -8,-287 -11,-283 -11,-296 -1,-320 2,-321M-433,-391 -436,-396 -433,-395 -432,-400 -427,-393 -425,-401 -426,-387 -419,-382 -427,-377 -422,-382 -431,-384 -432,-389 -429,-389 -432,-393 -433,-391M38,-341 33,-332 36,-324 22,-307 24,-313 21,-319 21,-329 31,-342 33,-339 34,-342 38,-341M-436,-406 -438,-411 -432,-412 -436,-415 -432,-416 -434,-422 -430,-422 -430,-422 -430,-418 -427,-420 -427,-423 -415,-428 -415,-422 -420,-419 -417,-417 -426,-416 -422,-413 -426,-413 -426,-410 -428,-415 -429,-409 -436,-406M56,-423 53,-422 53,-426 52,-426 51,-417 46,-424 48,-426 49,-422 50,-429 57,-425 56,-423M-309,-467 -308,-467 -317,-448 -314,-461 -317,-459 -320,-465 -313,-465 -317,-471 -311,-475 -314,-467 -311,-470 -309,-467M113,-367 115,-365 112,-366 105,-356 97,-355 92,-345 95,-353 89,-357 91,-360 88,-365 93,-362 101,-370 113,-367M95,-379 91,-381 98,-382 101,-386 109,-378 100,-372 95,-379M269,425 266,436 233,443 225,444 225,438 214,435 189,434 189,424 194,426 194,420 196,425 207,422 204,425 209,426 212,430 223,426 244,428 253,426 255,434 269,425M500,369 486,388 494,397 482,400 481,405 467,413 466,418 449,416 444,411 441,404 445,405 448,399 457,398 457,390 478,386 500,369M-41,336 -37,337 -53,365 -47,381 -52,384 -54,394 -71,388 -77,379 -92,374 -107,362 -121,359 -127,350 -125,342 -118,337 -113,343 -101,337 -100,341 -89,346 -69,344 -58,339 -53,342 -49,337 -47,339 -41,336M-191,248 -196,258 -194,264 -201,296 -216,291 -217,300 -228,304 -233,290 -226,269 -230,267 -227,260 -228,247 -230,243 -234,242 -231,230 -223,235 -203,222 -192,232 -197,235 -191,238 -191,248M-216,188 -213,186 -216,182 -211,175 -200,171 -196,174 -192,162 -191,193 -203,218 -213,211 -209,206 -216,204 -211,199 -216,198 -212,193 -216,188M-98,-240 -96,-238 -101,-229 -105,-242 -101,-244 -106,-248 -102,-246 -102,-249 -113,-252 -116,-258 -113,-259 -114,-266 -118,-269 -115,-268 -119,-271 -110,-271 -106,-276 -111,-279 -101,-278 -105,-272 -102,-272 -102,-267 -98,-276 -96,-269 -99,-267 -96,-267 -95,-269 -96,-277 -100,-277 -90,-283 -84,-279 -86,-268 -94,-261 -89,-254 -98,-250 -95,-248 -96,-244 -101,-244 -98,-240M15,-372 14,-372 15,-376 15,-374 15,-372M265,344 264,345 264,347 263,344 264,342 265,344M198,346 199,347 198,350 198,346 198,346M266,313 265,313 265,310 267,313 266,313M-33,145 -34,145 -36,143 -35,143 -33,145M-46,136 -46,137 -48,134 -47,135 -46,136M-48,127 -49,127 -49,126 -46,127 -48,127M197,-445 197,-445 199,-442 198,-442 197,-445M199,-447 198,-448 201,-446 201,-446 199,-447M-203,-460 -204,-461 -204,-464 -203,-463 -203,-460M-203,-486 -202,-487 -202,-488 -201,-486 -203,-486M-193,-453 -194,-446 -198,-445 -200,-449 -193,-453" vector-effect="non-scaling-stroke"/>
+      <g class="zone" id="zone-prut" data-plateau="prut" data-cx="263.0" data-cy="6.5" tabindex="0" role="button" aria-label="Front du Prut">
+        <polygon class="onde" points="217.4,-3.9 229.7,-5.4 242.0,-6.9 254.3,-8.4 266.5,-10.1 278.7,-11.8 290.9,-13.5 303.0,-15.4 305.1,-4.8 307.2,5.8 309.2,16.6 296.9,18.4 284.5,20.2 272.1,22.0 259.6,23.6 247.2,25.2 234.7,26.8 222.2,28.2 220.6,17.4 219.0,6.7"/>
+        <polygon class="cadre" points="217.4,-3.9 229.7,-5.4 242.0,-6.9 254.3,-8.4 266.5,-10.1 278.7,-11.8 290.9,-13.5 303.0,-15.4 305.1,-4.8 307.2,5.8 309.2,16.6 296.9,18.4 284.5,20.2 272.1,22.0 259.6,23.6 247.2,25.2 234.7,26.8 222.2,28.2 220.6,17.4 219.0,6.7"/>
+        <line x1="263.0" y1="-7.5" x2="263.0" y2="-27.5"/>
+        <text x="263.0" y="-35.5">Front du Prut</text>
+      </g>
+    </g>
+  </svg>
+  <button id="retour-carte">‹ Retour</button>
+
+
+  <div id="fond-fr"></div>
+  <div id="titre-ecran4">Choix de la division</div>
+  <div id="divs-fr">
+    <button class="div d1" data-div="1" title="1ère Division">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Insigne de la 1re Division" src="img/accueil/insigne-1div.webp">
+      <span class="nom-camp">1<sup>ère</sup> Division</span>
+    </button>
+    <button class="div d3" data-div="3" title="3ème Division">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Insigne de la 3e Division" src="img/accueil/insigne-3div.webp">
+      <span class="nom-camp">3<sup>ème</sup> Division</span>
+    </button>
+    <button id="retour-div">‹ Retour</button>
+  </div>
+
+
+  <div id="fond-ville"></div>
+  <img id="insigne-ville" alt="">
+  <section id="constitution" aria-label="Constitution de la division"></section>
+  <button id="retour-constitution">‹ Retour</button>
+
+
+  <div id="fond-ru"></div>
+  <div id="titre-ecran4ru">Choix de la division</div>
+  <div id="divs-ru">
+    <button class="div d2" data-div="2" title="2e Division de la Garde « Tamanskaïa »">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Insigne de la 2e Division de la Garde" src="img/accueil/insigne-2div-garde.webp">
+      <span class="nom-camp">2<sup>ème</sup> Division de la Garde<small>« Tamanskaïa »</small></span>
+    </button>
+    <button class="div d42" data-div="42" title="42e Division de la Garde « Evpatoria »">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Insigne de la 42e Division de la Garde" src="img/accueil/insigne-42div-garde.webp">
+      <span class="nom-camp">42<sup>ème</sup> Division de la Garde<small>« Evpatoria »</small></span>
+    </button>
+    <button id="retour-div-ru" class="retour-ru">‹ Retour</button>
+  </div>
+
+  <div id="suite">
+    <div>ici commence l'écran 2 (choix du camp)</div>
+    <nav id="liens-pages" style="margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center"><a class="lien-page" href="deploiement.html">Mise en place (tour 0)</a><a class="lien-page" href="joueur.html">Page joueur</a><a class="lien-page" href="arbitre.html">Page arbitre</a></nav>
+    <button id="retour">Revenir à l'écran 1</button>
+  </div>
+
+<script>
+  const modes = document.querySelectorAll('.mode');
+  let modeChoisi = null;
+
+  function zoomVersEcran2() {
+    document.body.classList.add('zoom', 'ecran2');
+  }
+  let campChoisi = null;
+  document.querySelectorAll('.camp').forEach(c => c.addEventListener('click', () => {
+    if (campChoisi) return;
+    campChoisi = c.dataset.camp;
+    c.classList.add('elu');
+    document.getElementById('camps').classList.add('choisi');
+    setTimeout(() => {
+      document.body.classList.remove('ecran2');
+      document.body.classList.add('ecran3');
+    }, 350);
+  }));
+
+  // Écran 3 : clic sur une zone de la carte -> zoom sur la zone, puis écran 4
+  const vue = document.querySelector('#carte-europe g.vue');
+  function choisirPlateau(z) {
+    if (document.body.classList.contains('suite')) return;
+    const cx = +z.dataset.cx, cy = +z.dataset.cy, k = 4;
+    document.getElementById('carte-europe').classList.add('zoome'); document.body.classList.add('zoomcarte');
+    vue.style.transformOrigin = '0 0';
+    vue.style.transform = `translate(${200 - cx * k}px, ${-90 - cy * k}px) scale(${k})`;
+    // les Français arrivent aux Invalides pendant que la carte plonge encore : fondu enchaîné
+    if (campChoisi === 'bleu') {
+      setTimeout(() => document.body.classList.add('ecran4fr'), 600);
+      setTimeout(() => {
+        document.body.classList.remove('ecran3', 'zoomcarte');
+        document.getElementById('carte-europe').classList.remove('zoome');
+      }, 1400);
+      return;
+    }
+    // les Russes arrivent devant le ministère de la Défense, même fondu enchaîné
+    setTimeout(() => document.body.classList.add('ecran4ru'), 600);
+    setTimeout(() => {
+      document.body.classList.remove('ecran3', 'zoomcarte');
+      document.getElementById('carte-europe').classList.remove('zoome');
+    }, 1400);
+  }
+  document.querySelectorAll('.zone').forEach(z => {
+    z.addEventListener('click', () => choisirPlateau(z));
+    z.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisirPlateau(z); } });
+  });
+  document.getElementById('retour-carte').onclick = () => {
+    document.body.classList.remove('ecran3');
+    campChoisi = null;
+    document.querySelectorAll('.camp').forEach(c => c.classList.remove('elu'));
+    document.getElementById('camps').classList.remove('choisi');
+    document.body.classList.add('ecran2');
+  };
+
+
+  // ===== Écran 5 (Français) : constitution de la division =====
+  const VILLES = { besancon: "img/accueil/fond-ecran-5-besancon.webp", marseille: "img/accueil/fond-ecran-5-marseille.webp" };
+  const INSIGNES = { '1': "img/accueil/insigne-1div.webp", '3': "img/accueil/insigne-3div.webp" };
+  const ODB = {"1": {"nom": "1<span class=\"sup\">ère</span> Division", "ville": "besancon", "brigades": [{"nom": "27e BIM", "fixe": true, "type": "Motorisée", "regts": [["4e RCh", "cav", "cav", "Jaguar"], ["7e BCA", "inf", "inf", "Serval"], ["13e BCA", "inf", "inf", "Serval"], ["27e BCA", "inf", "inf", "Serval"]], "org": "93e RAM (artillerie), 2e REG (génie)"}, {"nom": "9e BIMa", "mode": "mot", "regts": [["RICM", "cav", "cav", "Jaguar"], ["1er RIMa", "cav", "cav", "Jaguar"], ["2e RIMa", "inf", "inf", "Griffon"], ["3e RIMa", "inf", "inf", "Griffon"], ["126e RI", "inf", "inf", "Griffon"]], "defaut": 2, "org": "11e RAMa (artillerie), 6e RG (génie)"}, {"nom": "7e BB", "mode": "meca", "regts": [["1er RCh", "chars", "chars", "Leclerc"], ["5e RD", "chars", "chars", "Leclerc"], ["1er RTir", "inf", "inf", "VBCI"], ["35e RI", "inf", "inf", "VBCI"], ["152e RI", "inf", "inf", "VBCI"]], "defaut": 1, "org": "68e RAA (artillerie), 3e RG (génie)"}], "appuis": "La 1<span class=\"sup\">ère</span> Division dispose également de son PC (EM 1<span class=\"sup\">ère</span> DIV) et de sa BSD (BSD 1), d'un régiment d'infanterie divisionnaire (1er RI), d'un régiment blindé de reconnaissance (3e RH), d'un GAM (1er RHC), de trois SGRM (2e RH), de trois unités de drones (61e RA), de deux batteries LRU (1er RA), de trois compagnies de travaux du génie (19e RG), de trois batteries SATCP (54e RA), d'une batterie SAMP (1er RAA), de deux Cies de guerre électronique (54e RT), d'une brigade de zone arrière (B ZARR) à quatre bataillons et d'un camp de prisonniers."}, "3": {"nom": "3<span class=\"sup\">ème</span> Division", "ville": "marseille", "brigades": [{"nom": "11e BP", "fixe": true, "type": "Motorisée", "regts": [["1er RHP", "cav", "cav", "Jaguar"], ["1er RCP", "inf", "inf", "Serval"], ["3e RPIMa", "inf", "inf", "Serval"], ["8e RPIMa", "inf", "inf", "Serval"]], "org": "35e RAP (artillerie), 17e RGP (génie)"}, {"nom": "6e BLB", "mode": "mot", "regts": [["1er RS", "cav", "cav", "Jaguar"], ["1er REC", "cav", "cav", "Jaguar"], ["2e REI", "inf", "inf", "Griffon"], ["13e DBLE", "inf", "inf", "Griffon"], ["21e RIMa", "inf", "inf", "Griffon"]], "defaut": 3, "org": "3e RAMa (artillerie), 1er REG (génie)"}, {"nom": "2e BB", "mode": "meca", "regts": [["12e RC", "chars", "chars", "Leclerc"], ["501e RCC", "chars", "chars", "Leclerc"], ["16e BCP", "inf", "inf", "VBCI"], ["92e RI", "inf", "inf", "VBCI"], ["RMT", "inf", "inf", "VBCI"]], "defaut": 0, "org": "40e RA (artillerie), 13e RG (génie)"}], "appuis": "La 3<span class=\"sup\">ème</span> Division dispose également de son PC (EM 3<span class=\"sup\">ème</span> DIV) et de sa BSD (BSD 3), d'un régiment d'infanterie divisionnaire (2e REP), d'un régiment blindé de reconnaissance (5e RC), d'un GAM (3e RHC), de trois SGRM (2e RH), de trois unités de drones (61e RA), de deux batteries LRU (1er RA), de trois compagnies de travaux du génie (31e RG), de trois batteries SATCP (54e RA), d'une batterie SAMP (1er RAA), de deux Cies de guerre électronique (54e RT), d'une brigade de zone arrière (B ZARR) à quatre bataillons et d'un camp de prisonniers."}};
+  // symboles OTAN simplifiés (cadre ami bleu clair)
+  const SYMB = {
+    inf: '<svg viewBox="0 0 46 31"><rect x="1.5" y="1.5" width="43" height="28" fill="#80c8ff" stroke="#0b1a33" stroke-width="2"/><path d="M1.5 1.5 44.5 29.5M44.5 1.5 1.5 29.5" stroke="#0b1a33" stroke-width="2"/></svg>',
+    meca: '<svg viewBox="0 0 46 31"><rect x="1.5" y="1.5" width="43" height="28" fill="#80c8ff" stroke="#0b1a33" stroke-width="2"/><path d="M1.5 1.5 44.5 29.5M44.5 1.5 1.5 29.5" stroke="#0b1a33" stroke-width="2"/><rect x="9" y="9" width="28" height="13" rx="6.5" fill="none" stroke="#0b1a33" stroke-width="2"/></svg>',
+    cav: '<svg viewBox="0 0 46 31"><rect x="1.5" y="1.5" width="43" height="28" fill="#80c8ff" stroke="#0b1a33" stroke-width="2"/><rect x="9" y="6.5" width="28" height="12" rx="6" fill="none" stroke="#0b1a33" stroke-width="2"/><circle cx="15" cy="24" r="2.6" fill="none" stroke="#0b1a33" stroke-width="1.6"/><circle cx="23" cy="24" r="2.6" fill="none" stroke="#0b1a33" stroke-width="1.6"/><circle cx="31" cy="24" r="2.6" fill="none" stroke="#0b1a33" stroke-width="1.6"/></svg>',
+    chars: '<svg viewBox="0 0 46 31"><rect x="1.5" y="1.5" width="43" height="28" fill="#80c8ff" stroke="#0b1a33" stroke-width="2"/><rect x="9" y="9" width="28" height="13" rx="6.5" fill="none" stroke="#0b1a33" stroke-width="2"/></svg>'
+  };
+  // symbole : infanterie sur VBCI = infanterie mécanisée ; cavalerie = blindé à roues
+  const symbole = r => r[1] === 'inf' && r[3] === 'VBCI' ? SYMB.meca : SYMB[r[1]];
+  const ECU = '<svg viewBox="0 0 18 20"><path d="M1 1h16v8c0 5-4 9-8 10C5 18 1 14 1 9z" fill="#80c8ff" stroke="#0b1a33" stroke-width="1.5"/></svg>';
+  let compo = null;   // régiment écarté par brigade (index), pour la division choisie
+  function typeBrigade(b, iEcarte) {
+    const arme = b.regts[iEcarte][1];
+    if (arme === 'inf') return 'Blindée';
+    return b.mode === 'mot' ? 'Motorisée' : 'Mécanisée';
+  }
+  function ecartes(D) { return D.brigades.filter(b => !b.fixe).map((b, k) => b.regts[compo[k]][0]); }
+  function dessinerConstitution(div) {
+    const D = ODB[div], sec = document.getElementById('constitution');
+    compo = D.brigades.filter(b => !b.fixe).map(b => b.defaut);
+    let h = `<h2>Constitution de la ${D.nom}</h2><p class="aide">Dans chaque brigade, cliquez sur le régiment que vous laissez en arrière : il rejoindra la B ZARR.</p>`;
+    let k = 0;
+    D.brigades.forEach(b => {
+      const idx = b.fixe ? -1 : k++;
+      h += `<div class="brigade" data-k="${idx}"><div class="tete"><span class="nom-bde">${b.nom}</span>`;
+      h += b.fixe ? `<span class="type">${b.type}</span><span class="regle"><span class="cadenas">🔒</span>Composition fixe</span>`
+                  : `<span class="type"></span><span class="regle">${b.mode === 'mot' ? '3 inf. + 1 cav. = motorisée' : '3 inf. + 1 chars = mécanisée'} · 2 + 2 = blindée</span>`;
+      h += `</div><div class="regts${b.fixe ? ' fixe' : ''}">`;
+      b.regts.forEach((r, i) => {
+        h += `<button class="regt" data-i="${i}" ${b.fixe ? 'tabindex="-1"' : ''}>${symbole(r)}<span class="n">${r[0]}</span><span class="m">${r[3]}</span><span class="ecarte-lbl">Écarté</span></button>`;
+      });
+      h += `</div><div class="organiques">Appuis organiques : ${b.org}</div></div>`;
+    });
+    h += `<div class="zarr"><span class="titre-zarr">B ZARR</span><span id="bats"></span></div>`;
+    h += `<p class="appuis">${D.appuis}</p><button class="valider">Valider la division</button>`;
+    sec.innerHTML = h;
+    sec.querySelectorAll('.brigade').forEach(el => {
+      const kk = +el.dataset.k; if (kk < 0) return;
+      el.querySelectorAll('.regt').forEach(t => t.addEventListener('click', () => {
+        const i = +t.dataset.i; if (compo[kk] === i) return;
+        compo[kk] = i; majConstitution(div, kk);
+      }));
+    });
+    sec.querySelector('.valider').addEventListener('click', () => {
+      const D2 = ODB[div];
+      document.body.classList.remove('ecran5fr');
+      document.querySelector('#suite div').textContent = 'division validée (B ZARR : ' + ecartes(D2).join(', ') + ", 24e RI, 94e RI). Ouvrez la page qui vous concerne";
+      document.body.classList.add('suite');
+    });
+    majConstitution(div, null);
+  }
+  function majConstitution(div, kChange) {
+    const D = ODB[div], sec = document.getElementById('constitution');
+    const mobiles = D.brigades.filter(b => !b.fixe);
+    sec.querySelectorAll('.brigade').forEach(el => {
+      const kk = +el.dataset.k; if (kk < 0) return;
+      const b = mobiles[kk], t = typeBrigade(b, compo[kk]), ty = el.querySelector('.type');
+      ty.textContent = t; ty.classList.toggle('blindee', t === 'Blindée');
+      el.querySelectorAll('.regt').forEach(r => r.classList.toggle('ecarte', +r.dataset.i === compo[kk]));
+    });
+    const noms = [...ecartes(D), '24e RI', '94e RI'];
+    document.getElementById('bats').innerHTML = noms.map((n, i) => `<span class="bat${kChange !== null && i === kChange ? ' flash' : ''}">${ECU}${n}</span>`).join(' ');
+  }
+  function ouvrirEcran5(div) {
+    document.getElementById('fond-ville').style.backgroundImage = `url("${VILLES[ODB[div].ville]}")`;
+    document.getElementById('insigne-ville').src = INSIGNES[div];
+    dessinerConstitution(div);
+    document.body.classList.add('ecran5fr');
+  }
+  document.getElementById('retour-constitution').onclick = () => {
+    document.body.classList.remove('ecran5fr'); razDivs(); document.body.classList.add('ecran4fr');
+  };
+
+  // Écran 4 (Français) : choix de la 1re ou de la 3e Division
+  let divChoisie = null;
+  document.querySelectorAll('#divs-fr .div').forEach(d => d.addEventListener('click', () => {
+    if (divChoisie) return;
+    divChoisie = d.dataset.div;
+    d.classList.add('elu'); document.getElementById('divs-fr').classList.add('choisi');
+    // fondu enchaîné des Invalides vers la ville de la division
+    setTimeout(() => ouvrirEcran5(divChoisie), 700);
+    setTimeout(() => document.body.classList.remove('ecran4fr'), 1300);
+  }));
+  function razDivs() { divChoisie = null; document.querySelectorAll('.div').forEach(d => d.classList.remove('elu')); document.getElementById('divs-fr').classList.remove('choisi'); document.getElementById('divs-ru').classList.remove('choisi'); }
+  document.getElementById('retour-div').onclick = () => {
+    razDivs(); vue.style.transform = '';
+    document.body.classList.remove('ecran4fr'); document.body.classList.add('ecran3');
+  };
+
+  // Écran 4 (Russes) : composition des brigades fixe, on passe directement à la partie
+  const NOMS_RU = { '2': '2e Division de la Garde « Tamanskaïa »', '42': '42e Division de la Garde « Evpatoria »' };
+  document.querySelectorAll('#divs-ru .div').forEach(d => d.addEventListener('click', () => {
+    if (divChoisie) return;
+    divChoisie = d.dataset.div;
+    d.classList.add('elu'); document.getElementById('divs-ru').classList.add('choisi');
+    setTimeout(() => {
+      document.body.classList.remove('ecran4ru');
+      document.querySelector('#suite div').textContent = '' + NOMS_RU[divChoisie] + " choisie (brigades à composition fixe). Ouvrez la page qui vous concerne";
+      document.body.classList.add('suite');
+    }, 1500);
+  }));
+  document.getElementById('retour-div-ru').onclick = () => {
+    razDivs(); vue.style.transform = '';
+    document.body.classList.remove('ecran4ru'); document.body.classList.add('ecran3');
+  };
+  document.getElementById('retour-camp').onclick = () => document.getElementById('retour').click();
+
+  modes.forEach(m => {
+    m.querySelector('.bouton').addEventListener('click', () => {
+      const mode = m.dataset.mode;
+      modeChoisi = mode;
+      if (mode === 'solo') { zoomVersEcran2(); return; }
+      const dejaActif = m.classList.contains('actif');
+      modes.forEach(x => x.classList.remove('actif'));
+      if (!dejaActif) m.classList.add('actif');
+    });
+    m.querySelectorAll('.sous button').forEach(b => b.addEventListener('click', () => {
+      modeChoisi = m.dataset.mode;
+      if (b.dataset.action === 'creer') zoomVersEcran2();
+      else {
+        document.getElementById('rejoindre-expl').textContent =
+          (modeChoisi === 'wargame' ? 'Wargame' : 'Duel') + ' : saisissez le code donné par celui qui a créé la partie.';
+        document.getElementById('cadre-rejoindre').classList.add('visible');
+        document.getElementById('code').focus();
+      }
+    }));
+  });
+
+  document.getElementById('annuler').onclick = () => document.getElementById('cadre-rejoindre').classList.remove('visible');
+  document.getElementById('valider').onclick = () => {
+    document.getElementById('cadre-rejoindre').classList.remove('visible');
+    document.querySelector('#suite div').textContent = "on irait directement au choix de la DIV, avec le camp restant";
+    document.body.classList.add('zoom', 'suite');
+  };
+  document.getElementById('retour').onclick = () => {
+    document.body.classList.remove('zoom', 'ecran2', 'ecran3', 'ecran4fr', 'ecran4ru', 'ecran5fr', 'suite');
+    razDivs();
+    vue.style.transform = '';
+    campChoisi = null;
+    document.querySelectorAll('.camp').forEach(c => c.classList.remove('elu'));
+    document.getElementById('camps').classList.remove('choisi');
+    document.querySelector('#suite div').textContent = "ici commence l'écran 2 (choix du camp)";
+    modes.forEach(x => x.classList.remove('actif'));
+  };
+</script>
+</body>
+</html>
