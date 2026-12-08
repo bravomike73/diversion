@@ -74,7 +74,9 @@
     position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
     background: rgba(0,0,0,.45);
   }
-  #cadre-rejoindre.visible { display: flex; }
+  #cadre-rejoindre.visible, #cadre-connexion.visible { display: flex; }
+  #cadre-rejoindre, #cadre-connexion { z-index: 20; }
+  #cadre-connexion { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
   .cadre {
     background: rgba(18,20,17,.92); border: 1px solid var(--liseré); border-radius: 5px;
     padding: 1.6rem 1.8rem; width: 22rem; text-align: center;
@@ -362,8 +364,7 @@
     <div class="mode" data-mode="wargame">
       <button class="bouton"><span class="nom">Wargame</span><span class="expl">Deux états-majors et un arbitre</span></button>
       <div class="sous">
-        <button data-action="creer">Créer une partie</button>
-        <button data-action="rejoindre">Rejoindre une partie</button>
+        <button data-action="connexion">Se connecter</button>
       </div>
     </div>
     <div class="mode" data-mode="duel">
@@ -377,6 +378,20 @@
       <button class="bouton" disabled title="Bientôt disponible : les généraux virtuels sont en préparation"><span class="nom">Solo</span><span class="expl">Bientôt disponible</span></button>
     </div>
   </nav>
+
+  <div id="cadre-connexion" class="cadre-fond">
+    <div class="cadre">
+      <h2>Wargame : connexion</h2>
+      <p>Identifiant donné par l'arbitre (BleuAlpha, RougeAlpha, ArbitreAlpha…) et mot de passe.</p>
+      <input id="cx-id" placeholder="Identifiant" autocomplete="username">
+      <input id="cx-mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" style="margin-top:.5rem">
+      <p id="cx-msg" style="color:#f3c36b;min-height:1.2em;margin:.6rem 0 0"></p>
+      <div class="actions">
+        <button id="cx-annuler">Annuler</button>
+        <button class="valider" id="cx-ok">Se connecter</button>
+      </div>
+    </div>
+  </div>
 
   <div id="cadre-rejoindre">
     <div class="cadre">
@@ -477,6 +492,9 @@
     <button id="retour">Revenir à l'écran 1</button>
   </div>
 
+<script src="firebase-compat.js?v=202612081414"></script>
+<script src="firebase-config.js?v=202612081414"></script>
+<script src="div-reseau.js?v=202612081414" data-page="accueil"></script>
 <script>
   const modes = document.querySelectorAll('.mode');
   let modeChoisi = null;
@@ -655,6 +673,7 @@
     });
     m.querySelectorAll('.sous button').forEach(b => b.addEventListener('click', () => {
       modeChoisi = m.dataset.mode;
+      if (b.dataset.action === 'connexion') { ouvrirConnexion(); return; }
       if (b.dataset.action === 'creer') zoomVersEcran2();
       else {
         document.getElementById('rejoindre-expl').textContent =
@@ -681,6 +700,42 @@
     document.querySelector('#suite div').textContent = "ici commence l'écran 2 (choix du camp)";
     modes.forEach(x => x.classList.remove('actif'));
   };
+  // ===== DIV.version en ligne : connexion au wargame (comptes comme Raspoutitsa) =====
+  let roleWargame = null;
+  const cadreCx = document.getElementById('cadre-connexion');
+  function ouvrirConnexion() {
+    if (!window.RN || !RN.actif) { document.getElementById('cx-msg').textContent = 'Connexion indisponible : le jeu en ligne n\'est pas configuré.'; }
+    cadreCx.classList.add('visible'); document.getElementById('cx-id').focus();
+  }
+  document.getElementById('cx-annuler').onclick = () => cadreCx.classList.remove('visible');
+  async function connecter() {
+    const msg = document.getElementById('cx-msg');
+    if (!window.RN || !RN.actif) return;
+    const id = document.getElementById('cx-id').value, mdp = document.getElementById('cx-mdp').value;
+    if (!RN.parseId(id)) { msg.textContent = 'Identifiant inconnu : BleuAlpha, RougeBravo, ArbitreCharlie…'; return; }
+    msg.textContent = 'Connexion…';
+    try {
+      const { role } = await RN.connexionAccueil(id, mdp);
+      cadreCx.classList.remove('visible');
+      if (role === 'A') { location.href = 'arbitre.html'; return; }
+      roleWargame = role; modeChoisi = 'wargame';
+      zoomVersEcran2();
+      // le camp est celui du compte : on le choisit à la place du joueur
+      setTimeout(() => { const c = document.querySelector(`.camp[data-camp="${role === 'B' ? 'bleu' : 'rouge'}"]`); if (c) c.click(); }, 1100);
+    } catch (e) { msg.textContent = e && e.code === 'TIMEOUT' ? 'Pas de réponse du serveur : vérifiez la connexion.' : 'Identifiant ou mot de passe incorrect.'; }
+  }
+  document.getElementById('cx-ok').onclick = connecter;
+  document.getElementById('cx-mdp').onkeydown = e => { if (e.key === 'Enter') connecter(); };
+  // fin du parcours (division choisie) : un joueur connecté entre dans la partie
+  new MutationObserver(() => {
+    if (!roleWargame || !document.body.classList.contains('suite')) return;
+    try { localStorage.setItem('div-choix', JSON.stringify({ role: roleWargame, division: divChoisie, quand: Date.now() })); } catch (e) {}
+    const nav = document.getElementById('liens-pages');
+    if (nav && !nav.dataset.wargame) {
+      nav.dataset.wargame = 1;
+      nav.innerHTML = `<a class="lien-page" href="deploiement.html">Entrer dans la partie ${RN.nomPartie(RN.partie)} (mise en place)</a><a class="lien-page" href="joueur.html">Page joueur</a>`;
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 </script>
 </body>
 </html>
