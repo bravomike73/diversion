@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>DIV.version : interface joueur (plateau du Prut)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #e9e9e4; font-size: 13px; color: #1d1d1d; }
+  #barre { padding: 6px 10px; background: #2d3a2e; color: #fff; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  #barre button, #barre select { font: inherit; }
+  #barre label { cursor: pointer; }
+  #info { margin-left: auto; font-weight: 600; }
+  .camp-btn { padding: 3px 12px; border: 2px solid #fff; border-radius: 4px; background: transparent; color: #fff; cursor: pointer; font-weight: 700; }
+  .camp-btn.actif.bleu { background: #2a5db0; }
+  .camp-btn.actif.rouge { background: #c62828; }
+  #corps { display: flex; height: calc(100vh - 38px); }
+  #panneau { width: 340px; min-width: 340px; overflow-y: auto; background: #f7f7f3; border-right: 1px solid #bbb; padding: 8px; }
+  #cartecadre { flex: 1; overflow: auto; position: relative; }
+  svg { display: block; }
+  h3 { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #2d3a2e; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+  .ligne { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 3px; cursor: pointer; }
+  .ligne:hover { background: #e3e8dc; }
+  .ligne.choisi { background: #ffe08a; }
+  .ligne .etat { margin-left: auto; font-size: 11px; color: #777; }
+  .ligne.place .etat { color: #2e7d32; font-weight: 600; }
+  .pastille { display: inline-block; min-width: 38px; text-align: center; font-size: 10px; font-weight: 700; color: #fff; border-radius: 2px; padding: 1px 3px; }
+  .bleu .pastille, .pastille.bleu { background: #2a5db0; }
+  .rouge .pastille, .pastille.rouge { background: #c62828; }
+  #fiche-pion { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 6px 8px; margin-top: 4px; }
+  #fiche-pion .dirs button { width: 40px; }
+  #fiche-pion button, #panneau button { font: inherit; font-size: 12px; margin: 2px 2px 2px 0; cursor: pointer; }
+  #fiche-pion button.on { background: #ffe08a; font-weight: 700; }
+  #controles div { padding: 2px 0 2px 16px; text-indent: -14px; }
+  .err { color: #b71c1c; } .err::before { content: "✗ "; }
+  .avert { color: #a05a00; } .avert::before { content: "! "; }
+  .ok { color: #2e7d32; font-weight: 600; } .ok::before { content: "✓ "; }
+  #mode { margin: 4px 0; padding: 4px 6px; background: #fff3c4; border: 1px solid #e0c060; border-radius: 3px; display: none; }
+  .compo label { display: block; }
+  .hexc { fill: transparent; stroke: rgba(40,40,40,.4); stroke-width: .7; cursor: pointer; }
+  .hexc:hover { fill: rgba(255,200,0,.3); }
+  .nom { font-size: 11px; font-weight: 700; fill: #1d1d1d; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .num { font-size: 8.5px; fill: #333; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 2px; }
+  .pion-txt { font-size: 7.5px; font-weight: 700; fill: #fff; }
+  .pion-nom { font-size: 7px; font-weight: 700; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 2px; }
+  #jeu { pointer-events: none; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #modal > div { background: #fff; padding: 12px; border-radius: 6px; width: min(900px, 94vw); }
+  #modal textarea { width: 100%; height: 60vh; font-family: Consolas, monospace; font-size: 12px; }
+
+  #panneau { width: 380px; min-width: 380px; }
+  #cartes h3 { margin-top: 6px; }
+  .main { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .carte { position: relative; cursor: pointer; border: 2px solid transparent; border-radius: 4px; background: #fff; text-align: center; font-size: 10px; line-height: 1.1; padding-bottom: 2px; }
+  .carte img { width: 100%; display: block; border-radius: 3px 3px 0 0; }
+  .carte:hover { border-color: #e0c060; }
+  .carte.choisie { border-color: #e65100; box-shadow: 0 0 0 2px #ffb74d; }
+  .carte.indispo { opacity: .38; filter: grayscale(1); }
+  .carte em { display: block; color: #b71c1c; font-style: normal; font-weight: 700; }
+  #ordre { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 6px 8px; margin: 4px 0; }
+  #ordre label { display: block; margin: 3px 0; }
+  #ordre .dirs button { width: 40px; }
+  #ordre button.on { background: #ffe08a; font-weight: 700; }
+  .fiche { display: flex; gap: 8px; margin-bottom: 6px; } .fiche img { width: 150px; align-self: flex-start; border-radius: 4px; }
+  .ordre { padding: 3px 0; border-bottom: 1px dotted #ccc; }
+  .cr { background: #fff; border: 1px solid #ccc; padding: 6px; border-radius: 4px; }
+  #jauges span { margin-right: 10px; }
+  #cible { pointer-events: none; }
+  html, body { height: 100%; overflow: hidden; }
+  #mode { position: fixed; top: 84px; left: 50%; transform: translateX(-25%); z-index: 6; max-width: 640px; font-size: 14px; font-weight: 700; padding: 7px 14px; background: #ffe082; border: 2px solid #ff8f00; box-shadow: 0 2px 8px #0005; pointer-events: none; }
+  .clignote { animation: clig 1s ease-in-out infinite alternate; }
+  @keyframes clig { from { opacity: 1; } to { opacity: .35; } }
+  body { display: flex; flex-direction: column; }
+  #barre { flex: none; }
+  #corps { flex: 1; min-height: 0; height: auto; }
+  #info { position: fixed; left: 390px; bottom: 8px; margin: 0; z-index: 5; pointer-events: none; background: rgba(29,34,22,.85); color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 12px; max-width: calc(100vw - 420px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #onglets button { font: inherit; }
+  .ob-g.pliable { cursor: pointer; } .ob-g.pliable:hover { background: #eef3e3; } .ob-g small { font-weight: 400; text-transform: none; letter-spacing: 0; color: #666; }
+  .ob-g { margin: 8px 0 2px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #4b5a32; border-bottom: 1px solid #c9d6b0; }
+  .ob-u { display: flex; align-items: center; gap: 4px; padding: 1px 3px; cursor: pointer; border-radius: 3px; font-size: 12px; }
+  .ob-u:hover { background: #fff6d0; } .ob-u.ouvert { background: #ffe08a; }
+  .ob-u.mort { opacity: .6; }
+  .ob-nom { flex: none; width: 92px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob-st { flex: 1; text-align: right; font-size: 11px; }
+  .ob-aae { display: inline-block; width: 38px; text-align: center; font-size: 18px; }
+  .st-dispo { color: #1b8a2a; font-weight: 700; } .st-occupe { color: #b35900; font-weight: 700; } .st-mission { color: #1f3f7b; font-weight: 600; }
+  .st-neutre { color: #b71c1c; font-weight: 700; } .st-detruit { color: #777; text-decoration: line-through; }
+  .carte .mep { display: block; color: #555; font-size: 9px; }
+  #cartes .main { margin: 3px 0 6px 10px; }
+
+  /* --- Ergonomie (7 déc.) --- */
+  #cartecadre { overflow: hidden; cursor: grab; background: #cfd6c4; }
+  #cartecadre.glisse { cursor: grabbing; }
+  #cartecadre svg#carte { width: 100%; height: 100%; }
+  #aff-boite { position: relative; }
+  #menu-aff { display: none; position: absolute; top: 30px; left: 0; z-index: 20; background: #fff; color: #1d1d1d; border: 1px solid #999; border-radius: 6px; padding: 8px 12px; box-shadow: 0 6px 18px #0004; min-width: 230px; }
+  #menu-aff.ouvert { display: block; }
+  #menu-aff label { display: block; padding: 3px 0; white-space: nowrap; }
+  #menu-aff .titre { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #4b5a32; margin: 4px 0 2px; }
+  .zoom-btns button { font: inherit; font-weight: 700; min-width: 28px; padding: 2px 8px; margin-right: 2px; cursor: pointer; border-radius: 4px; border: 1px solid #c9d6b0; background: #3a4a30; color: #fff; }
+  #minicarte { position: absolute; right: 10px; bottom: 10px; width: 260px; border: 2px solid #2d3a2e; border-radius: 4px; box-shadow: 0 3px 10px #0005; background: #fff; cursor: pointer; z-index: 4; }
+  #minicarte img { display: block; width: 100%; }
+  #mini-vue { position: absolute; border: 2px solid #e65100; background: rgba(255,152,0,.15); pointer-events: none; }
+  #bulle { position: fixed; z-index: 30; display: none; pointer-events: none; background: #fffdf5; border: 1px solid #8a8a70; border-radius: 6px; box-shadow: 0 6px 18px #0005; padding: 8px 10px; max-width: 330px; font-size: 12px; line-height: 1.35; }
+  #bulle .u + .u { border-top: 1px solid #ddd; margin-top: 6px; padding-top: 6px; }
+  #bulle .t { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+  #bulle .t small { font-weight: 400; color: #555; }
+  #bulle .cap { display: inline-block; width: 90px; height: 8px; background: #ddd; border-radius: 4px; vertical-align: middle; margin: 0 4px; overflow: hidden; }
+  #bulle .cap i { display: block; height: 100%; }
+  #bulle .ok { color: #1b7a2a; } #bulle .moyen { color: #b35900; font-weight: 700; } #bulle .mauvais { color: #b71c1c; font-weight: 700; }
+  #bulle .ok::before { content: none; }
+  #bulle .eni { color: #8a1c1c; font-weight: 600; }
+  /* --- Ergonomie 6, 7, 8, 11 (7 déc.) --- */
+  #jauges { display: inline-flex; gap: 14px; }
+  .jg { display: inline-flex; align-items: center; gap: 5px; }
+  .jg .bar { display: inline-flex; gap: 2px; } .jg .bar i { width: 7px; height: 12px; border-radius: 2px; background: #5fbf5f; } .jg .bar i.v { background: #556052; }
+  .jg.bas .bar i:not(.v) { background: #f0b429; animation: clJ 1s infinite; } .jg.vide b { color: #ff8a80; }
+  @keyframes clJ { 50% { opacity: .35; } }
+  #frise { position: relative; flex: none; height: 64px; background: linear-gradient(#263127, #2f3c30); color: #dfe6d5; font-size: 11px; box-shadow: 0 2px 6px #0004; z-index: 5; overflow: hidden; }
+  #frise .j { position: absolute; top: 3px; font-weight: 800; letter-spacing: .04em; }
+  #frise .t { position: absolute; top: 18px; height: 11px; border-radius: 2px; background: #4a5a48; cursor: default; }
+  #frise .t.passe { background: #7e8f74; } #frise .t.cour { background: #ffb74d; box-shadow: 0 0 0 2px #fff; }
+  #frise .nuit { position: absolute; top: 15px; width: 12px; text-align: center; color: #8fa0c8; font-size: 12px; }
+  #frise .m { position: absolute; transform: translateX(-50%); background: #fff; color: #222; border-radius: 8px; padding: 0 5px; font-size: 10px; font-weight: 700; white-space: nowrap; border: 2px solid var(--c); cursor: pointer; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; line-height: 13px; }
+  #frise .m.r0 { top: 32px; } #frise .m.r1 { top: 47px; }
+  #frise .m:hover { z-index: 2; max-width: none; }
+  #frise .fin { position: absolute; right: 10px; top: 3px; font-weight: 700; }
+  #etapes { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); z-index: 7; display: flex; background: #fff; border-radius: 20px; box-shadow: 0 4px 14px #0004; overflow: hidden; font-size: 12.5px; max-width: calc(100% - 300px); }
+  #etapes:empty { display: none; }
+  #etapes div { padding: 6px 13px; color: #888; white-space: nowrap; } #etapes .ok { color: #2e7d32; font-weight: 700; } #etapes .ici { background: #e65100; color: #fff; font-weight: 700; white-space: normal; }
+  #etapes .aide { background: #fff8e1; color: #5d4037; font-style: italic; white-space: normal; }
+  @keyframes fluxLog { to { stroke-dashoffset: -16; } }
+  .flux-anim { animation: fluxLog 1s linear infinite; }
+  /* --- Journal et renseignement (8 déc.) --- */
+  #onglets { display: flex; gap: 0; margin: 8px 0 4px; border-bottom: 2px solid #3a4a30; }
+  #onglets button { flex: 1; font: inherit; font-weight: 700; padding: 5px 0; border: 1px solid #bbb; border-bottom: none; background: #e4e6dc; color: #444; cursor: pointer; border-radius: 6px 6px 0 0; margin-right: 3px; }
+  #onglets button.actif { background: #3a4a30; color: #fff; border-color: #3a4a30; }
+  #panneau.vue-journal > :not(.garde) { display: none !important; }
+  #journal { display: none; } #panneau.vue-journal #journal { display: block !important; }
+  #journal input { width: 100%; box-sizing: border-box; padding: 4px 6px; margin: 4px 0 8px; font: inherit; }
+  .jn-tour { background: #fff; border: 1px solid #d5d8cc; border-left: 4px solid #3a4a30; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+  .jn-tour.cour { border-left-color: #ef6c00; }
+  .jn-tour h4 { margin: 0 0 4px; font-size: 13px; display: flex; justify-content: space-between; } .jn-tour h4 small { font-weight: 400; color: #666; }
+  .jn-tour .cr { font-size: 12px; line-height: 1.4; } .jn-tour summary { cursor: pointer; color: #4b5a32; font-weight: 700; font-size: 12px; margin-top: 4px; }
+  .jn-tour .o { font-size: 11.5px; padding: 2px 0; border-top: 1px dotted #ddd; }
+  .jn-eni { display: inline-block; background: #fdecea; color: #8a1c1c; border: 1px solid #e8b4b0; border-radius: 10px; padding: 0 7px; margin: 2px 3px 0 0; font-size: 11px; cursor: pointer; }
+  .jn-vide { color: #777; font-style: italic; }
+  mark { background: #ffe082; padding: 0; }
+</style>
+</head>
+<body>
+<div id="barre">
+  <button class="camp-btn bleu" data-camp="bleu">Bleus</button>
+  <button class="camp-btn rouge" data-camp="rouge">Rouges</button>
+  <span id="tourinfo"></span>
+  <span id="jauges"></span>
+  <button id="b-reg" class="camp-btn" style="border-color:#c9d6b0">Régiments : affichés</button>
+  <div id="aff-boite"><button id="b-aff" class="camp-btn" style="border-color:#c9d6b0">Afficher ▾</button><div id="menu-aff">
+    <div class="titre">Plateau</div>
+    <label><input type="checkbox" id="o-lim" checked> Limites et lignes PL</label>
+    <label><input type="checkbox" id="o-num"> Numéros des hexagones</label>
+    <label><input type="checkbox" id="o-ter"> Terrains en couleur</label>
+    <div class="titre">Unités</div>
+    <label><input type="checkbox" id="o-fuseaux" checked> Fuseaux des brigades</label>
+    <label><input type="checkbox" id="o-axes" checked> Axes LOG</label>
+    <label><input type="checkbox" id="o-eni" checked> Ennemis repérés</label>
+    <label><input type="checkbox" id="o-autre"> Voir l'autre camp (arbitre)</label>
+    <label style="display:none"><input type="checkbox" id="o-zone"> Zones</label>
+  </div></div>
+  <span class="zoom-btns"><button id="z-moins" title="Dézoomer">−</button><button id="z-plus" title="Zoomer">+</button><button id="z-ajuster" title="Plateau en pleine hauteur">Ajuster</button></span>
+  <span id="info">Survolez un hexagone</span>
+</div>
+<div id="frise"></div>
+<div id="corps">
+  <div id="panneau">
+    <div class="garde">
+      <button id="b-cr">Coller le compte rendu</button>
+      <button id="b-suivant">Tour suivant</button>
+      <button id="b-sauver">Enregistrer (fichier)</button>
+      <button id="b-charger">Charger</button>
+      <button id="b-nouvelle">Nouvelle partie</button>
+      <input type="file" id="f-charger" accept=".json" style="display:none">
+    </div>
+    <div id="onglets" class="garde"><button id="ong-ordres" class="actif">Ordres</button><button id="ong-journal">Journal</button></div>
+    <div id="journal" class="garde"></div>
+    <div id="mode"></div>
+    <h3>Ordre en préparation</h3>
+    <div id="ordre"></div>
+    <h3 style="margin-top:10px">Ordre de bataille</h3>
+    <div id="cartes"></div>
+    <div id="message"></div>
+  </div>
+  <div id="cartecadre"><svg id="carte" xmlns="http://www.w3.org/2000/svg"><g id="fond"></g><g id="jeu"></g><g id="cible"></g><g id="cases"></g><g id="viseur" style="pointer-events:none"></g><defs><marker id="fleche-o" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#e65100"/></marker></defs></svg><div id="etapes"></div><div id="minicarte"><img id="mini-img" alt=""><div id="mini-vue"></div></div></div>
+</div>
+<div id="bulle"></div>
+<div id="modal"><div>
+  <b id="m-titre"></b>
+  <textarea id="m-texte" readonly></textarea>
+  <button id="m-appliquer" style="display:none"><b>Appliquer</b></button> <button id="m-copier">Copier</button> <button id="m-fermer">Fermer</button>
+</div></div>
+<script>window.FICHES_CARTES = {"appui-lru": {"id": "appui-lru", "ref": "CBT-01", "fam": "Combat", "famc": "#6a1b9a", "nom": "Appui LRU", "img": "appui-lru-bleu.png", "pos": "55% 50%", "taux": "90 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Batterie LRU"], ["Portée", "8 hexagones depuis la batterie"], ["Cible", "1 brigade amie"], ["Jauge", "Aucune"]], "effet": ["Appui au combat : +2 en force pour la brigade désignée, si elle combat ce tour.", "Dès que la brigade combat, la position de la batterie est révélée à l'ennemi."], "R": {"img": "appui-lru-rouge.png", "lignes": [["Pion", "Batterie LRU (Tornado-S)"], ["Portée", "12 hexagones depuis la batterie"], ["Cible", "1 brigade amie"], ["Jauge", "Aucune"]], "nom": "Appui Tornado-S", "pos": "60% 50%"}, "pied": "Action non révélée à l'ennemi"}, "bascule-bsd": {"id": "bascule-bsd", "ref": "MVT-02", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Bascule BSD", "img": "bascule-bsd.jpg", "pos": "50% 60%", "taux": "90 %", "mep": ["24 h", "12 tours"], "ret": ["1 fois", "par partie"], "lignes": [["Pion", "BSD"], ["Portée", "Tout le plateau"], ["Cible", "L'hexagone de destination"], ["Jauge", "Aucune"]], "effet": ["La BSD part vers l'hexagone désigné et se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Elle peut être interceptée en route.", "Pendant le déplacement, aucun flux logistique : aucune brigade ne regagne de CAPOPS, Effort LOG et REMEC sont impossibles."], "pied": "Action non révélée à l'ennemi"}, "bascule-de-pc": {"id": "bascule-de-pc", "ref": "MVT-01", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Bascule de PC", "img": "bascule-de-pc.jpg", "pos": "50% 55%", "taux": "90 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "PC de division"], ["Portée", "Tout le plateau"], ["Cible", "L'hexagone de destination"], ["Jauge", "Aucune"]], "effet": ["Le PC part vers l'hexagone désigné et se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Il peut être intercepté en route.", "Tant que le PC est en mouvement, le nombre de cartes jouables par tour est divisé par deux."], "pied": "Action non révélée à l'ennemi"}, "bombardement": {"id": "bombardement", "ref": "FRAP-01", "fam": "Frappes", "famc": "#b3261e", "nom": "Bombardement", "img": "bombardement-bleu.png", "pos": "50% 50%", "taux": "70 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "Aucun (moyen du corps)"], ["Portée", "Tout le plateau"], ["Zone", "7 hexagones (cible et sa couronne)"], ["Jauge", "Appui du corps : 1 cran si réussite, 2 si échec"], ["Danger", "SATCP et SAMP ennemies, zone B ZARR"]], "effet": ["Détruit les pions réduits de la zone. Les brigades perdent 5 % de CAPOPS (motorisées : moitié moins).", "De nuit, taux divisé par deux."], "R": {"img": "bombardement-rouge.png", "effet": ["Bombes planantes : détruit les pions réduits de la zone. Les brigades perdent 8 % de CAPOPS (motorisées : moitié moins).", "De nuit, taux divisé par deux."], "pos": "55% 30%"}, "pied": "Action révélée à l'ennemi"}, "brouillage-ge": {"id": "brouillage-ge", "ref": "CBT-02", "fam": "Combat", "famc": "#6a1b9a", "nom": "Brouillage GE", "img": "brouillage-ge.png", "pos": "40% 55%", "taux": "70 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Compagnie de guerre électronique"], ["Portée", "4 hexagones depuis le pion GE"], ["Cible", "1 brigade ennemie"], ["Jauge", "Aucune"]], "effet": ["Brouille les transmissions de la brigade visée : −1 en force pour elle si elle combat ce tour.", "L'ennemi est averti que sa brigade est brouillée."], "R": {"lignes": [["Pion", "Compagnie de guerre électronique"], ["Portée", "6 hexagones depuis le pion GE"], ["Cible", "1 brigade ennemie"], ["Jauge", "Aucune"]]}, "pied": "Action révélée à l'ennemi"}, "bsd-t": {"id": "bsd-t", "ref": "LOG-07", "fam": "Logistique", "famc": "#8a5a14", "nom": "BSD-T", "img": "bsd-t.png", "pos": "45% 60%", "taux": "90 %", "mep": ["12 h", "6 tours"], "ret": ["36 h", "18 tours"], "lignes": [["Pion", "BSD"], ["Portée", "8 hexagones depuis la BSD"], ["Cible", "1 hexagone"], ["Jauge", "Aucune"]], "effet": ["Crée un pion réduit temporaire « BSD-T » qui assure les flux logistiques pendant 12 tours (24 h), puis disparaît.", "La carte revient quand le pion disparaît. Comme tout pion réduit, la BSD-T est détruite si elle est attaquée."], "pied": "Action non révélée à l'ennemi"}, "cas": {"id": "cas", "ref": "CBT-03", "fam": "Combat", "famc": "#6a1b9a", "nom": "CAS", "img": "cas-bleu.png", "pos": "60% 50%", "taux": "70 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "Aucun (moyen du corps)"], ["Portée", "Tout le plateau"], ["Cible", "1 brigade amie"], ["Jauge", "Appui du corps : 1 cran si réussite, 2 si échec"], ["Danger", "SATCP et SAMP ennemies, zone B ZARR"]], "effet": ["Appui aérien rapproché : +3 en force pour la brigade désignée, si elle combat ce tour.", "De nuit, taux divisé par deux."], "R": {"img": "cas-rouge.png", "pos": "50% 50%", "effet": ["Appui aérien rapproché : +2 en force pour la brigade désignée, si elle combat ce tour.", "De nuit, taux divisé par deux."]}, "pied": "Action révélée à l'ennemi"}, "construction-pont": {"id": "construction-pont", "ref": "LOG-01", "fam": "Logistique", "famc": "#8a5a14", "nom": "Construction de pont", "img": "construction-pont.png", "pos": "50% 60%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Compagnie du génie divisionnaire"], ["Portée", "1 hexagone (celui du génie ou un voisin)"], ["Cible", "1 hexagone de cours d'eau"], ["Jauge", "Aucune"]], "effet": ["Reconstruit un pont détruit ou crée un nouveau pont. Les unités et les axes logistiques peuvent à nouveau franchir le cours d'eau à cet endroit.", "Le pont est visible sur le plateau et peut être détruit.", "De nuit, MEP doublée (travaux du génie)."], "pied": "Action non révélée à l'ennemi"}, "contre-batterie": {"id": "contre-batterie", "ref": "FRAP-02", "fam": "Frappes", "famc": "#b3261e", "nom": "Contre-batterie", "img": "contre-batterie-bleu.png", "pos": "60% 50%", "taux": "80 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Batterie LRU"], ["Portée", "8 hexagones depuis la batterie"], ["Zone", "7 hexagones (cible et sa couronne)"], ["Jauge", "Aucune"]], "effet": ["La batterie surveille la zone jusqu'à nouvel ordre. Toute artillerie ennemie qui tire depuis cette zone est aussitôt frappée : −5 % de CAPOPS pour une brigade, neutralisation pour un pion réduit.", "La batterie se révèle à l'ennemi quand elle tire."], "R": {"img": "contre-batterie-rouge.png", "lignes": [["Pion", "Batterie LRU (Tornado-S)"], ["Portée", "12 hexagones depuis la batterie"], ["Zone", "7 hexagones (cible et sa couronne)"], ["Jauge", "Aucune"]], "pos": "70% 50%"}, "pied": "Action non révélée à l'ennemi"}, "creation-route": {"id": "creation-route", "ref": "LOG-02", "fam": "Logistique", "famc": "#8a5a14", "nom": "Création de route", "img": "creation-route.png", "pos": "50% 55%", "taux": "90 %", "mep": ["8 h", "4 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "Compagnie du génie divisionnaire"], ["Portée", "1 hexagone (celui du génie ou un voisin)"], ["Cible", "1 hexagone"], ["Jauge", "Aucune"]], "effet": ["Crée une route sur l'hexagone : temps de traversée divisé par deux, et un axe logistique peut y passer quel que soit le terrain.", "La route est permanente et visible sur le plateau. Elle profite aussi à l'ennemi.", "De nuit, MEP doublée (8 tours)."], "pied": "Action non révélée à l'ennemi"}, "deception-ge": {"id": "deception-ge", "ref": "FRAP-04", "fam": "Frappes", "famc": "#b3261e", "nom": "Déception GE", "img": "deception-ge.png", "pos": "45% 40%", "taux": "90 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Compagnie de guerre électronique"], ["Portée", "5 hexagones depuis le pion GE"], ["Cible", "1 hexagone précis"], ["Jauge", "Aucune"], ["Si échec", "Action révélée à l'ENI"]], "effet": ["Leurre électromagnétique : fait apparaître à l'ennemi une fausse brigade ou un faux PC sur l'hexagone visé.", "Le leurre reste en place tant que le pion GE ne bouge pas et ne reçoit pas d'autre mission."], "pied": "Action non révélée à l'ennemi"}, "destruction-de-pont": {"id": "destruction-de-pont", "ref": "FRAP-03", "fam": "Frappes", "famc": "#b3261e", "nom": "Destruction de pont", "img": "destruction-de-pont.png", "pos": "60% 50%", "taux": "80 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Génie divisionnaire ou génie de brigade"], ["Portée", "1 hexagone (celui du génie ou un voisin)"], ["Cible", "1 pont"], ["Jauge", "Aucune"]], "effet": ["Détruit le pont. Les axes logistiques qui passent dessus sont coupés, et le cours d'eau ne se franchit plus à cet endroit sans Franchissement ou Construction de pont.", "De nuit, MEP doublée (travaux du génie)."], "pied": "Action non révélée à l'ennemi"}, "ecoute-ge": {"id": "ecoute-ge", "ref": "RENS-01", "fam": "Renseignement", "famc": "#1f5f8b", "nom": "Écoute GE", "img": "ecoute-ge.png", "pos": "40% 40%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Compagnie de guerre électronique"], ["Portée", "Rayon de 5 hexagones autour du pion"], ["Jauge", "Aucune"]], "effet": ["Localise les PC ennemis (PC de division, état-major des brigades) et les unités de niveau bataillon : échelon de tête des brigades, RID, RBD, bataillons de B ZARR.", "Ne révèle pas la mission. Non bloquée par la forêt."], "pied": "Action non révélée à l'ennemi"}, "effort-log": {"id": "effort-log", "ref": "LOG-03", "fam": "Logistique", "famc": "#8a5a14", "nom": "Effort LOG", "img": "effort-log.png", "pos": "40% 55%", "taux": "90 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "BSD (ou BSD-T)"], ["Portée", "Sans objet"], ["Cible", "1 brigade amie"], ["Jauge", "Aucune"]], "effet": ["Remonte d'un coup la CAPOPS de la brigade de 10 % (100 % au plus).", "Il faut que l'axe logistique de la brigade soit ouvert. Impossible pendant une Bascule BSD."], "pied": "Action non révélée à l'ennemi"}, "engagement-gam": {"id": "engagement-gam", "ref": "CBT-04", "fam": "Combat", "famc": "#6a1b9a", "nom": "Engagement GAM", "img": "engagement-gam-bleu.png", "pos": "55% 45%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "GAM"], ["Portée", "15 hexagones depuis le GAM"], ["Cible", "1 brigade ou 1 pion ami"], ["Jauge", "ALAT : 0 cran si réussite, 2 si échec"], ["Danger", "SATCP ennemies, zone B ZARR"]], "effet": ["Appui hélicoptères : +2 en force pour l'unité désignée, si elle combat ce tour.", "De nuit, taux divisé par deux."], "pied": "Action révélée à l'ennemi", "R": {"img": "engagement-gam-rouge.png", "pos": "55% 45%"}}, "fortification": {"id": "fortification", "ref": "MVT-03", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Fortification", "img": "fortification.jpg", "pos": "60% 55%", "taux": "100 %", "mep": ["6 h", "3 tours"], "ret": ["8 h", "4 tours"], "lignes": [["Pion", "Compagnie du génie divisionnaire"], ["Portée", "1 hexagone (celui du génie ou un voisin)"], ["Cible", "1 hexagone"], ["Jauge", "Aucune"]], "effet": ["Fortifie l'hexagone de façon permanente : +3 en défense pour toute unité qui s'y trouve, amie ou ennemie.", "Les unités sur cet hexagone sont invisibles aux reconnaissances drone et aériennes. Un marqueur est posé sur le plateau.", "De nuit, MEP doublée (travaux du génie)."], "pied": "Action non révélée à l'ennemi"}, "frago": {"id": "frago", "ref": "MVT-04", "fam": "Mouvements", "famc": "#2e7d32", "nom": "FRAGO", "img": "frago.png", "pos": "50% 55%", "taux": "100 %", "mep": ["0 à 8 h", "selon l'unité"], "ret": ["0 h", "immédiat"], "lignes": [["Pion", "1 brigade, le RID ou le RBD"], ["Portée", "Sans objet"], ["Cible", "Mission, zone, objectif et direction"], ["Jauge", "Aucune"]], "effet": ["Donne à une brigade sa mission, sa zone d'action, son objectif (un hexagone) et sa direction. Défense d'usure : fixe aussi la zone de regroupement.", "Brigade : MEP = délai de la mission (4 à 8 h), relancé à chaque FRAGO. RID et RBD : mission adoptée sans délai."], "pied": "Action non révélée à l'ennemi"}, "franchissement": {"id": "franchissement", "ref": "MVT-05", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Franchissement", "img": "franchissement.png", "pos": "45% 40%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "1 brigade (son génie)"], ["Portée", "Hexagones de la brigade"], ["Cible", "Cours d'eau, sur 2 hexagones au plus"], ["Jauge", "Aucune"]], "effet": ["Le génie de la brigade pose un pont sur 2 hexagones de cours d'eau au plus. La brigade peut sortir par l'autre rive.", "Le pont reste en place et visible sur le plateau : toutes les unités et les axes logistiques peuvent l'emprunter, et l'ennemi peut le détruire.", "De nuit, MEP doublée (travaux du génie)."], "pied": "Action non révélée à l'ennemi"}, "frappe-aae": {"id": "frappe-aae", "ref": "FRAP-05", "fam": "Frappes", "famc": "#b3261e", "nom": "Frappe AAE", "img": "frappe-aae.png", "pos": "50% 45%", "taux": "70 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "Aucun (moyen du corps)"], ["Portée", "Tout le plateau"], ["Cible", "1 hexagone précis"], ["Jauge", "Appui du corps : 0 cran si réussite, 2 si échec"], ["Danger", "SATCP et SAMP ennemies, zone B ZARR"]], "effet": ["Frappe aérienne de précision sur une unité ennemie identifiée : neutralise un pion réduit. RID et bataillon B ZARR : −12 % de CAPOPS. RBD : −24 %.", "De nuit, taux divisé par deux."], "pied": "Action révélée à l'ennemi", "R": {"img": "frappe-aae-rouge.png", "pos": "45% 50%"}}, "frappe-drone": {"id": "frappe-drone", "ref": "FRAP-06", "fam": "Frappes", "famc": "#b3261e", "nom": "Frappe drone", "img": "frappe-drone-bleu.png", "pos": "55% 45%", "taux": "70 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Sous-unité drone"], ["Portée", "6 hexagones depuis la sous-unité"], ["Cible", "1 hexagone précis"], ["Jauge", "Unité drone : 1 cran si réussite, 2 si échec"], ["Danger", "Défense sol-air ennemie, zone B ZARR"]], "effet": ["Frappe une unité ennemie identifiée : −3 % de CAPOPS pour une brigade. RID, RBD et bataillon B ZARR : −9 %. Autre pion réduit : neutralisé.", "De nuit, taux divisé par deux."], "R": {"img": "frappe-drone-rouge.png", "pos": "45% 50%"}, "pied": "Action révélée à l'ennemi"}, "frappe-en-profondeur": {"id": "frappe-en-profondeur", "ref": "FRAP-07", "fam": "Frappes", "famc": "#b3261e", "nom": "Frappe en profondeur", "img": "frappe-en-profondeur-bleu.png", "pos": "50% 45%", "taux": "90 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Batterie LRU"], ["Portée", "8 hexagones depuis la batterie"], ["Cible", "1 hexagone précis"], ["Jauge", "Aucune"]], "effet": ["Frappe une unité ennemie identifiée : −5 % de CAPOPS pour une brigade. RID, RBD et bataillon B ZARR : −15 %. Autre pion réduit : neutralisé.", "La batterie se révèle à l'ennemi en tirant."], "R": {"img": "frappe-en-profondeur-rouge.png", "pos": "40% 50%", "lignes": [["Pion", "Batterie LRU (Tornado-S)"], ["Portée", "12 hexagones depuis la batterie"], ["Cible", "1 hexagone précis"], ["Jauge", "Aucune"]]}, "pied": "Action révélée à l'ennemi"}, "heliportage": {"id": "heliportage", "ref": "MVT-06", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Héliportage", "img": "heliportage.png", "pos": "50% 35%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "GAM et 1 SGRM"], ["Portée", "15 hexagones depuis le GAM"], ["Cible", "1 hexagone de destination"], ["Jauge", "ALAT : 0 cran si réussite, 1 si échec"], ["Danger", "SATCP ennemies, zone B ZARR"], ["Si échec", "Le SGRM est détruit"]], "effet": ["Le GAM transporte un SGRM jusqu'à l'hexagone désigné, où il est déposé.", "De nuit, taux divisé par deux."], "pied": "Action non révélée à l'ennemi"}, "obstacle": {"id": "obstacle", "ref": "MVT-11", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Obstacle", "img": "obstacle.png", "pos": "50% 45%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Compagnie du génie divisionnaire"], ["Portée", "1 hexagone (celui du génie ou un voisin)"], ["Cible", "1 hexagone"], ["Jauge", "Aucune"]], "effet": ["Double le temps de traversée de l'hexagone pour l'ennemi. Aucun axe logistique ne peut le traverser.", "Un marqueur est posé sur le plateau. Ouverture d'itinéraire le supprime.", "De nuit, MEP doublée (travaux du génie)."], "pied": "Action non révélée à l'ennemi"}, "ordre-bzarr": {"id": "ordre-bzarr", "ref": "MVT-08", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Ordre à la B ZARR", "img": "ordre-bzarr.jpg", "pos": "50% 40%", "taux": "100 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "Bataillons de la B ZARR"], ["Portée", "Tout le plateau"], ["Cible", "1 hexagone par bataillon"], ["Jauge", "Aucune"]], "effet": ["Déplace un ou plusieurs des 4 bataillons de la B ZARR. Chacun protège ses 6 hexagones voisins : danger pour les cartes ennemies qui y agissent.", "Les bataillons se déplacent réellement sur le plateau, à 20 km/h modulés par le terrain."], "pied": "Action non révélée à l'ennemi"}, "ordre-eodiv": {"id": "ordre-eodiv", "ref": "MVT-07", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Ordre aux EODIV", "img": "ordre-eodiv.png", "pos": "35% 50%", "taux": "100 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Un ou plusieurs pions réduits"], ["Portée", "Tout le plateau"], ["Cible", "1 hexagone de destination par pion"], ["Jauge", "Aucune"]], "effet": ["Déplace un ou plusieurs pions réduits : LRU, génie, SATCP, SAMP, GE, unités drone, SGRM, RID, RBD.", "Chaque pion se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Il peut être intercepté en route."], "pied": "Action non révélée à l'ennemi"}, "out-of-contact-attack": {"id": "out-of-contact-attack", "ref": "FRAP-08", "fam": "Frappes", "famc": "#b3261e", "nom": "Out of contact Attack", "img": "out-of-contact-attack-bleu.png", "pos": "50% 50%", "taux": "70 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "GAM"], ["Portée", "15 hexagones depuis le GAM"], ["Cible", "1 hexagone précis"], ["Jauge", "ALAT : 0 cran si réussite, 1 si échec"], ["Danger", "SATCP ennemies, zone B ZARR"]], "effet": ["Frappe ALAT sur une unité ennemie identifiée : −5 % de CAPOPS pour une brigade (−3 % si motorisée). RID et bataillon B ZARR : −9 %. RBD : −15 %. Autre pion réduit : neutralisé.", "De nuit, taux divisé par deux. Plus de carte ALAT si le GAM est neutralisé."], "R": {"img": "out-of-contact-attack-rouge.png", "pos": "50% 48%"}, "pied": "Action révélée à l'ennemi"}, "ouverture-itineraire": {"id": "ouverture-itineraire", "ref": "LOG-04", "fam": "Logistique", "famc": "#8a5a14", "nom": "Ouverture d'itinéraire", "img": "ouverture-itineraire.jpg", "pos": "45% 50%", "taux": "90 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Compagnie du génie divisionnaire"], ["Portée", "1 hexagone (celui du génie ou un voisin)"], ["Cible", "1 hexagone"], ["Jauge", "Aucune"]], "effet": ["Rétablit l'axe logistique coupé sur l'hexagone et supprime les obstacles qui s'y trouvent.", "De nuit, MEP doublée (travaux du génie)."], "pied": "Action non révélée à l'ennemi"}, "raid-aero": {"id": "raid-aero", "ref": "FRAP-09", "fam": "Frappes", "famc": "#b3261e", "nom": "Raid aéro", "img": "raid-aero.png", "pos": "50% 40%", "taux": "60 %", "mep": ["8 h", "4 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "GAM"], ["Portée", "15 hexagones depuis le GAM"], ["Cible", "1 pion réduit identifié (hors unités de combat)"], ["Jauge", "ALAT : 0 cran si réussite, 2 si échec"], ["Danger", "SATCP ennemies, zone B ZARR"]], "effet": ["Raid héliporté : détruit un pion réduit ennemi. Ne peut viser ni une brigade, ni le RID, ni le RBD, ni un bataillon de B ZARR.", "Sur le camp de prisonniers (POW) ennemi : déclenche une évasion.", "De nuit, taux divisé par deux."], "pied": "Action révélée à l'ennemi"}, "reconnaissance-drone": {"id": "reconnaissance-drone", "ref": "RENS-02", "fam": "Renseignement", "famc": "#1f5f8b", "nom": "Reconnaissance drone", "img": "reconnaissance-drone.png", "pos": "50% 50%", "taux": "70 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "Sous-unité drone"], ["Portée", "6 hexagones depuis la sous-unité"], ["Zone", "7 hexagones (cible et sa couronne)"], ["Jauge", "Unité drone : 0 cran si réussite, 1 si échec"], ["Danger", "Défense sol-air ennemie, zone B ZARR"]], "effet": ["Révèle les unités ennemies de la zone.", "Ne voit rien en forêt. Ne révèle pas la mission. De nuit, taux divisé par deux."], "pied": "Action révélée à l'ennemi"}, "recueil": {"id": "recueil", "ref": "MVT-09", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Recueil", "img": "recueil.png", "pos": "50% 50%", "taux": "80 %", "mep": ["4 h", "2 tours"], "ret": ["8 h", "4 tours"], "lignes": [["Pion", "2 brigades amies"], ["Portée", "Sans objet"], ["Cible", "La brigade qui se fait traverser"], ["Jauge", "Aucune"], ["Si échec", "Les 2 brigades perdent 2 % de CAPOPS par tour"]], "effet": ["Deux brigades amies peuvent se chevaucher ou se traverser sans perte de CAPOPS.", "Sans cette carte, chacune des deux brigades perd 2 % de CAPOPS par tour de chevauchement."], "pied": "Action non révélée à l'ennemi"}, "remec": {"id": "remec", "ref": "LOG-05", "fam": "Logistique", "famc": "#8a5a14", "nom": "REMEC", "img": "remec.png", "pos": "55% 55%", "taux": "90 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "BSD (ou BSD-T)"], ["Portée", "Sans objet"], ["Cible", "1 pion réduit ami neutralisé"], ["Jauge", "Aucune"]], "effet": ["Remise en condition : le pion neutralisé redevient apte.", "Sans cette carte, une neutralisation est définitive. Impossible pendant une Bascule BSD."], "pied": "Action non révélée à l'ennemi"}, "renseignement-aerien": {"id": "renseignement-aerien", "ref": "RENS-03", "fam": "Renseignement", "famc": "#1f5f8b", "nom": "Renseignement aérien", "img": "renseignement-aerien.png", "pos": "50% 62%", "taux": "70 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "Aucun (moyen du corps)"], ["Portée", "Tout le plateau"], ["Zone", "19 hexagones (cible et 2 couronnes)"], ["Jauge", "Appui du corps : 0 cran si réussite, 2 si échec"], ["Danger", "SATCP et SAMP ennemies, zone B ZARR"]], "effet": ["Reconnaissance aérienne : révèle les unités ennemies de la zone.", "Ne voit rien en forêt. Ne révèle pas la mission. De nuit, taux divisé par deux."], "pied": "Action révélée à l'ennemi"}, "renseignement-sat": {"id": "renseignement-sat", "ref": "RENS-04", "fam": "Renseignement", "famc": "#1f5f8b", "nom": "Renseignement SAT", "img": "renseignement-sat.png", "pos": "50% 50%", "taux": "60 %", "R": {"taux": "50 %"}, "mep": ["12 h", "6 tours"], "ret": ["24 h", "12 tours"], "lignes": [["Pion", "Aucun (moyen national)"], ["Portée", "Tout le plateau"], ["Zone", "19 hexagones (cible et 2 couronnes)"], ["Jauge", "Aucune"], ["Danger", "Aucun"]], "effet": ["Imagerie satellite : révèle les unités ennemies de la zone.", "Ne voit rien en forêt ni de nuit. Ne révèle pas la mission.."], "pied": "Action non révélée à l'ennemi"}, "roem": {"id": "roem", "ref": "RENS-05", "fam": "Renseignement", "famc": "#1f5f8b", "nom": "ROEM", "img": "roem.png", "pos": "50% 55%", "taux": "70 %", "mep": ["4 h", "2 tours"], "ret": ["6 h", "3 tours"], "lignes": [["Pion", "SGRM"], ["Portée", "4 hexagones depuis le SGRM"], ["Zone", "7 hexagones (cible et sa couronne)"], ["Jauge", "Aucune"], ["Si échec", "Le SGRM est révélé à l'ENI"]], "effet": ["Renseignement d'origine électromagnétique : révèle tous les pions émetteurs de la zone (PC, BSD, LRU, SAMP, SATCP, GE, GAM, unités drone) et donne le nom des brigades présentes.", "Ne révèle pas la mission. Non bloqué par la forêt."], "pied": "Action non révélée à l'ennemi"}, "rohum": {"id": "rohum", "ref": "RENS-06", "fam": "Renseignement", "famc": "#1f5f8b", "nom": "ROHUM", "img": "rohum.png", "pos": "50% 40%", "taux": "70 %", "mep": ["6 h", "3 tours"], "ret": ["10 h", "5 tours"], "lignes": [["Pion", "SGRM"], ["Portée", "6 hexagones depuis le SGRM"], ["Zone", "19 hexagones (cible et 2 couronnes)"], ["Jauge", "Aucune"], ["Danger", "Zone B ZARR"], ["Si échec", "Action et SGRM révélés à l'ENI"]], "effet": ["Renseignement d'origine humaine en profondeur : révèle les unités ennemies de la zone.", "Ne révèle pas la mission. Non bloqué par la forêt."], "pied": "Action non révélée à l'ennemi"}, "sead": {"id": "sead", "ref": "FRAP-10", "fam": "Frappes", "famc": "#b3261e", "nom": "SEAD", "img": "sead.png", "pos": "50% 50%", "taux": "60 %", "mep": ["6 h", "3 tours"], "ret": ["12 h", "6 tours"], "lignes": [["Pion", "Aucun (moyen du corps)"], ["Portée", "Tout le plateau"], ["Zone", "19 hexagones (cible et 2 couronnes)"], ["Jauge", "Appui du corps : 1 cran si réussite, 2 si échec"]], "effet": ["Suppression des défenses sol-air : détruit toutes les SATCP et la SAMP ennemies de la zone, même invisibles.", "De nuit, taux divisé par deux."], "pied": "Action révélée à l'ennemi"}, "trace-axe": {"id": "trace-axe", "ref": "LOG-06", "fam": "Logistique", "famc": "#8a5a14", "nom": "Tracé d'axe logistique", "img": "trace-axe.png", "pos": "60% 50%", "taux": "100 %", "mep": ["2 h", "1 tour"], "ret": ["4 h", "2 tours"], "lignes": [["Pion", "BSD (ou BSD-T)"], ["Portée", "Sans objet"], ["Cible", "L'axe d'une brigade, à redessiner"], ["Jauge", "Aucune"]], "effet": ["Retrace l'axe logistique d'une brigade vers la BSD par un autre itinéraire (plaine ou route uniquement).", "Tant que l'axe est coupé, la brigade subit −3 au combat et ne regagne pas de CAPOPS."], "pied": "Action non révélée à l'ennemi"}, "transfert-corps": {"id": "transfert-corps", "ref": "MVT-10", "fam": "Mouvements", "famc": "#2e7d32", "nom": "Transfert au corps", "img": "transfert-corps.jpg", "pos": "50% 45%", "taux": "80 %", "mep": ["24 h", "12 tours"], "ret": ["30 h", "15 tours"], "lignes": [["Pion", "POW (camp de prisonniers)"], ["Portée", "Sans objet"], ["Cible", "Le camp de prisonniers ami"], ["Jauge", "Aucune"]], "effet": ["Vide le camp de prisonniers : les prisonniers sont transférés à l'arrière, au corps d'armée.", "Tant que le camp est vide, un raid ou une attaque ennemie sur le POW ne libère plus personne."], "pied": "Action non révélée à l'ennemi"}};
+window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}}, "rouge": {"compo": {}, "pions": {}}};</script>
+<script src="hex.js?v=202612081444"></script>
+<script src="plateaux-prut.js?v=202612081444"></script>
+<script src="firebase-compat.js?v=202612081444"></script>
+<script src="firebase-config.js?v=202612081444"></script>
+<script src="div-reseau.js?v=202612081444" data-page="joueur" data-plateau="prut"></script>
+
+<script>
+'use strict';
+/* ====== Plateau ====== */
+const PL = PLATEAUX.preparer(PLATEAUX.prut), P = PL.P;
+const W = P.fondLargeur, H = P.fondHauteur, w = W / (P.colonnes + 0.5), R = w / Math.sqrt(3);
+const S = document.getElementById('carte');
+S.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const ctr = h => { const { c, l } = HEX.lire(h); return [w / 2 + w * (c - 1 + (l % 2 === 0 ? .5 : 0)), R + 1.5 * R * (l - 1)]; };
+const ang = (h, k) => { const [x, y] = ctr(h), a = Math.PI / 180 * (60 * k - 90); return [x + R * Math.cos(a), y + R * Math.sin(a)]; };
+const pts = h => [0, 1, 2, 3, 4, 5].map(k => ang(h, k).map(v => v.toFixed(1)).join(',')).join(' ');
+const f1 = n => n.toFixed(1);
+const COTES = ['NE', 'E', 'SE', 'SO', 'O', 'NO'];
+const COUL = { bleu: '#2a5db0', rouge: '#c62828' };
+const COUL_TER = { plaine: '#f3f0d8', colline: '#c9a46a', montagne: '#8b6e55', ville: '#d0566b' };
+
+/* Zones : à l'ouest du Prut = bleu, à l'est = rouge, hexagones du Prut interdits */
+/* Plateau du Prut : le Prut sépare les deux camps ; ses hexagones sont vides au tour 0 */
+const PRUT = PL.coursEau.Prut.map(e => e.hex);
+const prutParLigne = {};
+for (const h of PRUT) { const { c, l } = HEX.lire(h); (prutParLigne[l] = prutParLigne[l] || []).push(c); }
+const horsJeu = h => !PL.dansFuseau(h) || PL.terrain(h) === 'mer';
+function zoneDe(h) {
+  if (horsJeu(h)) return 'hors';
+  if (PRUT.includes(h)) return 'prut';
+  const { c, l } = HEX.lire(h), cs = prutParLigne[l];
+  if (!cs) return 'bleu';
+  return c < Math.min(...cs) ? 'bleu' : 'rouge';
+}
+const distPrut = h => Math.min(...PRUT.map(p => HEX.distance(h, p)));
+const route = h => !!PL.groupes[h];
+/* Temps de trajet de jour pour entrer dans v par le côté « entree » : 0,5 h par la route, sinon selon le terrain (Ben, 7 déc.) */
+const H_AXE = { plaine: 1, colline: 2, montagne: 4, ville: 5 };
+const coutAxe = (v, entree, depart) => depart.includes(v) ? 0 : PL.route(v, entree) ? .5 : (H_AXE[PL.terrain(v)] || 2);
+const axePossible = h => route(h) || (PL.terrain(h) === 'plaine' && !PL.foret(h));
+
+/* ====== Règles ====== */
+const MISSIONS = [ // nom, front, profondeur, famille
+  ['Reconnaissance offensive', 3, 2, 'off'], ['Attaque', 2, 3, 'off'], ['Raid', 2, 3, 'off'], ['Conquête de zone', 2, 3, 'off'],
+  ['Percée', 2, 3, 'off'], ['Exploitation', 2, 3, 'off'], ['Défense ferme', 3, 3, 'def'], ['Défense de zone', 4, 2, 'def'],
+  ["Défense d'usure", 4, 2, 'def'], ['Couverture', 4, 2, 'def'], ['Mouvement', 1, 5, 'mvt'], ['Réserve', 2, 2, 'res']];
+const MISSION = Object.fromEntries(MISSIONS.map(m => [m[0], { front: m[1], prof: m[2], fam: m[3] }]));
+const MISSIONS_REG = ['Mouvement', 'Reconnaissance', 'Attaque', 'Défense'];
+/* À quoi sert l'objectif, selon la mission (synthèse de conception, § 5) */
+const ROLE_OBJECTIF = {
+  'Reconnaissance offensive': "la brigade avance jusqu'à cet hexagone et s'arrête devant toute unité ennemie en défense, en mouvement ou en attaque. Elle n'attaque jamais : elle révèle.",
+  'Attaque': "la brigade avance jusqu'à cet hexagone et attaque toute unité ennemie rencontrée en chemin.",
+  'Raid': "la brigade fonce jusqu'à cet hexagone et n'y attaque que ce qui s'y trouve. En route, elle ne combat que si on l'attaque.",
+  'Conquête de zone': "la brigade avance jusqu'à cet hexagone, attaque et cherche à contourner les unités rencontrées.",
+  'Percée': "la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme.",
+  'Exploitation': "la brigade avance vite jusqu'à cet hexagone et attaque tout ce qu'elle trouve sur son chemin ou à côté.",
+  'Mouvement': "la brigade roule jusqu'à cet hexagone. Elle contourne ou s'arrête devant une unité ennemie immobile.",
+  "Défense d'usure": "c'est sa zone de regroupement : arrivée en limite de zone, la brigade passe en Mouvement jusqu'à cet hexagone, puis en Réserve.",
+};
+const libelleObjectif = mi => mi === "Défense d'usure" ? 'Zone de regroupement' : 'Objectif';
+const MAX_APPUI = 2, DIST_PC_BSD = 4, NB_FORTS = 3;
+
+/* ====== Ordres de bataille (tableau-ordre-de-bataille.xlsx, 6 déc.) ====== */
+const COMPO_BLEU = {
+  '6e BLB': { types: 'Motorisée ou blindée', regs: [['1er RS', 'cav'], ['1er REC', 'cav'], ['2e REI', 'inf'], ['13e DBLE', 'inf'], ['21e RIMa', 'inf']],
+    defaut: ['1er REC', '2e REI', '13e DBLE', '21e RIMa'], typer: (inf, cav) => inf === 3 && cav === 1 ? 'motorisée' : inf === 2 && cav === 2 ? 'blindée' : null },
+  '2e BB': { types: 'Mécanisée ou blindée', regs: [['12e RC', 'cav'], ['501e RCC', 'cav'], ['16e BCP', 'inf'], ['92e RI', 'inf'], ['RMT', 'inf']],
+    defaut: ['12e RC', '16e BCP', '92e RI', 'RMT'], typer: (inf, cav) => inf === 3 && cav === 1 ? 'mécanisée' : inf === 2 && cav === 2 ? 'blindée' : null },
+};
+function appuis(camp, n) {
+  const B = camp === 'bleu';
+  const L = [
+    ['pc', 'PC', 'PC de division', B ? 'EM 3e DIV' : 'EM 2e DIV G'],
+    ['bsd', 'BSD', 'BSD (2 × 2 hexagones)', B ? 'BSD 3' : 'BSD 2'],
+    ['rid', 'RI', "Régiment d'infanterie divisionnaire", B ? '2e REP' : '331e VDV'],
+    ['rbd', 'RB', 'Régiment blindé de reconnaissance', B ? '5e RC' : '11e RCI'],
+  ];
+  for (let i = 1; i <= 4; i++) L.push(['bzarr', 'ZARR', `Bataillon de la B ZARR ${i}`, B ? n.zarr[i - 1] : `${i} / 141e Rosg.`]);
+  L.push(['gam', 'GAM', 'GAM', B ? '3e RHC' : '55e RIH']);
+  for (let i = 1; i <= 3; i++) L.push(['grm', 'GRM', `GRM ${i}`, B ? `${i} / 2e RH` : `${i} / 136`]);
+  for (let i = 1; i <= 3; i++) L.push(['drone', 'DR', `Unité drone ${i}`, B ? `${i} / 61e RA` : `${i} / 1174`]);
+  for (let i = 1; i <= 2; i++) L.push(['lru', 'LRU', `Batterie LRU ${i}`, B ? `${i} / 1er RA` : `Simferopol ${i}`]);
+  for (let i = 1; i <= 3; i++) L.push(['gen', 'GEN', `Génie divisionnaire ${i}`, B ? `${i} / 31e RG` : `${i} / 211`]);
+  for (let i = 1; i <= 3; i++) L.push(['satcp', 'SATCP', `Batterie SATCP ${i}`, B ? `${i} / 54e RA` : `${i} / 1117`]);
+  L.push(['samp', 'SAMP', 'Batterie SAMP', B ? '1 / 1er RAA' : '4 / 1117']);
+  for (let i = 1; i <= 2; i++) L.push(['ge', 'GE', `Guerre électronique ${i}`, B ? `${i} / 54e RT` : `${i} / 47`]);
+  L.push(['pow', 'POW', 'Camp de prisonniers', 'POW']);
+  return L;
+}
+const BATAILLON = new Set(['rid', 'rbd', 'bzarr']);   // niveau bataillon : un seul par hexagone
+const GRANDS = new Set(['pc', 'bsd']);                  // ne comptent pas dans les 2 pions d'appui
+
+function unites(camp) {
+  const d = etat[camp];
+  const U = [];
+  if (camp === 'bleu') {
+    U.push({ id: 'b-11BP', type: 'brigade', sigle: 'X', nom: '11e BP', long: '11e brigade parachutiste', genre: 'motorisée' });
+    for (const b of ['6e BLB', '2e BB']) {
+      const C = COMPO_BLEU[b], choix = d.compo[b] || C.defaut;
+      const inf = choix.filter(r => C.regs.find(x => x[0] === r)[1] === 'inf').length;
+      U.push({ id: 'b-' + b.replace(/\W/g, ''), type: 'brigade', sigle: 'X', nom: b, long: b === '6e BLB' ? '6e brigade légère blindée' : '2e brigade blindée',
+        genre: C.typer(inf, choix.length - inf) || '?' });
+    }
+  } else {
+    U.push({ id: 'r-1RFMG', type: 'brigade', sigle: 'X', nom: '1er RFMG', long: '1er RFMG « Sébastopol »', genre: 'motorisée' });
+    U.push({ id: 'r-15RFMG', type: 'brigade', sigle: 'X', nom: '15e RFMG', long: '15e RFMG « Chavlinski »', genre: 'mécanisée' });
+    U.push({ id: 'r-1RCG', type: 'brigade', sigle: 'X', nom: '1er RCG', long: '1er régiment de chars de la Garde', genre: 'blindée' });
+    U.push({ id: 'r-136', type: 'brigade', sigle: 'X', nom: '136e BFMG', long: '136e brigade de fusiliers motorisés de la Garde « Ouman-Berlin » (renfort)', genre: 'mécanisée' });
+  }
+  const ecartes = camp === 'bleu' ? ['6e BLB', '2e BB'].map(b => COMPO_BLEU[b].regs.map(r => r[0]).find(r => !(d.compo[b] || COMPO_BLEU[b].defaut).includes(r))) : [];
+  const zarr = camp === 'bleu' ? [ecartes[0] || '(écarté)', ecartes[1] || '(écarté)', '24e RI', '94e RI'] : [];
+  const cpt = {};
+  for (const [type, sigle, long, nom] of appuis(camp, { zarr })) {
+    cpt[type] = (cpt[type] || 0) + 1;
+    U.push({ id: camp[0] + '-' + type + cpt[type], type, sigle, nom, long });
+  }
+  for (let i = 1; i <= NB_FORTS; i++) U.push({ id: camp[0] + '-fort' + i, type: 'fort', sigle: 'FORT', nom: `Fortification ${i}`, long: `Fortification ${i}` });
+  return U;
+}
+
+/* ====== État ====== */
+const CLE = 'aigles-partie-prut-plateau-v1';
+let etat = JSON.parse(localStorage.getItem(CLE) || 'null') || JSON.parse(localStorage.getItem('aigles-deploiement-prut-v1') || 'null') || JSON.parse(JSON.stringify(window.DEPLOIEMENT_DEFAUT));
+let choisi = null, mode = null;   // mode : null | 'objectif' | 'axe'
+const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
+const camp = () => etat.camp;
+const pions = c => etat[c || camp()].pions;
+const uniteDe = (c, id) => unites(c).find(u => u.id === id);
+
+/* ====== Géométrie des pions ====== */
+const pas = (h, k) => h && HEX.voisin(h, ((k % 6) + 6) % 6);
+/* Emprise resserrée dans le fuseau : hors fuseau, l'hexagone disparaît et le dispositif se resserre à l'intérieur (Ben, 7 déc.) */
+function empriseBrigade(tete, k, mission, fuseau, etire) {
+  const E = empriseBase(tete, k, mission, etire);
+  if (!fuseau || !fuseau.length) return E;
+  const F = new Set(fuseau), ok = h => h && F.has(h) && PL.dans(h) && !horsJeu(h);
+  const ang_ = Math.PI / 180 * (60 * k - 60), ux = Math.cos(ang_), uy = Math.sin(ang_);
+  const garde = E.cases.filter(h => h === tete || ok(h)), retires = E.cases.filter(h => !garde.includes(h));
+  for (const r of retires) {
+    const pris = new Set(garde), cand = [];
+    for (const g of garde) for (let s = 0; s < 6; s++) { const v = HEX.voisin(g, s); if (ok(v) && !pris.has(v) && !cand.includes(v)) cand.push(v); }
+    if (!cand.length) break;
+    // on garde l'échelon : d'abord les hexagones à la même profondeur (même ligne face à la direction), en prolongeant le front sur le côté
+    const proj = h => { const [x, y] = ctr(h); return x * ux + y * uy; }, ecart = h => Math.floor(Math.abs(proj(h) - proj(r)) / (w * .6));
+    cand.sort((a, b) => ecart(a) - ecart(b) || (r ? HEX.distance(a, r) - HEX.distance(b, r) : 0) || HEX.distance(a, tete) - HEX.distance(b, tete));
+    garde.push(cand[0]);
+  }
+  let arriere = E.arriere;
+  if (!garde.includes(arriere)) arriere = [...garde].sort((a, b) => HEX.distance(b, tete) - HEX.distance(a, tete) || (E.arriere ? HEX.distance(a, E.arriere) - HEX.distance(b, E.arriere) : 0))[0];
+  return { cases: garde, arriere, front: E.front.filter(h => garde.includes(h)) };
+}
+function empriseBase(tete, k, mission, etire) {
+  const M = MISSION[mission] || MISSION['Défense de zone'];
+  const front = [tete]; let a = tete, b = tete;
+  for (let i = 1; front.length < M.front; i++) {
+    a = pas(a, i % 2 ? k - 2 : k - 1); front.push(a);
+    if (front.length < M.front) { b = pas(b, i % 2 ? k + 2 : k + 1); front.push(b); }
+  }
+  // front étiré : chaque file avance (décalage > 0) ou recule (< 0) par rapport à la tête
+  if (etire && etire.length === front.length) for (let i = 1; i < front.length; i++) { let x = front[i]; for (let n = 0; n < Math.abs(etire[i]); n++) x = pas(x, etire[i] > 0 ? k : k + 3); front[i] = x; }
+  const cases = [];
+  for (const f of front) { let x = f; for (let j = 0; j < M.prof; j++) { cases.push(x); x = pas(x, k + 3); } }
+  let arriere = tete; for (let j = 1; j < M.prof; j++) arriere = pas(arriere, k + 3);
+  return { cases, arriere, front };
+}
+const empriseBSD = h => [h, pas(h, 1), pas(h, 2), pas(h, 3)];
+function cases(u, p) {
+  if (!p || !p.hex) return [];
+  if (u.type === 'brigade') return empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire).cases;
+  if (u.type === 'bsd') return empriseBSD(p.hex);
+  return [p.hex];
+}
+
+/* ====== Contrôles ====== */
+function controler(c) {
+  const U = unites(c), Pn = pions(c), err = [], avert = [];
+  const nomZone = c === 'bleu' ? "à l'ouest du Prut" : "à l'est du Prut";
+  const occBrig = {}, occAppui = {}, occBat = {}, occTous = {}, restants = [];
+  for (const u of U) {
+    const p = Pn[u.id]; if (!p || !p.hex) { if (u.type !== 'fort') restants.push(u.nom); continue; }
+    const cs = cases(u, p);
+    if (cs.some(x => !x || !PL.dans(x))) { err.push(`${u.nom} : l'emprise sort du plateau.`); continue; }
+    const hors = cs.filter(x => zoneDe(x) !== c);
+    if (hors.length) err.push(`${u.nom} : ${hors.join(', ')} hors de la zone ${nomZone}${hors.some(x => ['prut', 'hors'].includes(zoneDe(x))) ? ' (hexagone du Prut interdit)' : ''}.`);
+    if (u.type === 'pc' || u.type === 'bsd') { const d = Math.min(...cs.map(distPrut)); if (d < DIST_PC_BSD) err.push(`${u.nom} : à ${d} hexagone(s) du Prut, il en faut ${DIST_PC_BSD} au moins.`); }
+    if (u.type === 'fort') continue;
+    for (const x of cs) {
+      (occTous[x] = occTous[x] || []).push(u);
+      if (u.type === 'brigade') (occBrig[x] = occBrig[x] || []).push(u);
+      else if (BATAILLON.has(u.type)) (occBat[x] = occBat[x] || []).push(u);
+      else if (!GRANDS.has(u.type)) (occAppui[x] = occAppui[x] || []).push(u);
+    }
+    if (u.type === 'brigade') {
+      const M = MISSION[p.mission];
+      if (ROLE_OBJECTIF[p.mission] && !p.objectif) avert.push(`${u.nom} : mission ${p.mission} sans ${libelleObjectif(p.mission).toLowerCase()}.`);
+      if (u.genre === '?') err.push(`${u.nom} : composition invalide (il faut 3 + 1 ou 2 + 2 régiments).`);
+      const ax = verifierAxe(c, u, p);
+      if (ax) err.push(`${u.nom} : axe LOG ${ax}`);
+    }
+  }
+  for (const x in occBrig) {
+    if (occBrig[x].length > 1) avert.push(`${x} : ${occBrig[x].map(u => u.nom).join(' et ')} se chevauchent (−2 % de CAPOPS par tour sans Recueil).`);
+    // seuls les pions d'appui (pions réduits qui ne sont pas des bataillons) peuvent être dans l'emprise d'une brigade (6 déc.)
+    const autres = (occTous[x] || []).filter(u => u.type !== 'brigade' && (BATAILLON.has(u.type) || GRANDS.has(u.type) || u.type === 'pow'));
+    if (autres.length) err.push(`${x} : ${autres.map(u => u.nom).join(', ')} sur un hexagone occupé par ${occBrig[x][0].nom} (seuls les pions d'appui le peuvent).`);
+  }
+  for (const x in occAppui) if (occAppui[x].length > MAX_APPUI) err.push(`${x} : ${occAppui[x].length} pions d'appui (${MAX_APPUI} au plus).`);
+  for (const x in occBat) if (occBat[x].length > 1) err.push(`${x} : deux pions de niveau bataillon (${occBat[x].map(u => u.nom).join(', ')}).`);
+  if (restants.length) avert.unshift(`${restants.length} pion(s) à placer : ${restants.join(', ')}.`);
+  return { err, avert };
+}
+function verifierAxe(c, u, p) {
+  const a = p.axe || [];
+  if (!a.length) return "non tracé.";
+  const bsd = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1'));
+  const bsdCases = bsd && bsd[1].hex ? empriseBSD(bsd[1].hex) : [];
+  if (!bsdCases.includes(a[0])) return "ne part pas d'un hexagone de la BSD.";
+  const arr = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire).arriere;
+  if (a[a.length - 1] !== arr) return `n'arrive pas à l'hexagone arrière de la brigade (${arr}).`;
+  for (let i = 1; i < a.length; i++) if (HEX.distance(a[i - 1], a[i]) !== 1) return `coupé entre ${a[i - 1]} et ${a[i]}.`;
+  for (let i = 1; i < a.length - 1; i++) {
+    if (bsdCases.includes(a[i])) continue;
+    if (!axePossible(a[i])) return `passe en ${a[i]} (ni route, ni plaine non boisée).`;
+    if (zoneDe(a[i]) !== c && zoneDe(a[i]) !== 'prut') return `entre en zone ennemie (${a[i]}).`;
+    const k1 = HEX.cote(a[i], a[i - 1]), k2 = HEX.cote(a[i], a[i + 1]);
+    if (PL.franchit(a[i], k1, k2) && !PL.relie(a[i], k1, k2)) return `franchit le ${PL.eau(a[i]).nom} sans pont en ${a[i]}.`;
+  }
+  return null;
+}
+/* Tracé automatique : plus court chemin valide de la BSD à l'arrière de la brigade */
+function axeAuto(c, u, p) {
+  const bsd = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1'));
+  if (!bsd || !bsd[1].hex) return null;
+  const depart = empriseBSD(bsd[1].hex), but = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire).arriere;
+  const cle = (h, e) => h + ':' + e, prec = {}, file = [], D = {}, fait = new Set();
+  for (const d of depart) { prec[cle(d, -1)] = null; D[cle(d, -1)] = 0; file.push([d, -1]); }
+  while (file.length) {
+    file.sort((a, b) => D[cle(...a)] - D[cle(...b)]); const [h, e] = file.shift(); if (fait.has(cle(h, e))) continue; fait.add(cle(h, e));
+    if (h === but) { const ch = []; let k = cle(h, e); while (k) { ch.unshift(k.split(':')[0]); k = prec[k]; } return ch; }
+    for (let s = 0; s < 6; s++) {
+      const v = HEX.voisin(h, s); if (!v || !PL.dans(v) || horsJeu(v)) continue;
+      if (e >= 0 && !depart.includes(h) && PL.franchit(h, e, s) && !PL.relie(h, e, s)) continue;
+      if (v !== but && !depart.includes(v) && (!axePossible(v) || (zoneDe(v) !== c && zoneDe(v) !== 'prut'))) continue;
+      const k = cle(v, (s + 3) % 6), dv = D[cle(h, e)] + coutAxe(v, (s + 3) % 6, depart); if (k in D && D[k] <= dv) continue;
+      D[k] = dv; prec[k] = cle(h, e); file.push([v, (s + 3) % 6]);
+    }
+  }
+  return null;
+}
+
+/* ====== Dessin ====== */
+function dessinerFond() {
+  const ter = document.getElementById('o-ter').checked, num = document.getElementById('o-num').checked, zon = document.getElementById('o-zone').checked;
+  let s = `<image href="${P.fond}" x="0" y="0" width="${W}" height="${H}"/>`;
+  if (ter) {
+    s += `<defs><pattern id="bois" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1f6b1f" stroke-width="2.2"/></pattern></defs>`;
+    for (const h of PL.hexagones) {
+      s += `<polygon points="${pts(h)}" fill="${COUL_TER[PL.terrain(h)]}" fill-opacity=".45"/>`;
+      if (PL.foret(h)) s += `<polygon points="${pts(h)}" fill="url(#bois)" fill-opacity=".55"/>`;
+    }
+  }
+  const ligneD = t0 => { const t = t0.flat(); let d = ''; for (let i = 0; i < t.length; i += 2) d += (i ? ' L' : 'M') + t[i] + ' ' + t[i + 1]; return d; };
+  for (const n in PL.coursEau) if (P.coursEauDessin && P.coursEauDessin[n])
+    s += `<path d="${ligneD(P.coursEauDessin[n])}" fill="none" stroke="#1565c0" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round"/>`;
+  let d = ''; for (const t of P.routesDessin || []) d += ligneD(t) + ' ';
+  s += `<path d="${d}" fill="none" stroke="#111" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<path d="${d}" fill="none" stroke="#ffb300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (zon) for (const h of PL.hexagones) {
+    const z = zoneDe(h);
+    if (z === 'hors') s += `<polygon points="${pts(h)}" fill="#333" fill-opacity=".38"/>`;
+    else if (z === 'prut') s += `<polygon points="${pts(h)}" fill="#555" fill-opacity=".28"/>`;
+    else if (z !== camp()) s += `<polygon points="${pts(h)}" fill="#000" fill-opacity=".10"/>`;
+  }
+  for (const h of PL.hexagones) {
+    const v = PL.ville(h); if (!v || v.suite) continue;
+    const [x, y] = ctr(h); s += `<text class="nom" x="${f1(x)}" y="${f1(y + R * .62)}" dy=".35em" text-anchor="middle">${v.nom}</text>`;
+  }
+  for (const p of PL.ponts) {
+    let x, y, deg;
+    if (P.pontsDessin && P.pontsDessin[p.hex]) [x, y, deg] = P.pontsDessin[p.hex];
+    else { [x, y] = ctr(p.hex); deg = 0; }
+    s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#111" stroke-width="2.6" fill="none"><path d="M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10"/></g>`;
+  }
+  if (document.getElementById('o-lim').checked) { const chemin = L => 'M' + L.map(p => p[0] + ' ' + p[1]).join(' L');
+    for (const n in (P.limitesDessin || {})) {
+      s += `<path d="${chemin(P.limitesDessin[n])}" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><path d="${chemin(P.limitesDessin[n])}" fill="none" stroke="#111" stroke-width="4"/>`;
+      const L = P.limitesDessin[n], marque = n === 'corps' ? 'XXX' : 'XX';
+      for (let i = 20; i < L.length; i += 60) s += `<text x="${L[i][0]}" y="${L[i][1] - 4}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:3px">${marque}</text>`;
+    }
+    for (const n in (P.lignesCoordinationDessin || {})) {
+      const L = P.lignesCoordinationDessin[n];
+      s += `<path d="${chemin(L)}" fill="none" stroke="#555" stroke-width="1.8" stroke-dasharray="12 7"/>`;
+      const lib = n + (n === 'PL0' ? ' · front' : n === 'PL2' ? ' · objectif rouge' : ''), lx = L[0][0] + 4, ly = L[0][1] + 8;
+      s += `<rect x="${lx}" y="${ly}" width="${lib.length * 6.6 + 10}" height="17" rx="8" fill="#555" opacity=".85"/><text x="${lx + 5}" y="${ly + 12.5}" style="font-size:11px;font-weight:700;fill:#fff">${lib}</text>`;
+    }
+  }
+  if (num) for (const h of PL.hexagones) { const [x, y] = ctr(h); s += `<text class="num" x="${f1(x)}" y="${f1(y - R * .62)}" text-anchor="middle">${h}</text>`; }
+  document.getElementById('fond').innerHTML = s;
+  let c = ''; for (const h of PL.hexagones) c += `<polygon class="hexc" data-h="${h}" points="${pts(h)}"/>`;
+  document.getElementById('cases').innerHTML = c;
+}
+
+/* ====== Pions : visuels du catalogue des pions (conception/catalogue-pions, 5 déc.) ======
+   Cadre ami rectangulaire bleu, ennemi en losange rouge, halo de couleur, échelon au-dessus,
+   barre de CAPOPS, badge de mission, numéro de la brigade à gauche, nom dessous. */
+const ECHELON = { brigade: 'X', pc: 'XX', bsd: 'X', rid: 'II', rbd: 'II', bzarr: 'II', gam: 'II', grm: 'I', drone: 'I', lru: 'I', gen: 'I', satcp: 'I', samp: 'I', ge: 'I', pow: '' };
+const SYM_TYPE = { pc: 'pc', bsd: 'bsd', rid: 'inf', rbd: 'blinde', bzarr: 'zarr', gam: 'gam', grm: 'grm', drone: 'uav', lru: 'lru', gen: 'gen', satcp: 'dsa', samp: 'samp', ge: 'ge', pow: 'pow' };
+const ABREV = { 'Reconnaissance offensive': 'RECO', 'Attaque': 'ATT', 'Raid': 'RAID', 'Conquête de zone': 'CZ', 'Percée': 'PERC', 'Exploitation': 'EXPL',
+  'Défense ferme': 'DF', 'Défense de zone': 'DZ', "Défense d'usure": 'DU', 'Couverture': 'COUV', 'Mouvement': 'MVT', 'Réserve': 'RES', 'Reconnaissance': 'RECO', 'Défense': 'DEF' };
+/* Régiments (bleus) et bataillons (rouges) des brigades : [nom, symbole] ; art et gen se placent derrière */
+const INF_BLEU = { '2e REI': 'meca', '13e DBLE': 'moto', '21e RIMa': 'moto', '16e BCP': 'meca', '92e RI': 'meca', 'RMT': 'meca' };
+/* Place des régiments dans l'emprise : automatique (combat devant, appuis derrière, état-major au fond),
+   ou fixée par l'arbitre : p.dispo = { nom du régiment : rang dans l'emprise, PC : rang } (8 déc.) */
+function dispositif(c, u, p) {
+  const e = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire), cs = e.cases.filter(h => h && PL.dans(h));
+  const a = Math.PI / 180 * (60 * p.k - 60), ux = Math.cos(a), uy = Math.sin(a);
+  const hs = [...cs].sort((h1, h2) => { const [x1, y1] = ctr(h1), [x2, y2] = ctr(h2); return (x2 * ux + y2 * uy) - (x1 * ux + y1 * uy) || (y1 - y2); });
+  const R_ = regiments(c, u), cb = R_.filter(r => r[1] !== 'art' && r[1] !== 'gen'), ap = R_.filter(r => r[1] === 'art' || r[1] === 'gen');
+  const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), nA = ap.length ? Math.max(1, Math.min(ap.length, hs.length - 1 - nF)) : 0;
+  const front = hs.slice(0, nF), rear = nA ? hs.slice(hs.length - 1 - nA, hs.length - 1) : [];
+  const auto = {}; const met = (liste, hexes) => { if (hexes.length) liste.forEach((r, i) => { auto[r[0]] = hexes[i % hexes.length]; }); };
+  met(cb, front); met(ap, rear);
+  const d = p.dispo || {}, ici = n => d[n] != null && cs[d[n]] ? cs[d[n]] : null;
+  return { cs, hs, regs: R_.map(r => [r, ici(r[0]) || auto[r[0]] || hs[0]]), pc: ici('PC') || hs[hs.length - 1], fixe: !!p.dispo };
+}
+function regiments(c, u) {
+  if (c === 'bleu') {
+    if (u.nom === '11e BP') return [['1er RHP', 'roue'], ['1er RCP', 'moto'], ['3e RPIMa', 'moto'], ['8e RPIMa', 'moto'], ['35e RAP', 'art'], ['17e RGP', 'gen']];
+    const C = COMPO_BLEU[u.nom], ch = etat.bleu.compo[u.nom] || C.defaut;
+    const L = ch.map(r => [r, INF_BLEU[r] || (u.nom === '2e BB' ? 'blinde' : 'roue')]);
+    return L.concat(u.nom === '6e BLB' ? [['3e RAMa', 'art'], ['1er REG', 'gen']] : [['40e RA', 'art'], ['13e RG', 'gen']]);
+  }
+  return {
+    '1er RFMG': [['Sébastopol 1', 'moto'], ['Sébastopol 2', 'moto'], ['Sébastopol 3', 'moto'], ['Sébastopol 4', 'moto'], ['Sébastopol ART', 'art'], ['Sébastopol GEN', 'gen']],
+    '15e RFMG': [['Chavlinski 1', 'meca'], ['Chavlinski 2', 'meca'], ['Chavlinski 3', 'meca'], ['Chavlinski 4', 'blinde'], ['Chavlinski ART', 'art'], ['Chavlinski GEN', 'gen']],
+    '1er RCG': [['1 / 1er Chars', 'blinde'], ['2 / 1er Chars', 'blinde'], ['3 / 1er Chars', 'blinde'], ['4 / 1er Chars', 'meca'], ['1er Chars / ART', 'art'], ['1er Chars / GEN', 'gen']],
+    '136e BFMG': [['1 / 136e', 'meca'], ['2 / 136e', 'meca'], ['3 / 136e', 'meca'], ['Chars / 136e', 'blinde'], ['136e / ART', 'art'], ['136e / GEN', 'gen']],
+  }[u.nom] || [];
+}
+const NUM_BRIG = { '11e BP': '11', '6e BLB': '6', '2e BB': '2', '1er RFMG': '1', '15e RFMG': '15', '1er RCG': '1', '136e BFMG': '136' };
+function symDe(u, c) {
+  if (u.type !== 'brigade') return SYM_TYPE[u.type];
+  if (u.genre === 'blindée') return c === 'bleu' && u.nom === '6e BLB' ? 'roue' : 'blinde';
+  return u.genre === 'mécanisée' ? 'meca' : u.genre === 'motorisée' ? 'moto' : 'inf';
+}
+/* Le symbole APP-6 simplifié du catalogue, centré en 0,0 (cadre ami 38 × 26, losange ennemi de 38) */
+function symCat(sym, ech, c, dg) {
+  const B = c === 'bleu', fill = B ? '#8fd0ff' : '#ff9a9a', st = B ? '#0b3f8f' : '#7d0b0b', k = `stroke="${st}" stroke-width="1.8" fill="none"`;
+  const f = B ? `<rect x="-19" y="-13" width="38" height="26" rx="1.5" fill="${fill}" stroke="${st}" stroke-width="2"/>` : `<path d="M0 -19 L19 0 L0 19 L-19 0Z" fill="${fill}" stroke="${st}" stroke-width="2"/>`;
+  const b = B ? [-19, -13, 19, 13] : [-9.5, -9.5, 9.5, 9.5], X = `M${b[0]} ${b[1]}L${b[2]} ${b[3]}M${b[2]} ${b[1]}L${b[0]} ${b[3]}`;
+  const T = (t, sz = 11) => `<text y="${sz / 2.6}" text-anchor="middle" font-size="${B ? sz : sz - 2}" font-weight="700" fill="${st}" font-family="Roboto Condensed, Arial Narrow, sans-serif">${t}</text>`;
+  const ic = {
+    blinde: `<ellipse rx="${B ? 12 : 7}" ry="${B ? 6 : 4}" ${k}/>`, meca: `<path d="${X}" ${k}/><ellipse rx="${B ? 9 : 6}" ry="${B ? 5 : 3.5}" ${k}/>`,
+    moto: `<path d="${X}M0 ${b[1]}V${b[3]}" ${k}/>`, inf: `<path d="${X}" ${k}/>`,
+    art: `<circle r="4.5" fill="${st}"/>`,
+    lru: `<circle r="3" fill="${st}"/><path d="M-6 -3L0 -9L6 -3" ${k}/>`, gen: `<path d="M-11 5V-5H11V5M0 -5V5" ${k}/>`,
+    dsa: `<path d="M${B ? -15 : -8} ${B ? 11 : 7}Q0 ${B ? -9 : -6} ${B ? 15 : 8} ${B ? 11 : 7}" ${k}/>`,
+    samp: `<path d="M${B ? -15 : -8} ${B ? 11 : 7}Q0 ${B ? -9 : -6} ${B ? 15 : 8} ${B ? 11 : 7}" ${k}/><path d="M0 6V-7M-2.5 -4L0 -8L2.5 -4" ${k}/>`,
+    zarr: `<path d="M${B ? -10 : -6.5} ${B ? -9 : -6}H${B ? 10 : 6.5}V${B ? -1 : -.7}Q${B ? 10 : 6.5} ${B ? 7 : 4.6} 0 ${B ? 11 : 7.2}Q${B ? -10 : -6.5} ${B ? 7 : 4.6} ${B ? -10 : -6.5} ${B ? -1 : -.7}Z" fill="${st}" fill-opacity=".35" stroke="${st}" stroke-width="1.8"/>`,
+    roue: `<ellipse cy="${B ? -2 : -1.5}" rx="${B ? 12 : 7}" ry="${B ? 5 : 3}" ${k}/><circle cx="${B ? -6 : -3.8}" cy="${B ? 7 : 3.6}" r="${B ? 1.9 : 1.2}" ${k} stroke-width="1.3"/><circle cy="${B ? 7 : 3.6}" r="${B ? 1.9 : 1.2}" ${k} stroke-width="1.3"/><circle cx="${B ? 6 : 3.8}" cy="${B ? 7 : 3.6}" r="${B ? 1.9 : 1.2}" ${k} stroke-width="1.3"/>`,
+    gam: `<path d="M-11 -6L11 6V-6L-11 6Z" ${k}/>`, uav: `<path d="M-12 -4L0 5L12 -4" ${k} stroke-width="2.4"/>`,
+    pc: T('PC', 12), bsd: `<path d="M${b[0]} ${B ? 7 : 4}H${b[2]}" ${k}/>` + T('BSD', 10), grm: T('MI', 12), ge: T('GE', 12), pow: T('POW', 11), inconnu: T('?', 15),
+  }[sym] || '';
+  const staff = sym === 'pc' ? `<path d="M${B ? -19 : 0} ${B ? 13 : 19}V${B ? 30 : 32}" stroke="${st}" stroke-width="2"/>` : '';
+  const e = ech ? `<text y="${B ? -16 : -22}" text-anchor="middle" font-size="11" font-weight="700" fill="${st}" font-family="Roboto Condensed, Arial Narrow, sans-serif">${ech}</text>` : '';
+  const n = dg ? `<text x="${B ? -23 : -22}" y="5" text-anchor="end" font-size="12" font-weight="700" fill="${st}" stroke="#fff" stroke-width="2.5" paint-order="stroke" font-family="Roboto Condensed, Arial Narrow, sans-serif">${dg}</text>` : '';
+  return f + ic + staff + e + n;
+}
+/* Un pion complet sur la carte : halo, symbole, CAPOPS, badge, nom. k : échelle. */
+function pion(o) {
+  const { sym, ech, c, x, y, k, sel, cap, ab, nom, dg, taille = 7.5 } = o, B = c === 'bleu', st = B ? '#0b3f8f' : '#7d0b0b';
+  let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">`;
+  g += `<circle r="26" fill="${B ? '#2f86ff' : '#ff3b3b'}" opacity=".8" filter="url(#halo)"/>`;
+  if (sel) g += `<circle r="27" fill="none" stroke="#ffd24a" stroke-width="3.5"/>`;
+  g += symCat(sym, ech, c, dg);
+  const yb = B ? 17 : 22;
+  if (cap != null) g += `<rect x="-17" y="${yb}" width="34" height="5" rx="2" fill="#0007"/><rect x="-17" y="${yb}" width="${f1(34 * cap / 100)}" height="5" rx="2" fill="${cap >= 60 ? '#45c445' : cap >= 30 ? '#f0b429' : '#e5484d'}"/>`;
+  if (ab) g += `<g transform="translate(19 -15)"><rect x="-1" y="-9" width="${ab.length * 7 + 8}" height="15" rx="3" fill="#1d2216"/><text x="3" y="2" font-size="11" font-weight="700" fill="#fff" font-family="Roboto Condensed, Arial Narrow, sans-serif">${ab}</text></g>`;
+  if (nom) g += `<text y="${cap != null ? yb + 16 : yb + 10}" text-anchor="middle" font-size="${f1(taille / k)}" font-weight="700" fill="${st}" stroke="#f4efdc" stroke-width="${f1(2.2 / k)}" paint-order="stroke" font-family="Roboto Condensed, Arial Narrow, sans-serif">${nom}</text>`;
+  return g + `</g>`;
+}
+/* Échelles selon l'échelon (la carte du Prut a des hexagones de 60 px) */
+const ECH_K = { I: .42, II: .55, X: .62, XX: .62, '': .55 };
+function symbole(u, x, y, c, sel) {
+  const p = pions(c)[u.id] || {};
+  return pion({ sym: symDe(u, c), ech: ECHELON[u.type], c, x, y, k: ECH_K[ECHELON[u.type]], sel, cap: p.cap ?? 100,
+    ab: (u.type === 'rid' || u.type === 'rbd') && p.mission ? ABREV[p.mission] : '', nom: u.nom });
+}
+const miniSymbole = (u, c) => `<svg width="38" height="30" viewBox="-30 -25 60 50" style="vertical-align:middle">${symCat(symDe(u, c), ECHELON[u.type], c)}</svg>`;
+
+function dessinerJeu() {
+  let s = '';
+  const camps = document.getElementById('o-autre').checked ? [camp() === 'bleu' ? 'rouge' : 'bleu', camp()] : [camp()];
+  for (const c of camps) {
+    const U = unites(c), Pn = pions(c), coul = COUL[c], autre = c !== camp();
+    const op = autre ? .55 : 1;
+    s += `<g opacity="${op}">`;
+    // emprises
+    for (const u of U) {
+      const p = Pn[u.id]; if (!p || !p.hex) continue;
+      if (u.type === 'brigade') for (const x of cases(u, p)) if (x && PL.dans(x))
+        s += `<polygon points="${pts(x)}" fill="${coul}" fill-opacity=".17" stroke="${coul}" stroke-opacity=".55" stroke-width="1.2"/>`;
+      if (u.type === 'bsd') for (const x of cases(u, p)) if (x && PL.dans(x))
+        s += `<polygon points="${pts(x)}" fill="${coul}" fill-opacity="${u.type === 'bsd' ? .22 : .3}" stroke="${coul}" stroke-width="1.6"/>`;
+    }
+    // axes
+    if (document.getElementById('o-axes').checked) for (const u of U) {
+      const p = Pn[u.id]; if (u.type !== 'brigade' || !p || !p.axe || p.axe.length < 1) continue;
+      const d = p.axe.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ');
+      const fl = fluxLog(c, u, p), coupe = !fl || fl.coupe;
+      const z = coupe ? null : Math.max(0, (fl.h - 6) / .5), col = coupe ? '#8a8a8a' : z === 0 ? '#2e9e44' : z < 5 ? '#f08c00' : '#d32f2f';
+      s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
+      s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (!coupe) s += `<path class="flux-anim" d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 13" stroke-linecap="round" opacity=".9"/>`;
+      const fin = p.axe[p.axe.length - 1], [fx, fy] = ctr(fin);
+      if (coupe) {   // croix à l'endroit de la coupure
+        const i = coupureAxe(c, p), hc = p.axe[Math.max(0, Math.min(p.axe.length - 1, i))], [cx, cy] = ctr(hc), r = R * .32;
+        s += `<path d="M${f1(cx - r)} ${f1(cy - r)}L${f1(cx + r)} ${f1(cy + r)}M${f1(cx - r)} ${f1(cy + r)}L${f1(cx + r)} ${f1(cy - r)}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M${f1(cx - r)} ${f1(cy - r)}L${f1(cx + r)} ${f1(cy + r)}M${f1(cx - r)} ${f1(cy + r)}L${f1(cx + r)} ${f1(cy - r)}" stroke="#c62828" stroke-width="4" stroke-linecap="round"/>`;
+      }
+      const lib = coupe ? 'axe coupé' : hhmm(fl.h), lw = lib.length * 6 + 10;
+      if (!autre) s += `<g transform="translate(${f1(fx - lw / 2)} ${f1(fy + R * .45)})"><rect width="${lw}" height="15" rx="7" fill="${col}"/><text x="${lw / 2}" y="11" text-anchor="middle" style="font:700 10px sans-serif;fill:#fff">${lib}</text></g>`;
+    }
+    // fortifications
+    for (const u of U) {
+      const p = Pn[u.id]; if (u.type !== 'fort' || !p || !p.hex) continue;
+      const [x, y] = ctr(p.hex);
+      s += `<path d="M${f1(x - 12)} ${f1(y + 13)} l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6" fill="none" stroke="${coul}" stroke-width="2.4"/>`;
+    }
+    // brigades : flèche, objectif, régiments, symbole
+    let regs = '', brig = '';
+    const hexAppui = new Set(U.filter(u => u.type !== 'brigade' && u.type !== 'fort' && Pn[u.id] && Pn[u.id].hex).map(u => Pn[u.id].hex));
+    const hexReg = new Set();
+    for (const u of U) {
+      const p = Pn[u.id]; if (u.type !== 'brigade' || !p || !p.hex) continue;
+      const [x, y] = ctr(p.hex), a = Math.PI / 180 * (60 * p.k - 60);
+      const sel = choisi && choisi.id === u.id && choisi.camp === c;
+      s += `<line x1="${f1(x + Math.cos(a) * R * .55)}" y1="${f1(y + Math.sin(a) * R * .55)}" x2="${f1(x + Math.cos(a) * R * 1.05)}" y2="${f1(y + Math.sin(a) * R * 1.05)}" stroke="#111" stroke-width="2.5" marker-end="url(#fleche)"/>`;
+      if (p.objectif && ROLE_OBJECTIF[p.mission]) {
+        const [ox, oy] = ctr(p.objectif);
+        s += `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(ox)}" y2="${f1(oy)}" stroke="${coul}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+        s += `<circle cx="${f1(ox)}" cy="${f1(oy)}" r="7" fill="none" stroke="${coul}" stroke-width="2.4"/><text class="pion-nom" x="${f1(ox)}" y="${f1(oy + 16)}" text-anchor="middle">Obj. ${u.nom}</text>`;
+      }
+      const e = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire), cs = e.cases.filter(h => h && PL.dans(h));
+      const avecReg = etat.regiments !== false;
+      if (avecReg) {
+        // régiments : combat sur les hexagones de tête (vers la direction), artillerie et génie derrière, brigade sur l'hexagone le plus en arrière
+        const DP = dispositif(c, u, p), par = {};
+        for (const [rg, h] of DP.regs) (par[h] = par[h] || []).push(rg);
+        for (const [h, rs] of Object.entries(par)) { const [hx, hy] = ctr(h); hexReg.add(h); rs.forEach((rg, m) => {
+          const kk = rs.length > 1 ? .4 : .5, dy = (m - (rs.length - 1) / 2) * 26;
+          regs += pion({ sym: rg[1], ech: 'II', c, x: hx, y: hy + dy - (hexAppui.has(h) ? 12 : 3), k: kk, nom: rg[0], taille: 6.5 });
+        }); }
+        const [bx, by] = ctr(DP.pc);
+        brig += pion({ sym: symDe(u, c), ech: 'X', c, x: bx, y: by - 2, k: .72, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 8.5 });
+      } else {
+        const mx = cs.reduce((t, h) => t + ctr(h)[0], 0) / cs.length, my = cs.reduce((t, h) => t + ctr(h)[1], 0) / cs.length;
+        brig += pion({ sym: symDe(u, c), ech: 'X', c, x: mx, y: my, k: 1, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 9 });
+      }
+
+    }
+    s += regs + brig;
+    // autres pions, plusieurs par hexagone
+    const parHex = {};
+    for (const u of U) { const p = Pn[u.id]; if (!p || !p.hex || u.type === 'brigade' || u.type === 'fort') continue; (parHex[p.hex] = parHex[p.hex] || []).push(u); }
+    for (const h in parHex) {
+      const L = parHex[h], [x, y] = ctr(h);
+      L.forEach((u, i) => {
+        const dy = L.length === 1 ? 0 : (i - (L.length - 1) / 2) * 25;
+        const sel = choisi && choisi.id === u.id && choisi.camp === c;
+        s += symbole(u, x, y + dy - (L.length > 1 ? 4 : 0) + (hexReg.has(h) ? 16 : 0), c, sel);
+      });
+    }
+    s += `</g>`;
+  }
+  // tracé en cours
+  if (mode === 'axe' && choisi) {
+    const p = pions(choisi.camp)[choisi.id];
+    if (p && p.axe) for (const h of p.axe) s += `<polygon points="${pts(h)}" fill="#ffd600" fill-opacity=".35"/>`;
+  }
+  s = `<defs><filter id="halo" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter><marker id="fleche" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs>` + s;
+  document.getElementById('jeu').innerHTML = s;
+}
+
+/* ====== Interface joueur : cartes, ordres, compte rendu ====== */
+/* Données des cartes (fiches des cartes finales, conception/cartes-finales/outil, 6 déc.) */
+const CARTES = [
+  // id, famille, pion(s), portée Bleu, portée Rouge, zone (rayon), cible, jauge [nom, coût réussite, coût échec], nuit (taux ÷ 2), génie (MEP × 2 de nuit)
+  { id: 'ecoute-ge', pion: ['ge'], portee: [5, 5], zone: 'rayon', cible: 'aucune' },
+  { id: 'reconnaissance-drone', pion: ['drone'], portee: [6, 6], zone: 1, cible: 'hex', jauge: ['drone', 0, 1], nuit: 1 },
+  { id: 'renseignement-aerien', pion: [], portee: [99, 99], zone: 2, cible: 'hex', jauge: ['corps', 0, 2], nuit: 1 },
+  { id: 'renseignement-sat', pion: [], portee: [99, 99], zone: 2, cible: 'hex', aveugleNuit: 1 },
+  { id: 'roem', pion: ['grm'], portee: [4, 4], zone: 1, cible: 'hex' },
+  { id: 'rohum', pion: ['grm'], portee: [6, 6], zone: 2, cible: 'hex' },
+  { id: 'bombardement', pion: [], portee: [99, 99], zone: 1, cible: 'hex', jauge: ['corps', 1, 2], nuit: 1 },
+  { id: 'contre-batterie', pion: ['lru'], portee: [8, 12], zone: 1, cible: 'hex', continu: 1 },
+  { id: 'destruction-de-pont', pion: ['gen', 'brigade'], portee: [1, 1], cible: 'pont', genie: 1 },
+  { id: 'deception-ge', pion: ['ge'], portee: [5, 5], cible: 'hex' },
+  { id: 'frappe-aae', pion: [], portee: [99, 99], cible: 'hex', jauge: ['corps', 0, 2], nuit: 1, vu: 1 },
+  { id: 'frappe-drone', pion: ['drone'], portee: [6, 6], cible: 'hex', jauge: ['drone', 1, 2], nuit: 1, vu: 1 },
+  { id: 'frappe-en-profondeur', pion: ['lru'], portee: [8, 12], cible: 'hex' },
+  { id: 'out-of-contact-attack', pion: ['gam'], portee: [15, 15], cible: 'hex', jauge: ['alat', 0, 1], nuit: 1, vu: 'suit' },
+  { id: 'raid-aero', pion: ['gam'], portee: [15, 15], cible: 'hex', jauge: ['alat', 0, 2], nuit: 1, vu: 'repere' },
+  { id: 'sead', pion: [], portee: [99, 99], zone: 2, cible: 'hex', jauge: ['corps', 1, 2], nuit: 1 },
+  { id: 'bascule-bsd', pion: ['bsd'], portee: [99, 99], cible: 'hex', unique: 1 },
+  { id: 'bascule-de-pc', pion: ['pc'], portee: [99, 99], cible: 'hex' },
+  { id: 'fortification', pion: ['gen'], portee: [1, 1], cible: 'hex', genie: 1 },
+  { id: 'frago', pion: ['brigade', 'rid', 'rbd'], cible: 'frago', continu: 1 },
+  { id: 'franchissement', pion: ['brigade'], portee: [1, 1], cible: 'eau', genie: 1 },
+  { id: 'heliportage', pion: ['gam'], portee: [15, 15], cible: 'helico', jauge: ['alat', 0, 1], nuit: 1 },
+  { id: 'obstacle', pion: ['gen'], portee: [1, 1], cible: 'hex', genie: 1 },
+  { id: 'ordre-bzarr', pion: [], cible: 'deplacements', types: ['bzarr'], obsolete: 1 },
+  { id: 'ordre-eodiv', pion: [], cible: 'deplacements', types: ['rid', 'rbd', 'gam', 'grm', 'drone', 'lru', 'gen', 'satcp', 'samp', 'ge'], obsolete: 1 },
+  { id: 'recueil', pion: ['brigade'], cible: 'brigade-amie' },
+  { id: 'transfert-corps', pion: ['pow'], cible: 'aucune' },
+  { id: 'construction-pont', pion: ['gen'], portee: [1, 1], cible: 'eau', genie: 1 },
+  { id: 'creation-route', pion: ['gen'], portee: [1, 1], cible: 'hex', genie: 1 },
+  { id: 'effort-log', pion: ['bsd'], cible: 'unite-amie' },
+  { id: 'ouverture-itineraire', pion: ['gen'], portee: [1, 1], cible: 'hex', genie: 1 },
+  { id: 'remec', pion: ['bsd'], cible: 'pion-reduit' },
+  { id: 'trace-axe', pion: ['bsd'], cible: 'axe' },
+  { id: 'bsd-t', pion: ['bsd'], portee: [8, 8], cible: 'hex' },
+  { id: 'appui-lru', pion: ['lru'], portee: [8, 12], cible: 'brigade-amie', continu: 1 },
+  { id: 'brouillage-ge', pion: ['ge'], portee: [4, 6], zone: 1, cible: 'hex', continu: 1 },
+  { id: 'cas', pion: [], cible: 'brigade-amie', jauge: ['corps', 1, 2], nuit: 1 },
+  { id: 'engagement-gam', pion: ['gam'], portee: [15, 15], cible: 'unite-amie', ciblesTypes: ['brigade', 'rid', 'rbd', 'bzarr'], jauge: ['alat', 0, 2], nuit: 1 },
+  // Nouveau système (6 déc. au soir) : chaque pion a ses actions ; le mouvement est une action qui occupe le pion
+  { id: 'mouvement', pion: ['bzarr', 'grm', 'drone', 'gen', 'lru', 'gam', 'satcp', 'samp', 'ge'], portee: [99, 99], cible: 'hex', img: 'ordre-eodiv' },
+  { id: 'surveillance', pion: ['satcp', 'samp'], cible: 'aucune', continu: 1 },
+];
+/* Fiches des deux actions ajoutées (pas de carte imprimée) */
+window.FICHES_CARTES.mouvement = { id: 'mouvement', fam: 'Mouvements', nom: 'Mouvement', taux: '100 %', mep: ['4 h', '2 tours'], ret: ['0 h', 'sans objet'],
+  lignes: [['Pion', 'Tout pion réduit (B ZARR : MEP 2 h)'], ['Portée', 'Tout le plateau'], ['Cible', "L'hexagone de destination"], ['Jauge', 'Aucune']],
+  effet: ["Le pion part vers l'hexagone désigné à 20 km/h (moitié de nuit), modulés par le terrain : 1 h par hexagone de plaine, 2 h en colline, 4 h en montagne, 5 h en ville, 30 min sur route.", "Le pion est occupé jusqu'à son arrivée. Il peut être intercepté en route. SATCP et SAMP ne défendent pas pendant le mouvement."] };
+window.FICHES_CARTES.surveillance = { id: 'surveillance', fam: 'Combat', nom: 'Surveillance', taux: '100 %', mep: ['2 h', '1 tour'], ret: ['0 h', 'sans objet'],
+  lignes: [['Pion', 'Batterie SATCP ou SAMP'], ['Portée', 'Sa bulle de défense'], ['Jauge', 'Aucune']],
+  effet: ["La batterie se met en batterie et défend sa bulle jusqu'à nouvel ordre : danger pour les moyens aériens ennemis qui y agissent.", "C'est l'état normal d'une batterie arrêtée. En mouvement, elle ne défend pas."] };
+/* Brouillage : vise une zone, quels que soient les occupants, amis compris (Ben, 7 déc.) */
+{ const F = window.FICHES_CARTES['brouillage-ge'];
+  const zl = l => l.map(([k, v]) => k === 'Cible' ? ['Zone', '7 hexagones (cible et sa couronne)'] : [k, v]);
+  F.lignes = zl(F.lignes); if (F.R && F.R.lignes) F.R.lignes = zl(F.R.lignes);
+  F.effet = ["Brouille les transmissions dans la zone jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie.", "L'ennemi est averti que ses unités sont brouillées."]; }
+/* Pions de la DIV dans l'ordre du panneau (ordre de Ben, 6 déc.) ; l'Appui AAE regroupe les moyens du corps */
+const GROUPES_OB = [['pc', 'PC'], ['brigade', 'Brigades'], ['rbd', 'RBD'], ['rid', 'RID'], ['bzarr', 'B ZARR'], ['grm', 'SGRM'], ['drone', 'Drones'], ['gen', 'Génie'],
+  ['lru', 'LRU'], ['gam', 'GAM'], ['satcp samp', 'DSA'], ['ge', 'GE'], ['bsd', 'BSD'], ['pow', 'POW'], ['aae', 'Appui AAE']];
+const actionsDe = type => CARTES.filter(d => !d.obsolete && (type === 'aae' ? !d.pion.length : d.pion.includes(type)));
+const FICHES = window.FICHES_CARTES;  // textes des cartes imprimées
+const FAMILLES = ['Renseignement', 'Frappes', 'Mouvements', 'Logistique', 'Combat'];
+const NOMS_JAUGES = { corps: 'Appui du corps', alat: 'ALAT', drone: 'Unité drone' };
+const JAUGES_DEPART = { pc: 100, corps: 10, alat: 8, drone: 12 };
+/* Délai de mise en place des missions (tableau des missions) : MEP du FRAGO, en tours de 2 h */
+const DELAI_MISSION = { 'Reconnaissance offensive': 3, 'Attaque': 4, 'Raid': 4, 'Conquête de zone': 4, 'Percée': 4, 'Exploitation': 3,
+  'Défense ferme': 3, 'Défense de zone': 4, "Défense d'usure": 4, 'Couverture': 3, 'Mouvement': 2, 'Réserve': 2 };
+/* Missions qui demandent une ligne finale de défense (règle de Ben, 6 déc.) */
+const MISSIONS_LIGNE = {
+  'Défense de zone': 'La brigade ne tient pas sur place : elle recule en combattant jusqu\'à cette ligne, puis contre-attaque pour la tenir.',
+  "Défense d'usure": "La brigade recule d'elle-même pour atteindre cette ligne à l'horaire fixé, puis se replie sur son point de regroupement.",
+};
+/* Fuseau proposé : l'emprise, l'objectif et le couloir qui les relie, élargi d'un hexagone */
+function fuseauAuto() {
+  const b = brouillon, base = empriseBase(b.tete, b.k, b.mission).cases.filter(h => h && PL.dans(h));
+  const cibles = [b.objectif, ...(b.ligne || [])].filter(Boolean), F = new Set(base);
+  for (const c of cibles) {
+    let h = b.tete;
+    while (h !== c) { let best = null; for (let k = 0; k < 6; k++) { const v = HEX.voisin(h, k); if (v && PL.dans(v) && (!best || HEX.distance(v, c) < HEX.distance(best, c))) best = v; } h = best; F.add(h); }
+  }
+  for (const h of [...F]) for (let k = 0; k < 6; k++) { const v = HEX.voisin(h, k); if (v && PL.dans(v) && cibles.length) F.add(v); }
+  return [...F].sort();
+}
+const IMG0 = id => (window.IMAGES_CARTES && window.IMAGES_CARTES[id]) || `cartes/${id}.webp`;
+const CARTE_TEXTE = (nom, c) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="350"><rect width="250" height="350" rx="12" fill="${c === 'rouge' ? '#7b1f1f' : '#1f3f7b'}"/><rect x="10" y="10" width="230" height="330" rx="8" fill="none" stroke="#fff" stroke-width="3"/><text x="125" y="185" fill="#fff" font-family="sans-serif" font-size="30" font-weight="700" text-anchor="middle">${nom}</text></svg>`);
+const IMG = id => { const [base, c] = [id.replace(/-(bleu|rouge)$/, ''), id.endsWith('-rouge') ? 'rouge' : 'bleu']; const d = CARTES.find(x => x.id === base);
+  if (d && d.img) return IMG0(d.img + '-' + c); if (base === 'surveillance') return CARTE_TEXTE('SURVEILLANCE', c); return IMG0(id); };
+
+/* ====== État de la partie ====== */
+const CLE_PARTIE = 'aigles-partie-prut-v1';
+let partie = JSON.parse(localStorage.getItem(CLE_PARTIE) || 'null');
+function nouvellePartie() {
+  const c = () => ({ jauges: { ...JAUGES_DEPART }, retours: {}, ordres: {}, envoyes: {}, connus: [], cr: {}, pcEnMouvement: false });
+  return { tour: 1, bleu: c(), rouge: c() };
+}
+if (!partie) partie = nouvellePartie();
+const sauverPartie = () => localStorage.setItem(CLE_PARTIE, JSON.stringify(partie));
+const P_ = () => partie[camp()];
+const TOURS_JOUR = 12, NB_TOURS = 36, JOUR0 = 1;   // tour 1 = J1 04h00 ; tour 36 = J4 02h00 (fin J4 04h00)
+const heureDebut = t => (4 + 2 * (t - 1)) % 24;
+const jourDe = t => 1 + Math.floor((4 + 2 * (t - 1)) / 24);
+const estNuit = t => { const h = heureDebut(t); return h >= 20 || h < 6; };
+const hh = h => String(h).padStart(2, '0') + 'h00';
+const quand = t => `J${jourDe(t)} ${hh(heureDebut(t))}`;   // « J1 14h00 » : début du tour t
+const duree = n => `${2 * n} h`;
+const ordresTour = (c = camp(), t = partie.tour) => (partie[c].ordres[t] = partie[c].ordres[t] || []);
+const envoye = (c = camp(), t = partie.tour) => !!partie[c].envoyes[t];
+function fiche(id, c = camp()) { const F = FICHES[id]; const o = c === 'rouge' && F.R ? F.R : {}; return { ...F, ...o, lignes: o.lignes || F.lignes }; }
+function tauxCarte(def, c, t) {
+  const f = fiche(def.id, c); let x = parseInt(f.taux, 10);
+  if (def.nuit && estNuit(t)) x = Math.floor(x / 2);
+  if (def.aveugleNuit && estNuit(t)) x = 0;
+  return x;
+}
+function mepCarte(def, c, t, ordre) {
+  if (def.id === 'frago') { if (!ordre) return null; const u = uniteDe(c, ordre.pion); return u && u.type === 'brigade' ? Math.max(DELAI_MISSION[ordre.mission] || 4, (ordre.debut || 0) - t) : 0; }
+  if (def.id === 'mouvement' && ordre && ordre.pion && uniteDe(c, ordre.pion) && uniteDe(c, ordre.pion).type === 'bzarr') return 1;
+  const m = parseInt(fiche(def.id, c).mep[1], 10) || 1;
+  return def.genie && estNuit(t) && def.id !== 'creation-route' ? m * 2 : def.id === 'creation-route' && estNuit(t) ? 8 : m;
+}
+/* Plus de temps de retour ni de limite d'ordres : seuls freins, les jauges et la MEP (6 déc. au soir) */
+const MAX_AAE = 3;
+/* Actions du corps en cours (ordonnées, effet pas encore réalisé), brouillons du tour compris */
+function aaeEnCours(c = camp(), t = partie.tour) {
+  const L = [];
+  for (const tt in partie[c].ordres) for (const o of partie[c].ordres[tt]) { const d = CARTES.find(x => x.id === o.carte); if (d && !d.pion.length && !d.obsolete && +tt + (o.mep || 0) >= t) L.push({ ...o, tour: +tt }); }
+  return L;
+}
+function disponible(def, c = camp(), t = partie.tour) {
+  if (!def.pion.length && aaeEnCours(c, t).length >= MAX_AAE) return { ok: false, txt: `déjà ${MAX_AAE} actions du corps en cours` };
+  if (def.unique && Object.entries(partie[c].ordres).some(([tt, L]) => (+tt < t || envoye(c, +tt)) && L.some(o => o.carte === def.id))) return { ok: false, txt: 'déjà jouée (une fois par partie)' };
+  if (def.jauge && partie[c].jauges[def.jauge[0]] <= 0) return { ok: false, txt: `jauge ${NOMS_JAUGES[def.jauge[0]]} vide` };
+  return { ok: true, txt: '' };
+}
+/* ====== Action en cours de chaque pion ====== */
+const heureAbs = t => 4 + 2 * (t - 1);   // heures depuis J1 00h00                       // heures depuis J1 00h00 au début du tour t
+const tourDeHeure = a => Math.max(1, Math.floor((a - 4) / 2) + 1);
+const quandH = a => { const r = Math.round(a); return `J${1 + Math.floor(r / 24)} ${hh(r % 24)}`; };
+const nuitH = a => { const x = ((a % 24) + 24) % 24; return x >= 20 || x < 6; };
+const H_TERRAIN = { plaine: 1, colline: 2, montagne: 4, ville: 5 };   // heures par hexagone à 20 km/h (10 km : 0,5 h × multiplicateur)
+/* Chemin le plus rapide (en heures de jour) puis temps réel en tenant compte de la nuit (vitesse ÷ 2) */
+function trajet(dep, arr, debut) {
+  const cout = h => route(h) ? .5 : H_TERRAIN[PL.terrain(h)] || 2;
+  const D = { [dep]: 0 }, prec = {}, file = [dep], vus = new Set();
+  while (file.length) {
+    file.sort((a, b) => D[a] - D[b]); const h = file.shift(); if (vus.has(h)) continue; vus.add(h); if (h === arr) break;
+    for (let k = 0; k < 6; k++) { const v = HEX.voisin(h, k); if (!v || !PL.dans(v) || horsJeu(v)) continue; const d = D[h] + cout(v); if (D[v] == null || d < D[v]) { D[v] = d; prec[v] = h; file.push(v); } }
+  }
+  if (D[arr] == null) return null;
+  const ch = [arr]; while (ch[0] !== dep) ch.unshift(prec[ch[0]]);
+  let a = debut; for (const h of ch.slice(1)) a += cout(h) * (nuitH(a) ? 2 : 1);
+  return { chemin: ch, arrivee: a };
+}
+/* Heure (absolue) où l'action se réalise ; pour un mouvement, l'heure d'arrivée */
+function heureEffet(o, c = camp()) {
+  const t0 = heureAbs(o.tour + (o.mep || 0));
+  if (o.carte !== 'mouvement') return t0;
+  if (o.arrivee) return o.arrivee;
+  const p = pions(c)[o.pion]; const tr = p && p.hex && o.cible ? trajet(p.hex, o.cible, t0) : null;
+  return tr ? tr.arrivee : t0;
+}
+/* Dernier ordre donné au pion (envoyé ou en préparation ce tour) */
+function dernierOrdre(c, id) {
+  let best = null;
+  for (const t in partie[c].ordres) for (const o of partie[c].ordres[t]) if (o.pion === id && (!best || +t >= best.tour)) best = { ...o, tour: +t };
+  return best;
+}
+/* Statut affiché dans l'ordre de bataille : { txt, cls, occupe } */
+function statutUnite(c, u) {
+  const p = pions(c)[u.id], T = partie.tour;
+  if (!p || !p.hex) return { txt: 'Détruit', cls: 'st-detruit', mort: true };
+  if (u.type !== 'brigade' && p.cap === 0) return { txt: 'Neutralisé', cls: 'st-neutre', mort: true };
+  const o = dernierOrdre(c, u.id), defaut = u.type === 'brigade' || u.type === 'rid' || u.type === 'rbd' ? (p.mission || 'Disponible') : (u.type === 'satcp' || u.type === 'samp') ? 'En surveillance' : u.type === 'bzarr' ? 'Contrôle de zone' : 'Disponible';
+  const clsDef = defaut === 'Disponible' ? 'st-dispo' : 'st-mission';
+  if (!o) return { txt: defaut, cls: clsDef };
+  const def = CARTES.find(d => d.id === o.carte), nom = fiche(o.carte, c).nom, brouillonTour = o.tour === T && !envoye(c, T);
+  const eff = heureEffet(o, c), aVenir = tourDeHeure(eff) >= T, pref = brouillonTour ? '✎ ' : '';
+  if (o.carte === 'frago') {
+    if (aVenir) return { txt: `${pref}${p.mission || '—'} · EMD ${o.mission} - ${quandH(eff)}`, cls: 'st-occupe', occupe: true };
+    return { txt: p.mission || o.mission, cls: 'st-mission' };
+  }
+  const cib = o.carte === 'mouvement' ? ` → ${o.cible}` : ['brigade-amie', 'unite-amie', 'pion-reduit'].includes(def.cible) && o.cible ? ` (${nomU(o.cible)})` : '';
+  if (o.carte === 'mouvement') {
+    if (p.hex === o.cible && !brouillonTour) return { txt: defaut, cls: clsDef };
+    return { txt: `${pref}En mouvement${cib} - arrivée ${quandH(eff)}`, cls: 'st-occupe', occupe: true };
+  }
+  if (def.continu) return aVenir ? { txt: `${pref}${nom}${cib} - ${quandH(eff)}`, cls: 'st-occupe', occupe: true } : { txt: `${nom}${cib} · en cours`, cls: 'st-mission', occupe: true };
+  if (aVenir) return { txt: `${pref}${nom}${cib} - ${quandH(eff)}`, cls: 'st-occupe', occupe: true };
+  return { txt: defaut, cls: clsDef };
+}
+
+/* ====== Brouillon de l'ordre en cours ====== */
+let carteChoisie = null, brouillon = null;   // brouillon : { carte, pion, cible, mission, k, objectif, depl: [[pion, hex]], axe: [], precisions }
+let uniteChoisie = null;
+const groupesOuverts = new Set(JSON.parse(localStorage.getItem('aigles-ob-ouverts') || '[]'));   // pion ouvert dans l'ordre de bataille
+function commencer(id, pionId) {
+  carteChoisie = id; const def = CARTES.find(d => d.id === id);
+  brouillon = { carte: id, pion: null, cible: null, precisions: '' };
+  if (pionId && pionId !== 'aae') { choisirPion(pionId, false); }
+  if (def.cible === 'deplacements') brouillon.depl = [];
+  if (def.cible === 'axe') brouillon.axe = [];
+  mode = null; document.getElementById('panneau').scrollTop = 0;
+  const cand = candidats(def); if (!brouillon.pion && cand.length === 1) choisirPion(cand[0].id, false);
+  if (!brouillon.pion && def.pion.length) mode = 'pion'; else if (!mode) mode = modeSuivant(def);
+  toutJoueur();
+}
+/* Choix des pions au clic sur le plateau */
+function eligibles(role) {
+  const def = CARTES.find(d => d.id === brouillon.carte), U = unites(camp()).filter(u => pions()[u.id] && pions()[u.id].hex);
+  if (role === 'pion') return candidats(def).map(u => u.id);
+  if (role === 'passager') return U.filter(u => u.type === 'grm').map(u => u.id);
+  if (role === 'deplPion') return U.filter(u => def.types.includes(u.type) && !brouillon.depl.some(d => d[0] === u.id)).map(u => u.id);
+  if (role === 'cibleU') {
+    const L = def.ciblesTypes ? U.filter(u => def.ciblesTypes.includes(u.type)) : def.cible === 'brigade-amie' || def.cible === 'axe' ? U.filter(u => u.type === 'brigade') : def.cible === 'unite-amie' ? U.filter(u => u.type !== 'fort' && !GRANDS.has(u.type)) : U.filter(u => !['brigade', 'fort', 'pc', 'bsd', 'pow'].includes(u.type));
+    return L.map(u => u.id);
+  }
+  return [];
+}
+const ROLES = ['pion', 'passager', 'deplPion', 'cibleU'];
+function modeSuivant(def) {
+  if (['hex', 'pont', 'eau', 'helico'].includes(def.cible) && !brouillon.cible) return 'cible';
+  if (def.cible === 'helico' && !brouillon.passager) return 'passager';
+  if (['brigade-amie', 'unite-amie', 'pion-reduit', 'axe'].includes(def.cible) && !brouillon.cible) return 'cibleU';
+  if (def.cible === 'deplacements') return 'deplPion';
+  if (def.cible === 'frago' && ROLE_OBJECTIF[brouillon.mission] && !brouillon.objectif) return 'objectif';
+  return null;
+}
+let dernierClic = null;   // pour faire défiler les pions empilés sur un même hexagone
+function cliquerUnite(h) {
+  const el = eligibles(mode), ici = unites(camp()).filter(u => el.includes(u.id) && cases(u, pions()[u.id]).includes(h));
+  if (!ici.length) { alerte(`Aucun pion utilisable en ${h}.`); return; }
+  let i = 0;
+  if (dernierClic && dernierClic.h === h && dernierClic.mode === mode) i = (ici.findIndex(u => u.id === dernierClic.id) + 1) % ici.length;
+  const id = ici[i].id; dernierClic = { h, mode, id };
+  const def = CARTES.find(d => d.id === brouillon.carte);
+  if (ici.length > 1) setTimeout(() => alerte(`${nomU(id)} choisi. Pour prendre ${nomU(ici[(i + 1) % ici.length].id)}, cliquez « Changer » puis recliquez ${h}.`), 0);
+  if (mode === 'pion') { choisirPion(id, false); mode = modeSuivant(def); }
+  else if (mode === 'passager') { brouillon.passager = id; mode = modeSuivant(def); }
+  else if (mode === 'deplPion') { brouillon.deplPion = id; mode = 'depl'; }
+  else if (mode === 'cibleU') { brouillon.cible = id; if (brouillon.axe) brouillon.axe = []; mode = def.cible === 'axe' ? 'axe' : null; }
+}
+const boutonPion = (role, lib, val) => `<div>${lib} : <b>${val ? nomU(val) + ' (' + ((pions()[val] || {}).hex || '?') + ')' : '—'}</b> <button data-role="${role}" class="${mode === role ? 'on' : ''}">${val ? 'Changer' : 'Cliquer sur le plateau'}</button></div>`;
+function candidats(def, c = camp()) {
+  const U = unites(c), Pn = pions(c);
+  return U.filter(u => def.pion.includes(u.type) && Pn[u.id] && Pn[u.id].hex && !(u.type !== 'brigade' && Pn[u.id].cap === 0));
+}
+function choisirPion(id, redessiner = true) {
+  const def = CARTES.find(d => d.id === brouillon.carte);
+  brouillon.pion = id;
+  if (def.cible === 'frago') {
+    const p = pions()[id] || {}; brouillon.mission = p.mission || (uniteDe(camp(), id).type === 'brigade' ? 'Défense de zone' : 'Défense');
+    brouillon.k = p.k ?? (camp() === 'bleu' ? 1 : 4); brouillon.tete = p.hex; brouillon.objectif = null;
+    brouillon.fuseau = [...(p.fuseau || [])]; brouillon.ligne = [...(p.ligne || [])]; brouillon.horaire = p.horaire || null;
+  }
+  if (redessiner) toutJoueur();
+}
+/* Hexagones d'où agit le pion (une brigade agit depuis toute son emprise) */
+function hexDuPion(id, c = camp()) {
+  const u = uniteDe(c, id), p = pions(c)[id]; if (!u || !p || !p.hex) return [];
+  return cases(u, p).filter(Boolean);
+}
+const distMin = (hs, h) => Math.min(...hs.map(x => HEX.distance(x, h)));
+function porteeDe(def) { return def.portee ? def.portee[camp() === 'bleu' ? 0 : 1] : null; }
+function verifierBrouillon() {
+  const def = CARTES.find(d => d.id === brouillon.carte), err = [], avert = [];
+  const pr = porteeDe(def);
+  if (def.pion.length && !brouillon.pion) err.push('Choisissez le pion qui agit.');
+  const depuis = brouillon.pion ? hexDuPion(brouillon.pion) : [];
+  const enPortee = h => pr == null || pr >= 99 || !depuis.length || distMin(depuis, h) <= pr;
+  if (['hex', 'pont', 'eau', 'helico'].includes(def.cible)) {
+    if (!brouillon.cible) err.push('Cliquez la cible sur la carte.');
+    else {
+      if (!enPortee(brouillon.cible)) err.push(`Cible hors de portée (${pr} hexagones au plus, ici ${distMin(depuis, brouillon.cible)}).`);
+      if (def.cible === 'pont' && !PL.pont(brouillon.cible)) err.push(`Il n'y a pas de pont en ${brouillon.cible}.`);
+      if (def.cible === 'eau' && !PL.eau(brouillon.cible)) err.push(`${brouillon.cible} n'est pas traversé par un cours d'eau.`);
+      const vue = P_().connus.find(x => x.hex === brouillon.cible);
+      if (def.vu === 'suit') { if (!vue) err.push("Out of contact Attack : visez une unité ennemie vue. L'attaque la suit tant qu'elle reste vue, et s'annule si elle disparaît."); else avert.push(`Visée : ${vue.nom || 'unité ennemie'} (vue ${quand(vue.tour)}). Si elle bouge en restant vue, l'attaque la suit ; si elle disparaît, l'attaque est annulée.`); }
+      else if (def.vu === 'repere') { if (!vue) err.push("Raid aéro : il faut une unité ennemie repérée sur l'hexagone."); else avert.push(`Visée : ${vue.nom || 'unité ennemie'} (repérée ${quand(vue.tour)}). Le raid part même si la vue est perdue ; hexagone vide : rien de détruit ; autre unité sur place : −30 %.`); }
+      else if (def.vu && !vue) avert.push("Aucune unité ennemie identifiée sur cet hexagone : pas de tir à l'aveugle, la frappe sera perdue si rien n'y est.");
+    }
+  }
+  if (def.cible === 'helico' && !brouillon.passager) err.push('Choisissez le SGRM transporté.');
+  if (['brigade-amie', 'unite-amie', 'pion-reduit'].includes(def.cible)) {
+    if (!brouillon.cible) err.push('Choisissez l\'unité visée.');
+    else if (def.ciblesTypes && !def.ciblesTypes.includes((uniteDe(camp(), brouillon.cible) || {}).type)) err.push('Engagement GAM : au profit d\'une brigade, du RID, du RBD ou d\'un bataillon de B ZARR seulement.');
+    else if (pr != null && depuis.length && pions()[brouillon.cible]) { const hs = hexDuPion(brouillon.cible); if (Math.min(...hs.map(h => distMin(depuis, h))) > pr) err.push(`Unité hors de portée (${pr} hexagones).`); }
+    if (def.id === 'recueil' && brouillon.cible === brouillon.pion) err.push('Le recueil se fait entre deux brigades différentes.');
+  }
+  if (def.cible === 'frago') {
+    const u = brouillon.pion && uniteDe(camp(), brouillon.pion);
+    if (u && u.type === 'brigade' && ROLE_OBJECTIF[brouillon.mission] && !brouillon.objectif) avert.push(`Pas de ${libelleObjectif(brouillon.mission).toLowerCase()} : la brigade ne saura pas où aller.`);
+    if (u && u.type === 'brigade' && brouillon.tete) { const e = empriseBrigade(brouillon.tete, brouillon.k, brouillon.mission, brouillon.fuseau); if (e.cases.some(x => !x || !PL.dans(x))) err.push("L'emprise sort du plateau : changez la direction.");
+      const F = new Set(brouillon.fuseau || []);
+      if (!F.size) avert.push("Pas de fuseau : la brigade pourra aller où elle veut.");
+      else {
+        const hors = e.cases.filter(x => x && !F.has(x)); if (hors.length) avert.push(`L'emprise déborde du fuseau (${hors.join(' ')}).`);
+        if (brouillon.objectif && !F.has(brouillon.objectif)) err.push(`${libelleObjectif(brouillon.mission)} hors du fuseau.`);
+      }
+      if (MISSIONS_LIGNE[brouillon.mission]) {
+        if (!(brouillon.ligne || []).length) err.push('Tracez la ligne finale de défense.');
+        else if (F.size && brouillon.ligne.some(x => !F.has(x))) err.push('La ligne finale doit être dans le fuseau.');
+        if (brouillon.mission === "Défense d'usure") {
+          const mini = partie.tour + mepCarte(CARTES.find(d => d.id === 'frago'), camp(), partie.tour, brouillon);
+          if (!brouillon.horaire) err.push("Fixez l'horaire : l'heure où la brigade doit avoir atteint la ligne finale.");
+          else if (brouillon.horaire < mini) err.push(`L'horaire doit être à ${quand(mini)} au plus tôt (fin du délai de mise en place).`);
+        }
+      }
+    }
+  }
+  if (def.cible === 'deplacements' && !(brouillon.depl || []).length) err.push('Ajoutez au moins un pion et sa destination.');
+  if (def.cible === 'axe') {
+    if (!brouillon.cible) err.push('Choisissez la brigade.');
+    else { const u = uniteDe(camp(), brouillon.cible), p = { ...pions()[brouillon.cible], axe: brouillon.axe }; if (!axeValideJeu(camp(), p)) err.push("Axe invalide : il doit partir de la BSD, arriver à l'hexagone arrière de la brigade, passer par des routes ou des plaines non boisées, sans ennemi connu ni franchissement sans pont."); }
+  }
+  if (def.aveugleNuit && estNuit(partie.tour + mepCarte(def, camp(), partie.tour))) avert.push('De nuit, le satellite ne voit rien.');
+  if (!def.pion.length && aaeEnCours().length >= MAX_AAE) err.push(`Appui du corps : déjà ${MAX_AAE} actions en cours.`);
+  if (def.jauge) { const j = P_().jauges[def.jauge[0]]; avert.push(`Jauge ${NOMS_JAUGES[def.jauge[0]]} : ${j} cran(s). Coût : ${def.jauge[1]} si réussite, ${def.jauge[2]} si échec.`); }
+  return { err, avert };
+}
+const nomU = id => { const u = uniteDe(camp(), id); return u ? u.nom : id; };
+function texteOrdre(o) {
+  const def = CARTES.find(d => d.id === o.carte), f = fiche(o.carte);
+  const pion = o.pion ? `${nomU(o.pion)} (${(pions()[o.pion] || {}).hex || '?'})` : '—';
+  let cible = '—', prec = [];
+  if (['hex', 'pont', 'eau'].includes(def.cible)) cible = o.cible;
+  if (def.cible === 'helico') { cible = o.cible; prec.push(`transporte ${nomU(o.passager)}`); }
+  if (['brigade-amie', 'unite-amie', 'pion-reduit'].includes(def.cible)) cible = nomU(o.cible);
+  if (def.cible === 'aucune' && def.zone === 'rayon') cible = `rayon de ${porteeDe(def)} autour du pion`;
+  if (def.cible === 'frago') { cible = nomU(o.pion); prec.push(`mission ${o.mission}`, `tête ${o.tete}`, `direction ${COTES[o.k]}`); if (ROLE_OBJECTIF[o.mission]) prec.push(`${libelleObjectif(o.mission).toLowerCase()} ${o.objectif || '—'}`);
+    if ((o.fuseau || []).length) prec.push(`fuseau ${o.fuseau.length} hex. [${o.fuseau.join(' ')}]`);
+    if ((o.ligne || []).length) prec.push(`ligne finale [${o.ligne.join(' ')}]`);
+    if (o.horaire) prec.push(`ligne atteinte à ${quand(o.horaire)}`);
+    if (o.debut) prec.push(`EMD à partir de ${quand(o.debut)}`); }
+  if (def.cible === 'deplacements') cible = o.depl.map(([id, h]) => `${nomU(id)} → ${h}`).join(', ');
+  if (def.cible === 'axe') { cible = `axe de ${nomU(o.cible)}`; prec.push(o.axe.join(' ')); }
+  if (o.vise) prec.push(`unité visée : ${o.vise}`);
+  if (o.precisions) prec.push(o.precisions);
+  if (o.carte === 'mouvement') return `${f.nom} ; ${pion} ; ${cible} ; ${prec.join(', ') || '—'} ; taux ${o.taux} % ; départ ${quand((o.tour ?? partie.tour) + o.mep)}, arrivée prévue ${quandH(heureEffet(o))}`;
+  return `${f.nom} ; ${pion} ; ${cible} ; ${prec.join(', ') || '—'} ; taux ${o.taux} % ; effet prévu ${quand((o.tour ?? partie.tour) + o.mep)}`;
+}
+function ajouterOrdre() {
+  const def = CARTES.find(d => d.id === brouillon.carte);
+  const o = JSON.parse(JSON.stringify(brouillon));
+  o.tour = partie.tour; o.mep = mepCarte(def, camp(), partie.tour, o); o.taux = tauxCarte(def, camp(), partie.tour + o.mep);   // jour ou nuit : à l'heure de l'effet
+  if (def.vu === 'suit' || def.vu === 'repere') { const v = P_().connus.find(x => x.hex === o.cible); if (v) o.vise = v.nom || 'unité ennemie'; }
+  if (o.carte === 'mouvement') { const tr = trajet(pions()[o.pion].hex, o.cible, heureAbs(o.tour + o.mep)); if (tr) { o.arrivee = tr.arrivee; o.chemin = tr.chemin; } }
+  const L = ordresTour(); if (o.pion) { const i = L.findIndex(x => x.pion === o.pion); if (i >= 0) L.splice(i, 1); }   // un pion, une action
+  L.push(o); sauverPartie(); uniteChoisie = null;
+  carteChoisie = null; brouillon = null; mode = null; toutJoueur();
+}
+
+/* ====== Dessin : surcouche de ciblage et unités ennemies connues ====== */
+/* Limites de fuseau (symbole OTAN) : bord extérieur du fuseau en trait plein, une croix tous les 3 côtés */
+function voileFuseau(F, coul) {
+  const E = new Set(F); let d = '', v = '';
+  for (const h of F) { v += `<polygon points="${pts(h)}" fill="${coul}" fill-opacity=".07"/>`; for (let k = 0; k < 6; k++) { const n = HEX.voisin(h, k); if (n && E.has(n)) continue; const [ax, ay] = ang(h, k), [bx, by] = ang(h, (k + 1) % 6); d += `M${f1(ax)} ${f1(ay)}L${f1(bx)} ${f1(by)}`; } }
+  return v + (d ? `<path d="${d}" fill="none" stroke="${coul}" stroke-width="1.6" stroke-opacity=".65" stroke-linecap="round"/>` : '');
+}
+function limitesFuseau(F, coul) {
+  const E = new Set(F); let d = '', x = '', n = 0;
+  for (const h of [...F].sort()) for (let k = 0; k < 6; k++) {
+    const v = HEX.voisin(h, k); if (v && E.has(v)) continue;
+    const [ax, ay] = ang(h, k), [bx, by] = ang(h, (k + 1) % 6); d += `M${f1(ax)} ${f1(ay)}L${f1(bx)} ${f1(by)}`;
+    if (n++ % 3 === 1) { const mx = (ax + bx) / 2, my = (ay + by) / 2, t = R * .16; x += `M${f1(mx - t)} ${f1(my - t)}L${f1(mx + t)} ${f1(my + t)}M${f1(mx - t)} ${f1(my + t)}L${f1(mx + t)} ${f1(my - t)}`; }
+  }
+  return d ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="${d}" fill="none" stroke="${coul}" stroke-width="2.6" stroke-linecap="round"/><path d="${x}" stroke="${coul}" stroke-width="2.6" stroke-linecap="round"/>` : '';
+}
+/* Âge du renseignement en heures de jour (0 : vu pendant le tour qui vient de se jouer) */
+const ageRens = x => x.tour == null ? 0 : Math.max(0, heureAbs(partie.tour) - heureAbs(x.tour) - 2);
+const libAge = x => { const a = ageRens(x); return `${hh((heureDebut(x.tour ?? partie.tour) + 2) % 24)} · ${a <= 0 ? "à l'instant" : jourDe(x.tour) !== jourDe(partie.tour) ? 'J' + jourDe(x.tour) : 'il y a ' + a + ' h'}`; };
+
+/* ====== Journal (8 déc.) : comptes rendus, ordres et ennemis repérés, tour par tour ====== */
+let vueJournal = false, rechJournal = '';
+const echap = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function surligne(txt) {
+  const s = echap(txt).replace(/\n/g, '<br>'); if (!rechJournal) return s;
+  const q = rechJournal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return s.replace(new RegExp(q, 'gi'), m => `<mark>${m}</mark>`);
+}
+function panneauJournal() {
+  document.getElementById('panneau').classList.toggle('vue-journal', vueJournal);
+  document.getElementById('ong-ordres').classList.toggle('actif', !vueJournal);
+  const c = camp(), X = partie[c], nCr = Object.keys(X.cr || {}).length;
+  document.getElementById('ong-journal').textContent = `Journal${nCr ? ' (' + nCr + ')' : ''}`;
+  document.getElementById('ong-journal').classList.toggle('actif', vueJournal);
+  if (!vueJournal) return;
+  const tours = new Set([...Object.keys(X.cr || {}), ...Object.keys(X.ordres || {}).filter(t => (X.ordres[t] || []).length), ...(X.vus || []).map(v => String(v.tour))].map(Number));
+  const q = rechJournal.toLowerCase();
+  let s = `<input id="jn-rech" placeholder="Chercher (unité, hexagone, mot)…" value="${echap(rechJournal)}">`, n = 0;
+  for (const tt of [...tours].sort((a, b) => b - a)) {
+    const cr = (X.cr || {})[tt] || '', L = (X.ordres || {})[tt] || [], V = (X.vus || []).filter(v => v.tour === tt);
+    const txtO = L.map(o => texteOrdre({ ...o, tour: tt }));
+    if (q && ![cr, ...txtO, ...V.map(v => `${v.nom} ${v.hex}`)].some(x => String(x).toLowerCase().includes(q))) continue;
+    n++;
+    s += `<div class="jn-tour ${tt === partie.tour - 1 ? 'cour' : ''}"><h4>Tour ${tt} <small>${quand(tt)} – ${hh(heureDebut(tt) + 2)}</small></h4>`;
+    s += cr ? `<div class="cr">${surligne(cr)}</div>` : `<div class="jn-vide">${tt >= partie.tour ? 'Tour en cours : pas encore de compte rendu.' : 'Pas de compte rendu collé.'}</div>`;
+    if (V.length) s += `<div style="margin-top:4px">` + V.map(v => `<span class="jn-eni" data-h="${v.hex}" title="Montrer sur la carte">${surligne((v.nom || 'ENI') + ' · ' + v.hex)}</span>`).join('') + `</div>`;
+    if (L.length) s += `<details ${q ? 'open' : ''}><summary>${L.length} ordre(s) ${envoye(c, tt) ? 'envoyé(s)' : 'en préparation'}</summary>` + txtO.map(x => `<div class="o">${surligne(x)}</div>`).join('') + `</details>`;
+    s += `</div>`;
+  }
+  if (!n) s += `<div class="jn-vide">${q ? 'Rien ne correspond.' : "Le journal se remplit à chaque compte rendu collé (bouton « Coller le compte rendu »)."}</div>`;
+  const el = document.getElementById('journal'); el.innerHTML = s;
+  const inp = el.querySelector('#jn-rech');
+  inp.oninput = () => { rechJournal = inp.value; const p = inp.selectionStart; panneauJournal(); const i2 = document.getElementById('jn-rech'); i2.focus(); i2.setSelectionRange(p, p); };
+  el.querySelectorAll('.jn-eni').forEach(b => b.onclick = () => { const [x, y] = ctr(b.dataset.h); VUE.x = x - vueW() / 2; VUE.y = y - VUE.h / 2; appliquerVue();
+    const g = document.getElementById('viseur'); g.innerHTML = `<circle class="clignote" cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .9)}" fill="none" stroke="#b71c1c" stroke-width="4"/>`; setTimeout(() => { g.innerHTML = ''; }, 2500); });
+}
+document.getElementById('ong-ordres').onclick = () => { vueJournal = false; panneauJournal(); };
+document.getElementById('ong-journal').onclick = () => { vueJournal = true; panneauJournal(); };
+
+function dessinerCible() {
+  let s = '';
+  // unités ennemies connues (compte rendu de l'arbitre), grisées si anciennes
+  const autre = camp() === 'bleu' ? 'rouge' : 'bleu';
+  for (const x of (document.getElementById('o-eni').checked ? P_().connus : [])) {
+    const [cx, cy] = ctr(x.hex), ah = ageRens(x), op = ah <= 0 ? .95 : ah <= 2 ? .85 : ah <= 6 ? .65 : ah <= 12 ? .45 : .32;
+    s += `<g opacity="${op}">` + pion({ sym: x.sym || 'inconnu', ech: x.ech || '', c: autre, x: cx, y: cy, k: .55, nom: x.nom || '?' }) + `</g>`;
+    if (ah > 6) s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R * .8)}" fill="none" stroke="#b71c1c" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>`;
+    const lib = libAge(x), lw = lib.length * 5.2 + 8;
+    s += `<g transform="translate(${f1(cx - lw / 2)} ${f1(cy + R * .8)})" opacity="${Math.max(op, .6)}"><rect width="${f1(lw)}" height="12" rx="6" fill="${ah <= 2 ? '#b71c1c' : '#777'}"/><text x="${f1(lw / 2)}" y="9" text-anchor="middle" style="font:700 8.5px sans-serif;fill:#fff">${lib}</text></g>`;
+  }
+  const actif = brouillon ? brouillon.pion : uniteChoisie;
+  if (actif && actif !== 'aae' && pions()[actif] && pions()[actif].hex && !(brouillon && ROLES.includes(mode))) {
+    const u = uniteDe(camp(), actif), p = pions()[actif], hs = u.type === 'brigade' ? cases(u, p).filter(x => x && PL.dans(x)) : [p.hex];
+    s += `<g class="clignote">` + hs.map(h => `<polygon points="${pts(h)}" fill="#ffd600" fill-opacity="${u.type === 'brigade' ? .3 : 0}" stroke="#ff8f00" stroke-width="3"/>`).join('');
+    if (u.type !== 'brigade') { const [x, y] = ctr(p.hex); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .7)}" fill="none" stroke="#fff" stroke-width="7"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .7)}" fill="none" stroke="#e65100" stroke-width="4"/>`; }
+    s += `</g>`;
+  }
+  for (const u of unites(camp())) {   // mouvements en cours ou ordonnés : chemin prévu
+    const o = dernierOrdre(camp(), u.id), p = pions()[u.id];
+    if (!o || o.carte !== 'mouvement' || !p || !p.hex || p.hex === o.cible) continue;
+    const ch = o.chemin && o.chemin.includes(p.hex) ? o.chemin.slice(o.chemin.indexOf(p.hex)) : [p.hex, o.cible];
+    s += `<path d="${ch.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ')}" fill="none" stroke="#e65100" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#fleche-o)" opacity=".85"/>`;
+  }
+  if (brouillon && ROLES.includes(mode)) for (const id of eligibles(mode)) {
+    const u = uniteDe(camp(), id), p = pions()[id], hs = u.type === 'brigade' ? cases(u, p).filter(x => x && PL.dans(x)) : [p.hex];
+    s += `<g class="clignote">`;
+    for (const h of hs) s += `<polygon points="${pts(h)}" fill="#ffd600" fill-opacity="${u.type === 'brigade' ? .35 : 0}" stroke="#ffab00" stroke-width="${u.type === 'brigade' ? 4 : 0}"/>`;
+    if (u.type !== 'brigade') { const [x, y] = ctr(p.hex); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .7)}" fill="#ffd600" fill-opacity=".25" stroke="#fff" stroke-width="7"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .7)}" fill="none" stroke="#ff8f00" stroke-width="4"/>`; }
+    s += `</g>`;
+  }
+  if (brouillon) {
+    const def = CARTES.find(d => d.id === brouillon.carte), pr = porteeDe(def);
+    const depuis = brouillon.pion ? hexDuPion(brouillon.pion) : [];
+    if (pr != null && pr < 99 && depuis.length) {
+      let d = ''; for (const h of PL.hexagones) if (distMin(depuis, h) <= pr) d += `<polygon points="${pts(h)}"/>`;
+      s += `<g fill="#ffd600" fill-opacity=".13" stroke="#c9a400" stroke-opacity=".35" stroke-width=".8">${d}</g>`;
+      let o = ''; for (const h of PL.hexagones) if (PL.dans(h) && distMin(depuis, h) > pr) o += `<polygon points="${pts(h)}"/>`;
+      s += `<g fill="#1b1b1b" fill-opacity=".33" style="pointer-events:none">${o}</g>`;
+    }
+    if (mode === 'cible' && ['hex', 'pont', 'eau'].includes(def.cible)) {   // cibles valides allumées
+      const enP = h => pr == null || pr >= 99 || !depuis.length || distMin(depuis, h) <= pr;
+      const valides = def.cible === 'pont' ? PL.hexagones.filter(h => PL.dans(h) && PL.pont(h)) : def.cible === 'eau' ? PL.hexagones.filter(h => PL.dans(h) && PL.eau(h)) : def.vu ? P_().connus.map(x => x.hex) : [];
+      s += `<g class="clignote">` + valides.filter(enP).map(h => `<polygon points="${pts(h)}" fill="#d32f2f" fill-opacity=".3" stroke="#b71c1c" stroke-width="3"/>`).join('') + `</g>`;
+    }
+    if (def.zone === 'rayon' && depuis.length) for (const h of HEX.zone(depuis[0], pr)) if (PL.dans(h)) s += `<polygon points="${pts(h)}" fill="#ff6f00" fill-opacity=".22"/>`;
+    if (brouillon.cible && PL.dans(brouillon.cible)) {
+      const z = typeof def.zone === 'number' ? def.zone : 0;
+      for (const h of HEX.zone(brouillon.cible, z)) if (PL.dans(h)) s += `<polygon points="${pts(h)}" fill="#ff6f00" fill-opacity=".3" stroke="#e65100" stroke-width="1.5"/>`;
+      const [x, y] = ctr(brouillon.cible); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="none" stroke="#e65100" stroke-width="3"/>`;
+    }
+    if (def.cible === 'frago' && brouillon.pion) {
+      for (const h of brouillon.fuseau || []) s += `<polygon points="${pts(h)}" fill="#7b1fa2" fill-opacity=".13" stroke="#7b1fa2" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+      for (const h of brouillon.ligne || []) s += `<polygon points="${pts(h)}" fill="#d50000" fill-opacity=".25" stroke="#d50000" stroke-width="2.5"/>`;
+      if ((brouillon.ligne || []).length > 1) s += `<path d="${brouillon.ligne.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ')}" fill="none" stroke="#d50000" stroke-width="4"/>`;
+    }
+    if (def.cible === 'frago' && brouillon.pion && brouillon.tete) {
+      const u = uniteDe(camp(), brouillon.pion);
+      if (u.type === 'brigade') { for (const h of empriseBrigade(brouillon.tete, brouillon.k, brouillon.mission, brouillon.fuseau).cases) if (h && PL.dans(h)) s += `<polygon points="${pts(h)}" fill="none" stroke="#e65100" stroke-width="2.5" stroke-dasharray="6 3"/>`; }
+      const [x, y] = ctr(brouillon.tete), a = Math.PI / 180 * (60 * brouillon.k - 60);
+      s += `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x + Math.cos(a) * R * 1.2)}" y2="${f1(y + Math.sin(a) * R * 1.2)}" stroke="#e65100" stroke-width="3" marker-end="url(#fleche)"/>`;
+      if (brouillon.objectif) { const [ox, oy] = ctr(brouillon.objectif); s += `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(ox)}" y2="${f1(oy)}" stroke="#e65100" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${f1(ox)}" cy="${f1(oy)}" r="9" fill="none" stroke="#e65100" stroke-width="3"/>`; }
+    }
+    if (def.cible === 'deplacements' && brouillon.deplPion && pions()[brouillon.deplPion]) {   // pion en cours : il clignote
+      const [x, y] = ctr(pions()[brouillon.deplPion].hex);
+      s += `<g class="clignote"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .75)}" fill="#ffd600" fill-opacity=".3" stroke="#fff" stroke-width="7"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .75)}" fill="none" stroke="#e65100" stroke-width="4"/></g>`;
+    }
+    if (def.cible === 'deplacements') for (const [id, h] of brouillon.depl) {
+      const p = pions()[id]; if (!p || !p.hex) continue; const [x1, y1] = ctr(p.hex), [x2, y2] = ctr(h);
+      s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="#e65100" stroke-width="2.5" stroke-dasharray="6 3" marker-end="url(#fleche)"/>`;
+    }
+    if (def.cible === 'axe' && brouillon.axe.length) s += `<path d="${brouillon.axe.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ')}" fill="none" stroke="#e65100" stroke-width="3.5" stroke-dasharray="7 4"/>`;
+  }
+  // fuseaux et lignes finales en vigueur de nos brigades (hors brigade en cours d'ordre)
+  if (document.getElementById('o-fuseaux') && document.getElementById('o-fuseaux').checked) for (const u of unites(camp()).filter(u => u.type === 'brigade')) {
+    const p = pions()[u.id]; if (!p || (brouillon && brouillon.pion === u.id)) continue;
+    const of = dernierOrdre(camp(), u.id), F = p.fuseau && p.fuseau.length ? p.fuseau : of && of.carte === 'frago' && of.fuseau ? of.fuseau : [];
+    s += voileFuseau(F, COUL[camp()]);
+    if ((p.ligne || []).length > 1) s += `<path d="${p.ligne.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ')}" fill="none" stroke="#d50000" stroke-width="3" opacity=".7"/>`;
+  }
+  // ordres déjà donnés ce tour : cibles marquées
+  for (const o of ordresTour()) if (o.cible && /^\d{4}$/.test(o.cible)) { const [x, y] = ctr(o.cible); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="#e65100" opacity=".7"/>`; }
+  document.getElementById('cible').innerHTML = s;
+}
+
+/* ====== Panneaux ====== */
+/* ====== Frise du temps (7 déc.) : 4 jours de 7 tours, actions prévues ====== */
+const COUL_FAM = { Combat: '#6a1b9a', Mouvements: '#2e7d32', Frappes: '#b3261e', Renseignement: '#1f5f8b', Logistique: '#8a5a14' };
+function dessinerFrise() {
+  const el = document.getElementById('frise'); if (!el) return;
+  const Wd = el.clientWidth || 1200, g = 200, d = 16, jours = NB_TOURS / TOURS_JOUR, tw = (Wd - g - 210 - (jours - 1) * d) / NB_TOURS;
+  const xT = t => g + Math.floor((t - 1) / TOURS_JOUR) * (TOURS_JOUR * tw + d) + ((t - 1) % TOURS_JOUR) * tw;
+  let s = `<div class="j" style="left:10px;top:17px;color:#ffb74d">Tour ${partie.tour} · ${quand(partie.tour)}</div>`;
+  for (let j = 0; j < jours; j++) {
+    s += `<div class="j" style="left:${xT(j * TOURS_JOUR + 1)}px">J${JOUR0 + j} 04H</div>`;
+    for (let k = 1; k <= TOURS_JOUR; k++) { const tt = j * TOURS_JOUR + k; s += `<div class="t ${tt < partie.tour ? 'passe' : tt === partie.tour ? 'cour' : ''}" style="left:${xT(tt) + 1}px;width:${tw - 3}px${estNuit(tt) ? ';filter:brightness(.55)' : ''}" title="${quand(tt)}${estNuit(tt) ? ' (nuit)' : ''}"></div>`; }
+  }
+  // actions prévues (effet à venir), regroupées par tour d'effet
+  const c = camp(), parTour = {};
+  for (const tt in partie[c].ordres) for (const o of partie[c].ordres[tt]) {
+    const tour = +tt, te = o.carte === 'mouvement' ? Math.min(NB_TOURS, tourDeHeure(heureEffet({ ...o, tour }))) : tour + (o.mep || 0);
+    if (o.carte === 'frago' || te < partie.tour || te > NB_TOURS) continue;
+    (parTour[te] = parTour[te] || []).push({ ...o, tour, te });
+  }
+  const items = [];
+  for (const te of Object.keys(parTour).map(Number).sort((a, b) => a - b)) {
+    const L = parTour[te], f0 = fiche(L[0].carte);
+    const lib = L.length > 1 ? `${L.length} actions ${hh(heureDebut(te))}` : `${f0.nom}${L[0].pion ? ' · ' + nomU(L[0].pion) : ''} ${hh(heureDebut(te))}`;
+    const tip = L.map(o => `${fiche(o.carte).nom}${o.pion ? ' (' + nomU(o.pion) + ')' : ''} : effet ${quand(o.te)}`).join('\n');
+    items.push({ te, x: xT(te), lib, tip, col: COUL_FAM[f0.fam] || '#555' });
+  }
+  const der = [-999, -999];   // deux rangées ; chaque repère commence à sa case et s'arrête avant le suivant de sa rangée
+  for (const it of items) { it.r = der.findIndex(v => it.x - v >= 70); if (it.r < 0) it.r = der[0] <= der[1] ? 0 : 1; der[it.r] = it.x; }
+  items.forEach((it, i) => { const suiv = items.slice(i + 1).find(o => o.r === it.r); it.w = Math.min(190, suiv ? suiv.x - it.x - 4 : 190); });
+  for (const it of items) s += `<div class="m r${it.r}" data-te="${it.te}" style="left:${f1(it.x)}px;max-width:${f1(it.w)}px;transform:none;--c:${it.col}" title="${it.tip}">${it.lib}</div>`;
+  s += `<div class="fin">${camp() === 'rouge' ? 'Objectif' : 'Objectif rouge'} : J${jourDe(NB_TOURS + 1)} ${hh(heureDebut(NB_TOURS + 1))}</div>`;
+  el.innerHTML = s;
+  el.querySelectorAll('.m').forEach(m => m.onclick = () => {
+    const L = parTour[+m.dataset.te], o = L[0], h = (o.cible && /^\d{4}$/.test(o.cible)) ? o.cible : o.pion && pions()[o.pion] ? pions()[o.pion].hex : null;
+    if (o.pion && o.pion !== 'aae') { uniteChoisie = o.pion; toutJoueur(); }
+    if (h) { const [x, y] = ctr(h); VUE.x = x - vueW() / 2; VUE.y = y - VUE.h / 2; appliquerVue(); }
+    alerte(m.title.replace(/\n/g, ' · '));
+  });
+}
+window.addEventListener('resize', () => dessinerFrise());
+
+/* ====== Ordre guidé (7 déc.) : bandeau d'étapes ====== */
+const AIDE_MODE = { pion: 'cliquez le pion qui agit (il clignote)', passager: 'cliquez le SGRM transporté', deplPion: 'cliquez un pion à déplacer', depl: 'cliquez sa destination', cibleU: "cliquez l'unité visée (elle clignote)", cible: 'cliquez la cible sur le plateau', objectif: "cliquez l'objectif", tete: "cliquez l'hexagone de tête", axe: "cliquez les hexagones de l'axe, de la BSD à la brigade", fuseau: 'peignez le fuseau', ligne: 'tracez la ligne finale' };
+function dessinerEtapes() {
+  const el = document.getElementById('etapes'); if (!el) return;
+  if (!brouillon && !uniteChoisie) { el.innerHTML = ''; return; }
+  const def = brouillon && CARTES.find(d => d.id === brouillon.carte);
+  const qui = brouillon ? (brouillon.pion ? nomU(brouillon.pion) : def.pion.length ? null : 'Appui du corps') : nomU(uniteChoisie);
+  let s = qui ? `<div class="ok">① ${qui} ✓</div>` : `<div class="ici">① Unité : ${AIDE_MODE.pion}</div>`;
+  if (!brouillon) s += `<div class="ici">② Action : choisissez une carte dans la liste à gauche</div><div>③ Cible</div>`;
+  else {
+    s += `<div class="ok">② ${fiche(def.id).nom} ✓</div>`;
+    const pr = porteeDe(def), err = verifierBrouillon().err;
+    if (qui && mode && AIDE_MODE[mode] && mode !== 'pion') s += `<div class="ici">③ ${AIDE_MODE[mode][0].toUpperCase() + AIDE_MODE[mode].slice(1)}</div>`;
+    else if (qui && !err.length) s += `<div class="ok">③ Prêt : « Ajouter l'ordre » à gauche</div>`;
+    else if (qui) s += `<div class="ici">③ À compléter à gauche : ${err[0]}</div>`;
+    else s += `<div>③ Cible</div>`;
+    if (pr != null && pr < 99 && qui) s += `<div class="aide">Portée ${pr} · zone grisée hors d'atteinte</div>`;
+  }
+  el.innerHTML = s;
+}
+
+function panneauEntete() {
+  const t = partie.tour, J = P_().jauges;
+  document.getElementById('tourinfo').innerHTML = `Tour <b>${t}</b> / ${NB_TOURS} · J${jourDe(t)} ${hh(heureDebut(t))}–${hh((heureDebut(t) + 2) % 24)} · ${estNuit(t) ? '🌙 nuit' : '☀ jour'}`;
+  document.getElementById('jauges').innerHTML =
+    [['Appui du corps', J.corps, 10], ['ALAT', J.alat, 8], ['Drones', J.drone, 12]].map(([nom, n, max]) =>
+      `<span class="jg ${n <= max / 4 ? 'bas' : ''} ${n <= 0 ? 'vide' : ''}" title="${nom} : ${n} cran(s) sur ${max}">${nom} <span class="bar">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? '' : 'v'}"></i>`).join('')}</span><b>${n}/${max}</b></span>`).join('');
+  dessinerFrise(); dessinerEtapes();
+}
+function panneauOB() {
+  const c = camp(), U = unites(c).filter(u => u.type !== 'fort'), env = envoye();
+  let s = '';
+  const nAae = aaeEnCours().length;
+  for (const [types, titre] of GROUPES_OB) {
+    const T = types.split(' ');
+    const L = types === 'aae' ? [{ id: 'aae', type: 'aae', nom: 'Appui du corps (AAE, satellite)' }] : U.filter(u => T.includes(u.type));
+    if (!L.length) continue;
+    const fixe = types === 'pc' || types === 'brigade';
+    if (L.some(u => u.id === uniteChoisie) || (brouillon && L.some(u => u.id === brouillon.pion))) groupesOuverts.add(types);
+    const ouv = fixe || groupesOuverts.has(types);
+    const sts = L.map(u => u.type === 'aae' ? null : statutUnite(c, u)).filter(Boolean);
+    const resume = types === 'aae' ? '' : ` <small>${sts.filter(x => x.cls === 'st-dispo').length ? sts.filter(x => x.cls === 'st-dispo').length + ' dispo.' : ''}${sts.filter(x => x.occupe).length ? ' · ' + sts.filter(x => x.occupe).length + ' occupé(s)' : ''}</small>`;
+    s += `<div class="ob-g ${fixe ? '' : 'pliable'}" data-g="${types}">${fixe ? '' : ouv ? '▾ ' : '▸ '}${titre}${types === 'aae' ? ` <b class="${nAae >= MAX_AAE ? 'st-neutre' : 'st-mission'}">${nAae}/${MAX_AAE}</b>` : ''}${fixe ? '' : resume}</div>`;
+    if (!ouv) continue;
+    for (const u of L) {
+      const st = u.type === 'aae' ? { txt: `${nAae}/${MAX_AAE} en cours · jauge ${P_().jauges.corps}/10`, cls: nAae >= MAX_AAE ? 'st-neutre' : 'st-dispo' } : statutUnite(c, u);
+      const ouvert = uniteChoisie === u.id;
+      s += `<div class="ob-u ${ouvert ? 'ouvert' : ''} ${st.mort ? 'mort' : ''}" data-u="${u.id}">${u.type === 'aae' ? '<span class="ob-aae">✈</span>' : miniSymbole(u, c)}<span class="ob-nom">${u.nom}</span><span class="ob-st ${st.cls}">${st.txt}</span></div>`;
+      if (ouvert && !st.mort) {
+        s += `<div class="main">`;
+        for (const def of actionsDe(u.type)) {
+          const dsp = disponible(def), f = fiche(def.id), ok = dsp.ok && !env;
+          s += `<div class="carte ${ok ? '' : 'indispo'} ${carteChoisie === def.id && brouillon && brouillon.pion === (u.id === 'aae' ? null : u.id) ? 'choisie' : ''}" data-id="${def.id}" data-pion="${u.id}" title="${f.nom}${dsp.txt ? ' : ' + dsp.txt : ''}">
+            <img src="${IMG(def.id + '-' + c)}" alt="${f.nom}"><span>${f.nom}</span><span class="mep">MEP ${duree(def.id === 'frago' ? 0 : mepCarte(def, c, partie.tour, { pion: u.id })).replace('0 h', 'mission')}</span>${dsp.ok ? '' : `<em>${dsp.txt}</em>`}</div>`;
+        }
+        s += `</div>`;
+        if (st.occupe) s += `<div class="avert" style="margin:2px 0 6px">Ce pion est occupé : un nouvel ordre remplace son action en cours.</div>`;
+      }
+    }
+  }
+  const el = document.getElementById('cartes'); el.innerHTML = s;
+  el.querySelectorAll('.ob-g.pliable').forEach(d => d.onclick = () => { const g = d.dataset.g; if (groupesOuverts.has(g)) { groupesOuverts.delete(g); if (uniteChoisie && GROUPES_OB.find(x => x[0] === g)[0].split(' ').includes((uniteDe(camp(), uniteChoisie) || { type: uniteChoisie }).type)) uniteChoisie = null; } else groupesOuverts.add(g); localStorage.setItem('aigles-ob-ouverts', JSON.stringify([...groupesOuverts])); toutJoueur(); });
+  el.querySelectorAll('.ob-u').forEach(d => d.onclick = () => { uniteChoisie = uniteChoisie === d.dataset.u ? null : d.dataset.u; toutJoueur(); });
+  el.querySelectorAll('.carte').forEach(d => d.onclick = () => {
+    const def = CARTES.find(x => x.id === d.dataset.id), dsp = disponible(def);
+    if (envoye()) { alerte('Les ordres sont déjà envoyés.'); return; }
+    if (!dsp.ok) { alerte(`${fiche(def.id).nom} : ${dsp.txt}.`); return; }
+    commencer(def.id, d.dataset.pion);
+  });
+}
+const optionsUnites = (liste, val) => `<option value="">—</option>` + liste.map(u => `<option value="${u.id}" ${u.id === val ? 'selected' : ''}>${u.nom}${pions()[u.id] && pions()[u.id].hex ? ' (' + pions()[u.id].hex + ')' : ''}</option>`).join('');
+function panneauOrdre() {
+  const el = document.getElementById('ordre');
+  if (!brouillon) { el.innerHTML = `<i>Cliquez une unité dans l'ordre de bataille ci-dessous (ou votre pion sur le plateau), puis l'une de ses actions.</i>`; return; }
+  const def = CARTES.find(d => d.id === brouillon.carte), f = fiche(def.id), U = unites(camp());
+  const t = partie.tour, te = t + (def.id === 'frago' ? 0 : mepCarte(def, camp(), t)), taux = tauxCarte(def, camp(), te), pr = porteeDe(def);
+  let s = `<div class="fiche"><img src="${IMG(def.id + '-' + camp())}"><div>`;
+  s += `<b style="font-size:15px">${f.nom}</b><br>Taux à l'effet (${quand(te)}, ${estNuit(te) ? 'nuit' : 'jour'}) : <b>${taux} %</b>${def.nuit && estNuit(te) ? ' (÷ 2, nuit)' : ''}${def.aveugleNuit && estNuit(te) ? ' (nuit : le satellite ne voit rien)' : ''}<br>`;
+  const mepB = def.id === 'frago' ? 0 : mepCarte(def, camp(), t, brouillon);
+  s += `MEP : <b>${def.id === 'frago' ? 'délai de la mission' : duree(mepB) + (def.id === 'mouvement' ? ', départ ' + quand(t + mepB) : ', effet prévu ' + quand(t + mepB))}</b>${def.genie && estNuit(t) ? ' (× 2, nuit)' : ''}${def.unique ? '<br><b>Une fois par partie</b>' : ''}${def.continu ? '<br>Dure jusqu\'à un nouvel ordre' : ''}<br>`;
+  s += f.lignes.filter(([a]) => a !== 'Jauge' || def.jauge).map(([a, b]) => `${a} : ${b}`).join('<br>') + `</div></div><details><summary>Effet de la carte</summary><small>${f.effet.join('<br>')}</small></details>`;
+  // pion qui agit
+  if (brouillon.pion) { const st = statutUnite(camp(), uniteDe(camp(), brouillon.pion)), o = dernierOrdre(camp(), brouillon.pion); if (st.occupe && !(o && o.tour === t)) s += `<div class="avert">Occupé : ${st.txt}. Cet ordre remplace son action en cours.</div>`; else if (o && o.tour === t) s += `<div class="avert">Ce pion a déjà un ordre ce tour : celui-ci le remplacera.</div>`; }
+  if (def.id === 'mouvement' && brouillon.pion && brouillon.cible) { const tr = trajet(pions()[brouillon.pion].hex, brouillon.cible, heureAbs(t + mepB)); s += tr ? `<div>Arrivée prévue : <b>${quandH(tr.arrivee)}</b> (${tr.chemin.length - 1} hex., ${Math.round((tr.arrivee - heureAbs(t + mepB)) * 10) / 10} h de route)</div>` : `<div class="err">Pas de chemin.</div>`; }
+  if (def.pion.length) {
+    const cand = candidats(def);
+    s += boutonPion('pion', 'Pion qui agit', brouillon.pion);
+    if (!cand.length) s += `<div class="err">Aucun pion de ce type sur le plateau.</div>`;
+  }
+  // cible
+  if (['hex', 'pont', 'eau', 'helico'].includes(def.cible)) {
+    s += `<div>Cible : <b>${brouillon.cible || '—'}</b> <button id="o-cible" class="${mode === 'cible' ? 'on' : ''}">Choisir sur la carte</button>${pr != null && pr < 99 ? ` <small>portée ${pr} hex.</small>` : ''}</div>`;
+    if (def.cible === 'helico') s += boutonPion('passager', 'SGRM transporté', brouillon.passager);
+  }
+  if (['brigade-amie', 'unite-amie', 'pion-reduit'].includes(def.cible)) {
+    s += boutonPion('cibleU', def.id === 'recueil' ? 'Brigade traversée' : 'Unité visée', brouillon.cible);
+  }
+  if (def.cible === 'frago' && brouillon.pion) {
+    const u = uniteDe(camp(), brouillon.pion), bri = u.type === 'brigade';
+    s += `<label>Mission : <select id="o-mission">${(bri ? MISSIONS.map(m => m[0]) : MISSIONS_REG).map(m => `<option ${m === brouillon.mission ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
+    if (bri) {
+      s += `<div class="dirs">Direction : ${COTES.map((n, i) => `<button data-k="${i}" class="${i === brouillon.k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+      s += `<div>Tête : <b>${brouillon.tete}</b> <button id="o-tete" class="${mode === 'tete' ? 'on' : ''}">Déplacer la tête</button></div>`;
+      if (ROLE_OBJECTIF[brouillon.mission]) s += `<div>${libelleObjectif(brouillon.mission)} : <b>${brouillon.objectif || '—'}</b> <button id="o-obj" class="${mode === 'objectif' ? 'on' : ''}">Choisir sur la carte</button><br><small><i>${ROLE_OBJECTIF[brouillon.mission]}</i></small></div>`;
+      else if (!MISSIONS_LIGNE[brouillon.mission]) s += `<small><i>Pas d'objectif pour ${brouillon.mission} : la brigade tient sur place.</i></small>`;
+      s += `<div style="margin-top:4px">Fuseau : <b>${brouillon.fuseau.length} hex.</b> <button id="o-fuseau" class="${mode === 'fuseau' ? 'on' : ''}">${mode === 'fuseau' ? 'Terminer' : 'Peindre sur la carte'}</button><button id="o-fuseau-auto">Proposer</button><button id="o-fuseau-x">Effacer</button><br><small><i>Le couloir dont la brigade ne sort pas. Cliquez ou glissez sur les hexagones ; recliquez pour en retirer.</i></small></div>`;
+      if (MISSIONS_LIGNE[brouillon.mission]) {
+        s += `<div>Ligne finale de défense : <b>${brouillon.ligne.join(' ') || '—'}</b> <button id="o-ligne" class="${mode === 'ligne' ? 'on' : ''}">${mode === 'ligne' ? 'Terminer' : 'Tracer'}</button><button id="o-ligne-x">Effacer</button><br><small><i>${MISSIONS_LIGNE[brouillon.mission]}</i></small></div>`;
+        if (brouillon.mission === "Défense d'usure") {
+          const mini = t + mepCarte(CARTES.find(d => d.id === 'frago'), camp(), t, brouillon);
+          s += `<label>Ligne atteinte à : <select id="o-horaire"><option value="">—</option>${Array.from({ length: Math.max(0, NB_TOURS + 1 - mini) }, (_, i) => mini + i).map(n => `<option value="${n}" ${n === brouillon.horaire ? 'selected' : ''}>${quand(n)}</option>`).join('')}</select></label>`;
+        }
+      }
+      { const dl = DELAI_MISSION[brouillon.mission], d0 = t + dl, dc = Math.max(d0, brouillon.debut || 0), act = (pions()[brouillon.pion] || {}).mission || '—';
+        s += `<div>Délai de mise en place : <b>${duree(dl)}</b>.<br><label>Début de la future mission (EMD) : <select id="o-debut">${Array.from({ length: Math.max(1, NB_TOURS + 1 - d0) }, (_, i) => d0 + i).map(n => `<option value="${n}" ${n === dc ? 'selected' : ''}>${quand(n)}${n === d0 ? ' (au plus tôt)' : ''}</option>`).join('')}</select></label><br><small><i>Jusque-là, la brigade garde sa mission actuelle (${act}).</i></small></div>`; }
+    } else s += `<div>RID et RBD adoptent leur mission sans délai.</div>`;
+  }
+  if (def.cible === 'deplacements') {
+    s += `<div>Déplacements :</div>` + brouillon.depl.map(([id, h], i) => `<div>• ${nomU(id)} : ${pions()[id].hex} → <b>${h}</b> <button data-suppr="${i}">✕</button></div>`).join('');
+    s += brouillon.deplPion ? `<div>${nomU(brouillon.deplPion)} : <button id="o-depl" class="${mode === 'depl' ? 'on' : ''}">Destination sur la carte</button></div>` : `<button data-role="deplPion" class="${mode === 'deplPion' ? 'on' : ''}">Ajouter un pion (cliquer sur le plateau)</button>`;
+  }
+  if (def.cible === 'axe') {
+    s += boutonPion('cibleU', 'Brigade', brouillon.cible);
+    if (brouillon.cible) s += `<div>Nouvel axe (${brouillon.axe.length} hex.) : <button id="o-axe" class="${mode === 'axe' ? 'on' : ''}">${mode === 'axe' ? 'Terminer' : 'Tracer sur la carte'}</button><button id="o-axe-auto">Tracé automatique</button><button id="o-axe-x">Effacer</button></div>`;
+  }
+  s += `<label>Précisions : <input id="o-prec" value="${(brouillon.precisions || '').replace(/"/g, '&quot;')}" style="width:100%"></label>`;
+  const { err, avert } = verifierBrouillon();
+  s += err.map(e => `<div class="err">${e}</div>`).join('') + avert.map(e => `<div class="avert">${e}</div>`).join('');
+  s += `<div style="margin-top:6px"><button id="o-ajouter" ${err.length ? 'disabled' : ''}><b>Ajouter aux ordres</b></button> <button id="o-annuler">Annuler</button></div>`;
+  el.innerHTML = s;
+  const $ = id => el.querySelector('#' + id);
+  el.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { mode = mode === b.dataset.role ? null : b.dataset.role; toutJoueur(); });
+  if ($('o-cible')) $('o-cible').onclick = () => { mode = mode === 'cible' ? null : 'cible'; toutJoueur(); };
+  if ($('o-mission')) $('o-mission').onchange = e => { brouillon.mission = e.target.value; mode = modeSuivant(CARTES.find(d => d.id === brouillon.carte)); toutJoueur(); };
+  el.querySelectorAll('.dirs button').forEach(b => b.onclick = () => { brouillon.k = +b.dataset.k; toutJoueur(); });
+  if ($('o-tete')) $('o-tete').onclick = () => { mode = mode === 'tete' ? null : 'tete'; toutJoueur(); };
+  if ($('o-obj')) $('o-obj').onclick = () => { mode = mode === 'objectif' ? null : 'objectif'; toutJoueur(); };
+  if ($('o-fuseau')) $('o-fuseau').onclick = () => { mode = mode === 'fuseau' ? null : 'fuseau'; toutJoueur(); };
+  if ($('o-fuseau-x')) $('o-fuseau-x').onclick = () => { brouillon.fuseau = []; toutJoueur(); };
+  if ($('o-fuseau-auto')) $('o-fuseau-auto').onclick = () => { brouillon.fuseau = fuseauAuto(); toutJoueur(); };
+  if ($('o-ligne')) $('o-ligne').onclick = () => { mode = mode === 'ligne' ? null : 'ligne'; toutJoueur(); };
+  if ($('o-ligne-x')) $('o-ligne-x').onclick = () => { brouillon.ligne = []; toutJoueur(); };
+  if ($('o-debut')) $('o-debut').onchange = e => { brouillon.debut = +e.target.value; if (brouillon.debut <= partie.tour + DELAI_MISSION[brouillon.mission]) delete brouillon.debut; toutJoueur(); };
+  if ($('o-horaire')) $('o-horaire').onchange = e => { brouillon.horaire = e.target.value ? +e.target.value : null; toutJoueur(); };
+  if ($('o-depl')) $('o-depl').onclick = () => { mode = mode === 'depl' ? null : 'depl'; toutJoueur(); };
+  el.querySelectorAll('[data-suppr]').forEach(b => b.onclick = () => { brouillon.depl.splice(+b.dataset.suppr, 1); toutJoueur(); });
+  if ($('o-axe')) $('o-axe').onclick = () => { mode = mode === 'axe' ? null : 'axe'; toutJoueur(); };
+  if ($('o-axe-auto')) $('o-axe-auto').onclick = () => { const ch = axeAutoJeu(camp(), pions()[brouillon.cible]); if (ch) brouillon.axe = ch; else alerte('Pas de tracé valide trouvé.'); toutJoueur(); };
+  if ($('o-axe-x')) $('o-axe-x').onclick = () => { brouillon.axe = []; toutJoueur(); };
+  $('o-prec').oninput = e => { brouillon.precisions = e.target.value; };
+  $('o-ajouter').onclick = ajouterOrdre;
+  $('o-annuler').onclick = () => { brouillon = null; carteChoisie = null; mode = null; toutJoueur(); };
+}
+function panneauMessage() {
+  const L = ordresTour(), env = envoye();
+  let s = `<h3>Ordres de ${quand(partie.tour)} · ${L.length} ordre(s)${env ? ' · envoyés' : ''}</h3>`;
+  s += L.length ? L.map((o, i) => `<div class="ordre"><b>${i + 1}.</b> ${texteOrdre(o)} ${env ? '' : `<button data-retirer="${i}">✕</button>`}</div>`).join('') : `<i>Aucun ordre pour l'instant.</i>`;
+  s += `<div style="margin-top:6px">${env ? `<button id="m-revoir">Revoir le message</button>` : `<button id="m-envoyer"><b>Envoyer à l'arbitre</b></button>`}</div>`;
+  const cr = P_().cr[partie.tour - 1];
+  if (cr) s += `<h3>Compte rendu de ${quand(partie.tour - 1)}</h3><div class="cr">${cr.replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>`;
+  const el = document.getElementById('message'); el.innerHTML = s;
+  el.querySelectorAll('[data-retirer]').forEach(b => b.onclick = () => { L.splice(+b.dataset.retirer, 1); sauverPartie(); toutJoueur(); });
+  const be = el.querySelector('#m-envoyer'); if (be) be.onclick = envoyer;
+  const br = el.querySelector('#m-revoir'); if (br) br.onclick = () => montrer(messageOrdres());
+}
+function messageOrdres(c = camp(), t = partie.tour) {
+  const L = ordresTour(c, t), J = partie[c].jauges;
+  let s = `ORDRES ${c === 'bleu' ? 'BLEU' : 'ROUGE'} | TOUR ${t} (J${jourDe(t)} ${hh(heureDebut(t))}, ${estNuit(t) ? 'nuit' : 'jour'}) | ${L.length} ordre(s)\n`;
+  s += `N° ; carte ; pion ; cible ; précisions ; taux ; effet\n`;
+  s += L.length ? L.map((o, i) => `${i + 1} ; ${texteOrdre(o)}`).join('\n') : 'Aucun ordre.';
+  s += `\n\nORDRES-JSON ${JSON.stringify({ camp: c, tour: t, ordres: L })}`;
+  return s;
+}
+function envoyer() {
+  const c = camp(), t = partie.tour;
+  for (const o of ordresTour()) if (o.carte === 'bascule-de-pc') partie[c].pcEnMouvement = true;
+  partie[c].envoyes[t] = true; sauverPartie(); toutJoueur(); montrer(messageOrdres());
+}
+function montrer(texte, titre = "Message d'ordres à envoyer à l'arbitre (copiez-le dans le fil)") {
+  document.getElementById('m-titre').textContent = titre;
+  const ta = document.getElementById('m-texte'); ta.value = texte; ta.readOnly = true;
+  document.getElementById('m-appliquer').style.display = 'none';
+  document.getElementById('modal').style.display = 'flex';
+}
+let alerteTimer;
+function alerte(t) { const m = document.getElementById('mode'); m.style.display = 'block'; m.textContent = t; clearTimeout(alerteTimer); alerteTimer = setTimeout(panneauModeJ, 3500); }
+function panneauModeJ() {
+  const m = document.getElementById('mode'), T = { pion: 'Cliquez sur le plateau le pion qui agit : il clignote en jaune. Pour une brigade, cliquez n\'importe quel hexagone de sa zone.', passager: 'Cliquez le SGRM transporté.', cibleU: "Cliquez sur le plateau l'unité visée : elle clignote en jaune.", deplPion: 'Cliquez le pion à déplacer (il clignote en jaune), puis sa destination. Échap pour finir.', cible: 'Cliquez la cible sur la carte (zone jaune : portée). La flèche orange part du pion qui agit.', tete: "Cliquez le nouvel hexagone de tête de la brigade.", fuseau: 'Peignez le fuseau : cliquez ou glissez sur les hexagones (en violet). Recliquez pour retirer. « Terminer » quand c\'est fini.', ligne: 'Tracez la ligne finale de défense (en rouge) : cliquez les hexagones dans l\'ordre.', objectif: "Cliquez l'hexagone objectif.", depl: 'Destination : la flèche orange part du pion choisi (il clignote) jusqu\'à votre curseur. Cliquez l\'hexagone d\'arrivée. Échap pour annuler.', axe: "Cliquez les hexagones de l'axe, de la BSD à la brigade ; recliquez le dernier pour l'enlever." };
+  if (mode && T[mode]) { m.style.display = 'block'; m.textContent = T[mode]; } else m.style.display = 'none';
+}
+function toutJoueur() {
+  viseur(null);
+  document.querySelectorAll('.camp-btn[data-camp]').forEach(b => b.classList.toggle('actif', b.dataset.camp === camp()));
+  dessinerJeu(); dessinerCible(); panneauEntete(); panneauOB(); panneauOrdre(); panneauMessage(); panneauModeJ(); panneauJournal();
+}
+
+/* ====== Clics sur la carte ====== */
+document.getElementById('cases').addEventListener('click', e => {
+  const h = e.target.dataset && e.target.dataset.h; if (!h) return;
+  if (!brouillon) {   // clic sur un de ses pions : ouvre ses actions dans l'ordre de bataille
+    const ici = unites(camp()).filter(u => u.type !== 'fort' && pions()[u.id] && pions()[u.id].hex && cases(u, pions()[u.id]).includes(h));
+    if (!ici.length) return;
+    const i = ici.findIndex(u => u.id === uniteChoisie); uniteChoisie = ici[(i + 1) % ici.length].id; toutJoueur();
+    const r = document.querySelector(`.ob-u[data-u="${uniteChoisie}"]`); if (r) r.scrollIntoView({ block: 'center' });
+    if (ici.length > 1) alerte(`${nomU(uniteChoisie)} ouvert. Recliquez pour passer à ${nomU(ici[(i + 2) % ici.length].id)}.`);
+    return;
+  }
+  if (ROLES.includes(mode)) cliquerUnite(h);
+  else if (mode === 'cible') { brouillon.cible = h; mode = modeSuivant(CARTES.find(d => d.id === brouillon.carte)); }
+  else if (mode === 'tete') { brouillon.tete = h; mode = null; }
+  else if (mode === 'objectif') { brouillon.objectif = h; mode = null; }
+  else if (mode === 'depl' && brouillon.deplPion) { brouillon.depl.push([brouillon.deplPion, h]); brouillon.deplPion = null; mode = 'deplPion'; }
+  else if (mode === 'axe') { const a = brouillon.axe; if (a[a.length - 1] === h) a.pop(); else a.push(h); }
+  else if (mode === 'fuseau' || mode === 'ligne') { if (peint.glisse) { peint.glisse = false; return; } const L = brouillon[mode], i = L.indexOf(h); if (i >= 0) L.splice(i, 1); else L.push(h); }
+  else return;
+  toutJoueur();
+});
+/* Peinture du fuseau ou de la ligne en glissant */
+const peint = { actif: false, ajoute: true, glisse: false, depart: null };
+document.getElementById('cases').addEventListener('mousedown', e => {
+  const h = e.target.dataset && e.target.dataset.h; if (!h || !brouillon || (mode !== 'fuseau' && mode !== 'ligne')) return;
+  peint.actif = true; peint.glisse = false; peint.depart = h; peint.ajoute = !brouillon[mode].includes(h); e.preventDefault();
+});
+document.addEventListener('mouseup', () => { if (peint.actif && peint.glisse) { toutJoueur(); } peint.actif = false; });
+document.getElementById('cases').addEventListener('mouseover', e => {
+  const h = e.target.dataset && e.target.dataset.h; if (!peint.actif || !h || h === peint.depart && !peint.glisse) return;
+  const L = brouillon[mode]; if (!peint.glisse) { peint.glisse = true; const d = peint.depart; if (peint.ajoute && !L.includes(d)) L.push(d); if (!peint.ajoute && L.includes(d)) L.splice(L.indexOf(d), 1); }
+  if (peint.ajoute && !L.includes(h)) L.push(h); if (!peint.ajoute && L.includes(h)) L.splice(L.indexOf(h), 1);
+  dessinerCible();
+});
+function viseur(h) {
+  viseur0(h);
+  if (!h || !brouillon || mode !== 'cible') return;
+  const def = CARTES.find(d => d.id === brouillon.carte), pr = porteeDe(def), depuis = brouillon.pion ? hexDuPion(brouillon.pion) : [];
+  const dist = depuis.length ? distMin(depuis, h) : null, hors = pr != null && pr < 99 && dist != null && dist > pr;
+  const te = partie.tour + mepCarte(def, camp(), partie.tour, brouillon), taux = tauxCarte(def, camp(), te);
+  const vue = P_().connus.find(x => x.hex === h);
+  const L = hors ? [`Hors de portée (${dist} > ${pr})`] : [`Réussite ${taux} %`, `effet ${quand(te)}`];
+  if (!hors && def.jauge) L.push(`jauge ${NOMS_JAUGES[def.jauge[0]]} : −${def.jauge[1]} / −${def.jauge[2]} si échec`);
+  if (!hors && def.vu && !vue) L.push('aucun ennemi vu ici');
+  if (!hors && vue) L.push(`visée : ${vue.nom || 'ENI'}`);
+  const [x, y] = ctr(h), w = Math.max(...L.map(l => l.length)) * 6.2 + 16, ht = 8 + L.length * 14;
+  const col = hors ? '#757575' : '#e65100';
+  document.getElementById('viseur').innerHTML += `<polygon points="${pts(h)}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="2.5"/><g transform="translate(${f1(x + R * .9)} ${f1(y - ht / 2)})"><rect width="${f1(w)}" height="${ht}" rx="6" fill="#fff" stroke="${col}" stroke-width="2"/>` +
+    L.map((l, i) => `<text x="8" y="${17 + i * 14}" style="font:${i ? '400 11px' : '800 13px'} sans-serif;fill:${i ? '#333' : hors ? '#555' : '#b3261e'}">${l}</text>`).join('') + `</g>`;
+}
+function viseur0(h) {
+  const g = document.getElementById('viseur'); if (!g) return;
+  const qui = !brouillon || !h ? null : mode === 'depl' ? brouillon.deplPion : mode === 'cible' && brouillon.pion && uniteDe(camp(), brouillon.pion).type !== 'brigade' ? brouillon.pion : null;
+  if (!qui || !pions()[qui] || !pions()[qui].hex) { g.innerHTML = ''; return; }
+  const a = pions()[qui].hex, [x1, y1] = ctr(a), [x2, y2] = ctr(h);
+  let lib = `${nomU(qui)} → ${h} (${HEX.distance(a, h)} hex.)`;
+  if (brouillon.carte === 'mouvement') { const tr = trajet(a, h, heureAbs(partie.tour + mepCarte(CARTES.find(d => d.id === 'mouvement'), camp(), partie.tour, brouillon))); if (tr) lib += ` arrivée ${quandH(tr.arrivee)}`; }
+  g.innerHTML = `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="#e65100" stroke-width="4" marker-end="url(#fleche-o)"/><polygon points="${pts(h)}" fill="#e65100" fill-opacity=".25" stroke="#e65100" stroke-width="2.5"/><text x="${f1(x2)}" y="${f1(y2 - R * .55)}" text-anchor="middle" class="nom">${lib}</text>`;
+}
+document.getElementById('cartecadre').addEventListener('mouseleave', () => viseur(null));
+/* ====== Fiche d'unité au survol (7 déc.) ====== */
+const NOM_TYPE = { brigade: 'Brigade', pc: 'PC de division', bsd: 'BSD', rid: 'RID', rbd: 'RBD', bzarr: 'Bataillon de B ZARR', gam: 'GAM', grm: 'SGRM', drone: 'Unité drone', lru: 'Batterie LRU', gen: 'Génie', satcp: 'SATCP', samp: 'SAMP', ge: 'Guerre électronique', pow: 'POW' };
+const COMBAT = new Set(['brigade', 'rid', 'rbd', 'bzarr']);
+const hhmm = x => `${Math.floor(x)} h ${String(Math.round((x % 1) * 60)).padStart(2, '0')}`;
+function tempsDepuis(dep, but) {   // temps de jour le plus court (règle de l'axe LOG) des hexagones dep jusqu'à but
+  const D = new Map(dep.map(h => [h, 0])), Q = [...dep];
+  while (Q.length) {
+    Q.sort((a, b) => D.get(a) - D.get(b)); const h = Q.shift(); if (h === but) return D.get(h);
+    for (let k = 0; k < 6; k++) { const v = HEX.voisin(h, k); if (!v || !PL.dans(v) || horsJeu(v)) continue;
+      const c = D.get(h) + coutAxe(v, HEX.cote(v, h), dep); if (!D.has(v) || c < D.get(v)) { if (!D.has(v)) Q.push(v); D.set(v, c); } }
+  }
+  return null;
+}
+/* Flux log : temps de trajet de jour de la BSD à l'unité (axe LOG pour une brigade), seuil 6 h */
+function fluxLog(c, u, p) {
+  const b = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (!b || !b[1].hex) return null;
+  const dep = empriseBSD(b[1].hex);
+  if (u.type === 'brigade') {
+    const a = p.axe || []; if (a.length < 2 || !axeValideJeu(c, p)) return { coupe: true };
+    let y = 0; for (let i = 1; i < a.length; i++) y += coutAxe(a[i], HEX.cote(a[i], a[i - 1]), dep);
+    return { h: y };
+  }
+  const y = tempsDepuis(dep, p.hex); return y == null ? null : { h: y };
+}
+function ficheUnite(c, u) {
+  const p = pions(c)[u.id] || {}, cap = p.cap ?? 100, st = statutUnite(c, u);
+  const coulCap = cap >= 60 ? '#45c445' : cap >= 30 ? '#f0b429' : '#e5484d';
+  let s = `<div class="u"><div class="t">${miniSymbole(u, c)}<span>${u.long || u.nom}<br><small>${NOM_TYPE[u.type] || ''}${u.genre ? ' ' + u.genre : ''} · ${u.nom}</small></span></div>`;
+  if (u.type !== 'fort') s += `<div>CAPOPS <span class="cap"><i style="width:${cap}%;background:${coulCap}"></i></span><b>${Math.round(cap * 10) / 10} %</b></div>`;
+  if (p.mission && (u.type === 'brigade' || u.type === 'rid' || u.type === 'rbd')) s += `<div>Mission : <b>${p.mission}</b>${p.objectif && ROLE_OBJECTIF[p.mission] ? ` · ${libelleObjectif(p.mission).toLowerCase()} ${p.objectif}` : ''}</div>`;
+  s += `<div>Action : <b>${st.txt}</b></div>`;
+  if (COMBAT.has(u.type) && c === camp()) {
+    const fl = fluxLog(c, u, p);
+    if (fl && fl.coupe) s += `<div class="mauvais">Flux log : axe LOG coupé ou non tracé (−3 au combat, pas de remontée)</div>`;
+    else if (fl) {
+      const z = Math.max(0, Math.round((fl.h - 6) / .5 * 10) / 10), mal = Math.min(60, 3 * z);
+      const cls = z === 0 ? 'ok' : z < 5 ? 'moyen' : 'mauvais';
+      let rem = '';
+      if (u.type === 'brigade' && z > 0 && /Défense|Réserve|Couverture/.test(p.mission || '')) rem = z < 5 ? ', remontée de CAPOPS divisée par deux' : ', pas de remontée de CAPOPS';
+      s += `<div class="${cls}">Flux log = <b>${hhmm(fl.h)}</b> ${z === 0 ? '(≤ 6 h)' : `(> 6 h : −${Math.round(mal)} % au combat${rem})`}</div>`;
+    }
+  }
+  const por = CARTES.filter(d => d.pion.includes(u.type) && d.portee && d.portee[0] < 99 && d.portee[0] > 1 && !d.obsolete);
+  if (por.length) s += `<div style="color:#555">Portées : ${por.map(d => `${fiche(d.id, c).nom} ${d.portee[c === 'bleu' ? 0 : 1]}`).join(' · ')}</div>`;
+  return s + '</div>';
+}
+const BULLE = document.getElementById('bulle');
+function masquerBulle() { BULLE.style.display = 'none'; }
+function montrerBulle(h, e) {
+  if (VUE.glisse || VUE.appui || (brouillon && mode === 'cible')) return masquerBulle();
+  const camps = document.getElementById('o-autre').checked ? [camp(), camp() === 'bleu' ? 'rouge' : 'bleu'] : [camp()];
+  let s = '';
+  for (const c of camps) for (const u of unites(c)) { const p = pions(c)[u.id]; if (p && p.hex && u.type !== 'fort' && cases(u, p).includes(h)) s += ficheUnite(c, u); }
+  for (const k of (document.getElementById('o-eni').checked ? P_().connus : []).filter(k => k.hex === h)) s += `<div class="u eni">ENI repéré : ${k.nom || '?'}<br><small>vu ${quand(k.tour)} – ${hh(heureDebut(k.tour ?? partie.tour) + 2)} (${ageRens(k) <= 0 ? "à l'instant" : 'il y a ' + ageRens(k) + ' h'})${ageRens(k) > 6 ? ' · position douteuse' : ''}</small></div>`;
+  if (!s) return masquerBulle();
+  BULLE.innerHTML = s; BULLE.style.display = 'block';
+  const bw = BULLE.offsetWidth, bh = BULLE.offsetHeight;
+  BULLE.style.left = (e.clientX + 18 + bw > innerWidth ? e.clientX - bw - 14 : e.clientX + 18) + 'px';
+  BULLE.style.top = Math.max(4, e.clientY + 14 + bh > innerHeight ? e.clientY - bh - 10 : e.clientY + 14) + 'px';
+}
+document.getElementById('cartecadre').addEventListener('mouseleave', masquerBulle);
+document.getElementById('cases').addEventListener('mousemove', e => {
+  const h = e.target.dataset && e.target.dataset.h; if (!h) return;
+  montrerBulle(h, e);
+  viseur(h);
+  const v = PL.ville(h), x = PL.eau(h), p = PL.pont(h);
+  const occ = unites(camp()).filter(u => pions()[u.id] && pions()[u.id].hex && cases(u, pions()[u.id]).includes(h)).map(u => u.nom);
+  const en = P_().connus.filter(k => k.hex === h).map(k => `ENI : ${k.nom || '?'} (vu ${quand(k.tour)})`);
+  let d = '';
+  if (brouillon && ROLES.includes(mode)) { const el = eligibles(mode), ici = unites(camp()).filter(u => el.includes(u.id) && cases(u, pions()[u.id]).includes(h)); document.getElementById('cases').style.cursor = ici.length ? 'pointer' : 'not-allowed'; if (ici.length) d += ` · CLIC : choisir ${ici.map(u => u.nom).join(' ou ')}`; }
+  else document.getElementById('cases').style.cursor = '';
+  if (brouillon) { const def = CARTES.find(dd => dd.id === brouillon.carte), dep = brouillon.pion ? hexDuPion(brouillon.pion) : []; if (dep.length) d += ` · à ${distMin(dep, h)} hex. du pion`; }
+  document.getElementById('info').textContent = `${h} : ${PL.terrain(h)}${PL.foret(h) ? ' boisée' : ''}` + (v ? ` · ${v.nom}` : '') + (x ? ` · ${x.nom}` : '') + (p ? ' · pont' : '') + (route(h) ? ' · route' : '') + d + (occ.length ? ` · ${occ.join(', ')}` : '') + (en.length ? ` · ${en.join(', ')}` : '');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (mode) mode = null; else { brouillon = null; carteChoisie = null; } toutJoueur(); } });
+document.querySelectorAll('.camp-btn[data-camp]').forEach(b => b.onclick = () => { etat.camp = b.dataset.camp; brouillon = null; carteChoisie = null; mode = null; sauver(); dessinerFond(); toutJoueur(); });
+/* Menu « Afficher » : réglages gardés d'une séance à l'autre */
+const CLE_AFF = 'aigles-affichage-prut-v1', AFF_IDS = ['o-lim', 'o-num', 'o-ter', 'o-fuseaux', 'o-axes', 'o-eni', 'o-autre'];
+{ const a = JSON.parse(localStorage.getItem(CLE_AFF) || '{}'); for (const id of AFF_IDS) if (id in a) document.getElementById(id).checked = a[id]; }
+const sauverAff = () => localStorage.setItem(CLE_AFF, JSON.stringify(Object.fromEntries(AFF_IDS.map(id => [id, document.getElementById(id).checked]))));
+document.getElementById('b-aff').onclick = e => { e.stopPropagation(); document.getElementById('menu-aff').classList.toggle('ouvert'); };
+document.getElementById('menu-aff').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => document.getElementById('menu-aff').classList.remove('ouvert'));
+for (const id of ['o-num', 'o-ter', 'o-zone', 'o-lim']) document.getElementById(id).onchange = () => { sauverAff(); dessinerFond(); };
+for (const id of ['o-axes', 'o-eni']) document.getElementById(id).onchange = () => { sauverAff(); toutJoueur(); };
+document.getElementById('o-autre').onchange = () => { sauverAff(); toutJoueur(); };
+document.getElementById('o-fuseaux').onchange = () => { sauverAff(); toutJoueur(); };
+/* ====== Vue : plateau plein écran, zoom à la molette, déplacement à la souris, mini-carte (7 déc.) ====== */
+const CADRE = document.getElementById('cartecadre');
+const VUE = { x: 0, y: 0, h: H, glisse: false, appui: null };
+const ratio = () => CADRE.clientWidth / Math.max(1, CADRE.clientHeight);
+const vueW = () => VUE.h * ratio();
+function borner() {
+  const hMax = Math.max(H, W / ratio()) * 1.05; VUE.h = Math.min(Math.max(VUE.h, R * 4), hMax);
+  const w = vueW(), mx = w * .3, my = VUE.h * .3;
+  VUE.x = w >= W ? (W - w) / 2 : Math.min(Math.max(VUE.x, -mx), W - w + mx);
+  VUE.y = VUE.h >= H ? (H - VUE.h) / 2 : Math.min(Math.max(VUE.y, -my), H - VUE.h + my);
+}
+function appliquerVue() {
+  borner(); S.setAttribute('viewBox', `${f1(VUE.x)} ${f1(VUE.y)} ${f1(vueW())} ${f1(VUE.h)}`);
+  const m = document.getElementById('mini-vue'), w = vueW();
+  m.style.left = (100 * Math.max(0, VUE.x) / W) + '%'; m.style.top = (100 * Math.max(0, VUE.y) / H) + '%';
+  m.style.width = (100 * Math.min(W, w + Math.min(0, VUE.x)) / W) + '%'; m.style.height = (100 * Math.min(H, VUE.h + Math.min(0, VUE.y)) / H) + '%';
+}
+function ajuster() {   // plateau en pleine hauteur, centré sur nos unités
+  VUE.h = H; const w = vueW();
+  const hs = unites(camp()).map(u => pions()[u.id] && pions()[u.id].hex).filter(Boolean);
+  const cx = hs.length ? hs.reduce((s, h) => s + ctr(h)[0], 0) / hs.length : W / 2;
+  VUE.x = cx - w / 2; VUE.y = 0; appliquerVue();
+}
+function zoomer(fac, px, py) {   // px, py : point fixe, en coordonnées du plateau
+  const w0 = vueW(), h0 = VUE.h;
+  if (px == null) { px = VUE.x + w0 / 2; py = VUE.y + h0 / 2; }
+  VUE.h = h0 * fac; borner(); const w1 = vueW(), f = VUE.h / h0;
+  VUE.x = px - (px - VUE.x) * (w1 / w0); VUE.y = py - (py - VUE.y) * f; appliquerVue();
+}
+const pointPlateau = e => { const r = CADRE.getBoundingClientRect(); return [VUE.x + (e.clientX - r.left) / r.width * vueW(), VUE.y + (e.clientY - r.top) / r.height * VUE.h]; };
+CADRE.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = pointPlateau(e); zoomer(e.deltaY > 0 ? 1.18 : 1 / 1.18, px, py); }, { passive: false });
+CADRE.addEventListener('mousedown', e => {
+  if (e.target.closest && e.target.closest('#minicarte')) return;
+  const peinture = brouillon && (mode === 'fuseau' || mode === 'ligne');
+  if (e.button === 1 || (e.button === 0 && !peinture)) VUE.appui = { x: e.clientX, y: e.clientY, vx: VUE.x, vy: VUE.y, b: e.button };
+  if (e.button === 1) e.preventDefault();
+});
+window.addEventListener('mousemove', e => {
+  const a = VUE.appui; if (!a) return;
+  const dx = e.clientX - a.x, dy = e.clientY - a.y;
+  if (!VUE.glisse && Math.hypot(dx, dy) < 5) return;
+  VUE.glisse = true; CADRE.classList.add('glisse'); masquerBulle();
+  const k = VUE.h / CADRE.clientHeight; VUE.x = a.vx - dx * k; VUE.y = a.vy - dy * k; appliquerVue();
+});
+window.addEventListener('mouseup', () => { VUE.appui = null; CADRE.classList.remove('glisse'); setTimeout(() => { VUE.glisse = false; }, 0); });
+CADRE.addEventListener('click', e => { if (VUE.glisse) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.getElementById('minicarte').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
+  VUE.x = px - vueW() / 2; VUE.y = py - VUE.h / 2; appliquerVue();
+});
+document.getElementById('mini-img').src = P.fond;
+document.getElementById('z-plus').onclick = () => zoomer(1 / 1.3);
+document.getElementById('z-moins').onclick = () => zoomer(1.3);
+document.getElementById('z-ajuster').onclick = ajuster;
+const zoom = () => appliquerVue();
+window.addEventListener('resize', zoom);
+
+const bReg = document.getElementById('b-reg');
+const majReg = () => { const on = etat.regiments !== false; bReg.textContent = 'Régiments : ' + (on ? 'affichés' : 'masqués'); bReg.style.background = on ? '#4b5a32' : 'transparent'; };
+bReg.onclick = () => { etat.regiments = etat.regiments === false; sauver(); majReg(); toutJoueur(); };
+
+/* ====== Axes logistiques en cours de partie ======
+   Au début de chaque tour, l'axe de chaque brigade est retracé s'il n'arrive plus à son hexagone arrière
+   (la brigade a bougé), si la BSD a bougé, ou s'il passe sur un pion ennemi connu ou un pont détruit.
+   En partie, l'axe peut entrer dans l'ancienne zone ennemie (terrain conquis). */
+/* Rang de l'hexagone où l'axe est coupé (pour y poser la croix) */
+function coupureAxe(c, p) {
+  const a = p.axe || []; if (!a.length) return 0;
+  const bsd = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (!bsd || !bsd[1].hex) return 0;
+  const bc = empriseBSD(bsd[1].hex), arr = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire).arriere, eni = hexEnnemis(c);
+  if (!bc.includes(a[0])) return 0;
+  for (let i = 1; i < a.length; i++) {
+    if (HEX.distance(a[i - 1], a[i]) !== 1) return i;
+    if (i < a.length - 1 && !bc.includes(a[i])) {
+      if (!axePossible(a[i]) || eni.has(a[i])) return i;
+      const k1 = HEX.cote(a[i], a[i - 1]), k2 = HEX.cote(a[i], a[i + 1]);
+      if (PL.franchit(a[i], k1, k2) && !PL.relie(a[i], k1, k2)) return i;
+    }
+  }
+  return a[a.length - 1] !== arr ? a.length - 1 : -1;
+}
+function axeValideJeu(c, p) {
+  const a = p.axe || []; if (!a.length) return false;
+  const bsd = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (!bsd || !bsd[1].hex) return false;
+  const bc = empriseBSD(bsd[1].hex), arr = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire).arriere, eni = hexEnnemis(c);
+  if (!bc.includes(a[0]) || a[a.length - 1] !== arr) return false;
+  for (let i = 1; i < a.length; i++) if (HEX.distance(a[i - 1], a[i]) !== 1) return false;
+  for (let i = 1; i < a.length - 1; i++) {
+    if (bc.includes(a[i])) continue;
+    if (!axePossible(a[i]) || eni.has(a[i])) return false;
+    const k1 = HEX.cote(a[i], a[i - 1]), k2 = HEX.cote(a[i], a[i + 1]);
+    if (PL.franchit(a[i], k1, k2) && !PL.relie(a[i], k1, k2)) return false;
+  }
+  return true;
+}
+const hexEnnemis = c => new Set((partie[c].connus || []).map(k => k.hex));
+function axeAutoJeu(c, p) {
+  const bsd = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (!bsd || !bsd[1].hex) return null;
+  const depart = empriseBSD(bsd[1].hex), but = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire).arriere, eni = hexEnnemis(c);
+  const cle = (h, e) => h + ':' + e, prec = {}, file = [], D = {}, fait = new Set();
+  for (const d of depart) { prec[cle(d, -1)] = null; D[cle(d, -1)] = 0; file.push([d, -1]); }
+  while (file.length) {
+    file.sort((a, b) => D[cle(...a)] - D[cle(...b)]); const [h, e] = file.shift(); if (fait.has(cle(h, e))) continue; fait.add(cle(h, e));
+    if (h === but) { const ch = []; let k = cle(h, e); while (k) { ch.unshift(k.split(':')[0]); k = prec[k]; } return ch; }
+    for (let s2 = 0; s2 < 6; s2++) {
+      const v = HEX.voisin(h, s2); if (!v || !PL.dans(v) || horsJeu(v)) continue;
+      if (e >= 0 && !depart.includes(h) && PL.franchit(h, e, s2) && !PL.relie(h, e, s2)) continue;
+      if (v !== but && !depart.includes(v) && (!axePossible(v) || eni.has(v))) continue;
+      const k = cle(v, (s2 + 3) % 6), dv = D[cle(h, e)] + coutAxe(v, (s2 + 3) % 6, depart); if (k in D && D[k] <= dv) continue;
+      D[k] = dv; prec[k] = cle(h, e); file.push([v, (s2 + 3) % 6]);
+    }
+  }
+  return null;
+}
+function retracerAxes() {
+  const notes = [];
+  for (const c of ['bleu', 'rouge']) for (const u of unites(c).filter(u => u.type === 'brigade')) {
+    const p = pions(c)[u.id]; if (!p || !p.hex || axeValideJeu(c, p)) continue;
+    const ch = axeAutoJeu(c, p); p.axe = ch || [];
+    notes.push(`${u.nom} : ${ch ? 'axe LOG retracé (' + ch.length + ' hex.)' : 'aucun axe LOG possible, brigade non ravitaillée'}`);
+  }
+  return notes;
+}
+
+/* ====== Tour suivant, compte rendu, sauvegardes ====== */
+document.getElementById('b-suivant').onclick = () => {
+  const manque = ['bleu', 'rouge'].filter(c => !partie[c].envoyes[partie.tour]);
+  const b = document.getElementById('b-suivant');
+  if (manque.length && !b.dataset.sur) { b.dataset.sur = 1; b.textContent = `Ordres ${manque.join(' et ')} non envoyés : confirmer ?`; setTimeout(() => { b.textContent = 'Tour suivant'; delete b.dataset.sur; }, 3500); return; }
+  delete b.dataset.sur; b.textContent = 'Tour suivant';
+  partie.tour = Math.min(NB_TOURS, partie.tour + 1); brouillon = null; carteChoisie = null; mode = null; const n = retracerAxes(); sauver(); sauverPartie(); toutJoueur(); if (n.length) alerte(n.join(' · '));
+};
+document.getElementById('b-cr').onclick = () => {
+  document.getElementById('m-titre').textContent = "Coller ici le bloc « SYNCHRO » du compte rendu de l'arbitre";
+  const ta = document.getElementById('m-texte'); ta.value = ''; ta.readOnly = false;
+  document.getElementById('m-appliquer').style.display = '';
+  document.getElementById('modal').style.display = 'flex'; ta.focus();
+};
+/* Bloc de synchronisation envoyé par l'arbitre :
+   SYNCHRO {"tour":2,"camps":{"bleu":{"pions":{"b-11BP":{"hex":"1511","k":1,"mission":"..."}},"retirer":["b-grm1"],"jauges":{"pc":100,"corps":10},"connus":[{"hex":"1303","sym":"moto","ech":"X","nom":"brigade motorisée"}],"retours":{"frago":0},"pcEnMouvement":false,"cr":"texte"}}} */
+document.getElementById('m-appliquer').onclick = () => {
+  const t = document.getElementById('m-texte').value, i = t.indexOf('{');
+  try {
+    const d = JSON.parse(t.slice(i, t.lastIndexOf('}') + 1)), renvois = [];
+    for (const c of ['bleu', 'rouge']) {
+      const x = d.camps && d.camps[c]; if (!x) continue;
+      if (x.pions) for (const id in x.pions) etat[c].pions[id] = Object.assign(etat[c].pions[id] || {}, x.pions[id]);
+      if (x.retirer) for (const id of x.retirer) delete etat[c].pions[id];
+      if (x.jauges) Object.assign(partie[c].jauges, x.jauges);
+      if (x.retours) Object.assign(partie[c].retours, x.retours);
+      if (x.connus) partie[c].vus = (partie[c].vus || []).concat(x.connus.map(k => ({ tour: d.tour ? d.tour - 1 : partie.tour, ...k })));
+      if (x.connus) { const tt = d.tour ? d.tour - 1 : partie.tour; partie[c].connus = partie[c].connus.filter(k => !x.connus.some(n => n.hex === k.hex)).concat(x.connus.map(k => ({ tour: tt, ...k }))); }
+      if (x.oublier) partie[c].connus = partie[c].connus.filter(k => !x.oublier.includes(k.hex));
+      if ('pcEnMouvement' in x) partie[c].pcEnMouvement = x.pcEnMouvement;
+      if (x.cr) partie[c].cr[(d.tour || partie.tour) - 1] = x.cr;
+      if (x.renvoi) { delete partie[c].envoyes[x.renvoi.tour]; renvois.push(`Ordres ${c} du tour ${x.renvoi.tour} renvoyés par l'arbitre : ${x.renvoi.motif}. Corrigez-les puis renvoyez-les.`); }
+    }
+    if (d.renvoi) { sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte(renvois.join(' · ')); return; }
+    if (d.tour) partie.tour = d.tour;
+    const n = retracerAxes();
+    sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte('Compte rendu appliqué.' + (n.length ? ' ' + n.join(' · ') : ''));
+  } catch (err) { alerte('Bloc illisible : copiez tout le bloc SYNCHRO, accolades comprises.'); }
+};
+const telecharger = (nom, texte, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type })); a.download = nom; a.click(); };
+document.getElementById('b-sauver').onclick = () => telecharger(`partie-prut-tour${partie.tour}.json`, JSON.stringify({ plateau: etat, partie }, null, 1), 'application/json');
+document.getElementById('b-charger').onclick = () => document.getElementById('f-charger').click();
+document.getElementById('f-charger').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t);
+    if (d.plateau && d.partie) { etat = d.plateau; partie = d.partie; }
+    else if (d.bleu && d.rouge) { etat = d; }            // une sauvegarde de la page de déploiement
+    else throw new Error();
+    sauver(); sauverPartie(); dessinerFond(); toutJoueur(); alerte('Chargé.');
+  }).catch(() => alerte('Fichier illisible.'));
+};
+document.getElementById('b-nouvelle').onclick = () => {
+  const b = document.getElementById('b-nouvelle');
+  if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer : repartir du tour 1 ?'; setTimeout(() => { b.textContent = 'Nouvelle partie'; delete b.dataset.sur; }, 3500); return; }
+  const dep = localStorage.getItem('aigles-deploiement-prut-v1'); if (dep) etat = JSON.parse(dep);
+  partie = nouvellePartie(); sauver(); sauverPartie(); b.textContent = 'Nouvelle partie'; delete b.dataset.sur; dessinerFond(); toutJoueur();
+};
+document.getElementById('m-fermer').onclick = () => document.getElementById('modal').style.display = 'none';
+document.getElementById('m-copier').onclick = () => { const t = document.getElementById('m-texte'); t.select(); navigator.clipboard ? navigator.clipboard.writeText(t.value) : document.execCommand('copy'); alerte('Copié.'); };
+
+retracerAxes(); sauver();
+dessinerFond(); majReg(); toutJoueur(); ajuster();
+window.JOUEUR = { dispositif, partie: () => partie, etat: () => etat, messageOrdres, CARTES, verifierBrouillon, commencer, choisirPion, brouillon: () => brouillon, ajouterOrdre };
+
+</script>
+</body>
+</html>

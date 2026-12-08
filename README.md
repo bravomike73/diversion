@@ -1,16 +1,15 @@
 # DIV.version
 
-Wargame de niveau division (plateau de Tokmak). Site : https://bravomike73.github.io/diversion/
+Wargame de niveau division (plateaux de Tokmak et du Prut). Site : https://bravomike73.github.io/diversion/
 
-- `index.html` : accueil (choix du mode, du camp, de la division), puis liens vers les pages.
-- `deploiement.html` : mise en place du tour 0.
-- `joueur.html` : page joueur.
-- `arbitre.html` : page arbitre.
-- `hex.js`, `plateaux.js` : géométrie et données du plateau ; `img/`, `cartes/` : images.
+- `index.html` : accueil (choix du mode, du camp, du front). Tokmak : divisions et brigades imposées, pas de choix. Prut : 3e Division (composition au choix) contre 2e Division de la Garde.
+- Tokmak : `deploiement.html` (mise en place du tour 0), `joueur.html`, `arbitre.html`, données `plateaux.js`.
+- Prut (« Les ponts du Siret », 36 tours, nuit de 20h à 06h) : `deploiement-prut.html`, `joueur-prut.html`, `arbitre-prut.html`, données `plateaux-prut.js`.
+- `hex.js` : géométrie des hexagones ; `img/`, `cartes/` : images.
 
 ## En ligne (Firebase)
 
 - `firebase-compat.js` : bibliothèque Firebase (app, auth, database) ; `firebase-config.js` : adresse du projet `diversion-2e812` (publique).
-- `div-reseau.js` : connexion et échanges. Wargame : comptes `BleuAlpha`, `RougeAlpha`, `ArbitreAlpha`… (parties Alpha à Echo, adresses `<rôle><partie>@diversion.example`).
+- `div-reseau.js` : connexion et échanges. Wargame : comptes `BleuAlpha`, `RougeAlpha`, `ArbitreAlpha`… (parties Alpha à Echo, adresses `<rôle><partie>@diversion.example`). L'arbitre choisit le plateau en ouvrant la partie ; il est inscrit dans le numéro de session (`prut…` ou `azov…`) et chaque page renvoie vers celle du bon plateau.
 - `database.rules.json` : règles de sécurité, **à recopier dans la console Firebase** (Realtime Database > Règles > Publier) ; les pousser ici ne suffit pas.
 - Sans connexion, les pages restent en copier-coller (blocs `ORDRES-JSON` et `SYNCHRO`).
