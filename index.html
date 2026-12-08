@@ -377,7 +377,7 @@
       </div>
     </div>
     <div class="mode" data-mode="solo">
-      <button class="bouton" disabled title="Bientôt disponible : les généraux virtuels sont en préparation"><span class="nom">Solo</span><span class="expl">Bientôt disponible</span></button>
+      <button class="bouton" title="Jouer contre le général virtuel (bot), sans connexion"><span class="nom">Solo</span><span class="expl">Contre le général virtuel</span></button>
     </div>
   </nav>
 
@@ -496,7 +496,7 @@
 
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612081457" data-page="accueil" data-plateau="azov"></script>
+<script src="div-reseau.js?v=202612081830" data-page="accueil" data-plateau="azov"></script>
 <script>
   const modes = document.querySelectorAll('.mode');
   let modeChoisi = null;
@@ -741,6 +741,7 @@
     if (!roleWargame) {
       try { localStorage.setItem('div-choix', JSON.stringify({ division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {}
       if (modeChoisi === 'duel') entrerDuel();
+      if (modeChoisi === 'solo') entrerSolo();
       return;
     }
     try { localStorage.setItem('div-choix', JSON.stringify({ role: roleWargame, division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {}
@@ -795,6 +796,18 @@
     } else txt.textContent = `Duel ${duelCode} rejoint.`;
     nav.dataset.duel = 1;
     nav.innerHTML = `<a class="lien-page" href="${RN.url('deploiement', plateauChoisi)}">Entrer dans le duel ${duelCode} (mise en place)</a><a class="lien-page" href="${RN.url('joueur', plateauChoisi)}">Page joueur</a>`;
+  }
+  // ===== Solo : partie locale contre le général virtuel (bot.js), qui prend l'autre camp ; rien ne passe par le serveur =====
+  let soloCode = null;
+  async function entrerSolo() {
+    const nav = document.getElementById('liens-pages'), txt = document.querySelector('#suite div');
+    if (!nav || nav.dataset.solo) return;
+    if (!window.RN || !RN.soloCreer) { txt.textContent = 'Mode solo indisponible.'; nav.innerHTML = ''; return; }
+    nav.dataset.solo = 1; nav.innerHTML = '';
+    try { soloCode = await RN.soloCreer({ camp: campChoisi, plateau: plateauChoisi, division: divChoisie }); }
+    catch (e) { delete nav.dataset.solo; txt.textContent = 'Création de la partie solo impossible : ' + (e.code || e.message); return; }
+    txt.innerHTML = `Partie solo prête : le général virtuel commande les ${campChoisi === 'bleu' ? 'Russes' : 'Français'}. Gardez la page de jeu ouverte : c'est elle qui arbitre et fait jouer le bot.`;
+    nav.innerHTML = `<a class="lien-page" href="${RN.url('deploiement', plateauChoisi)}">Entrer dans la partie solo (mise en place)</a><a class="lien-page" href="${RN.url('joueur', plateauChoisi)}">Page joueur</a>`;
   }
   async function rejoindreDuel() {
     const expl = document.getElementById('rejoindre-expl');

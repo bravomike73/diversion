@@ -19,6 +19,9 @@
   let DUEL = null;
   try { const q = (Q.get('duel') || '').toUpperCase(); if (CODE_OK(q)) sessionStorage.setItem('div-duel', q); const c = sessionStorage.getItem('div-duel'); if (CODE_OK(c) && PAGE !== 'accueil') DUEL = c; } catch (e) {}
   const AUTO = Q.get('auto') === '1' && window.top !== window;   // page arbitre cachée dans la page du créateur du duel
+  // Solo : un duel local contre le général virtuel (bot.js), sans serveur ; la base est dans le navigateur (backendLocal)
+  let SOLO = false;
+  try { SOLO = !!DUEL && sessionStorage.getItem('div-solo') === DUEL; } catch (e) {}
   const K = { dep: `aigles-deploiement-${SLUG}-v1`, jPlateau: `aigles-partie-${SLUG}-plateau-v1`, arb: `aigles-arbitre-${SLUG}-v1` };
   const C = window.DIV_FB || null;
   const PARTIES = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
@@ -60,8 +63,46 @@
   const RN = { actif: false, role: null, partie: null, session: null, connecte: false, duel: DUEL, hote: false, PARTIES, parseId, tid, nomPartie, NOM_ROLE, plateauDe, url, NOM_PLATEAU };
   window.RN = RN;
 
+  /* ---------------- Base locale du mode solo : même interface que Firebase, rangée dans le localStorage ---------------- */
+  function backendLocal() {
+    const CLE = 'div-solo-db', ecoute = [];
+    const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { return {}; } };
+    const parts = p => String(p).split('/').filter(Boolean);
+    const valeur = (db, p) => { const v = parts(p).reduce((o, k) => o == null ? null : (o[k] ?? null), db); return v === undefined ? null : v; };
+    const prevenir = () => { const db = lire(); for (const x of ecoute.slice()) { const v = valeur(db, x.p), j = JSON.stringify(v); if (j !== x.j) { x.j = j; x.cb(v); } } };
+    window.addEventListener('storage', e => { if (e.key === CLE) prevenir(); });
+    return {
+      init: () => Promise.resolve({ uid: 'solo', email: null }),
+      anon: () => Promise.resolve('solo'),
+      login: () => Promise.reject(Object.assign(new Error('partie solo'), { code: 'SOLO' })),
+      logout: () => Promise.resolve(),
+      set: (p, v) => {
+        if (/arbitre\/sauvegarde$/.test(p)) return Promise.resolve();   // la page arbitre garde déjà sa sauvegarde locale
+        const db = lire(), k = parts(p); let o = db;
+        for (const x of k.slice(0, -1)) o = o[x] && typeof o[x] === 'object' ? o[x] : (o[x] = {});
+        if (v == null) delete o[k[k.length - 1]]; else o[k[k.length - 1]] = JSON.parse(JSON.stringify(v));
+        localStorage.setItem(CLE, JSON.stringify(db)); setTimeout(prevenir, 0); return Promise.resolve();
+      },
+      get: p => Promise.resolve(valeur(lire(), p)),
+      on: (p, cb) => { const x = { p, cb, j: undefined }; ecoute.push(x); setTimeout(prevenir, 0); return () => { const i = ecoute.indexOf(x); if (i >= 0) ecoute.splice(i, 1); }; },
+      onConn: cb => setTimeout(() => cb(true), 0),
+      vider: () => localStorage.removeItem(CLE),
+    };
+  }
+  const BL = backendLocal();
+  RN.solo = SOLO;
+  // accueil : nouvelle partie solo (le joueur prend son camp, le bot l'autre)
+  RN.soloCreer = async ({ camp, plateau, division }) => {
+    const r = camp === 'rouge' ? 'R' : 'B', bot = r === 'B' ? 'R' : 'B';
+    const code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+    BL.vider();
+    await BL.set('duel/' + code, { cree: 'solo', meta: { plateau: plateau || 'azov', hote: r, solo: true, division: division || null, quand: Date.now() }, membres: { [r]: 'solo', [bot]: 'bot' } });
+    sessionStorage.setItem('div-duel', code); sessionStorage.setItem('div-solo', code);
+    return code;
+  };
+
   /* ---------------- Accès à Firebase (ou au faux Firebase des tests : window.RN_BACKEND) ---------------- */
-  let B = window.RN_BACKEND || null;
+  let B = SOLO ? BL : window.RN_BACKEND || null;
   if (!B && C && C.apiKey && window.firebase) {
     const app = firebase.initializeApp(C), auth = app.auth(), db = app.database();
     if (C.emulateur) { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 9000); }   // tests seulement
@@ -157,12 +198,12 @@
 
   /* ---------------- Duel : qui suis-je, quel plateau, page arbitre cachée chez le créateur ---------------- */
   async function demarrerDuel() {
-    titre(`Duel ${DUEL}`);
+    titre(SOLO ? 'Partie solo' : `Duel ${DUEL}`);
     if (!RN.uid) return corps(`<div>Duel ${DUEL} : cet onglet n'est plus relié à la partie (onglet fermé ?). Revenez à l'<a href="index.html">accueil</a>.</div>`);
     let cree, membres, meta;
     try { [cree, membres] = await Promise.all([B.get(racine() + 'cree'), B.get(racine() + 'membres')]); meta = await B.get(racine() + 'meta'); }
     catch (e) { return corps(`<div>Duel ${DUEL} introuvable ou inaccessible.</div>`); }
-    membres = membres || {}; RN.hote = cree === RN.uid;
+    membres = membres || {}; RN.hote = cree === RN.uid; RN.meta = meta || {};
     RN.role = membres.B === RN.uid ? 'B' : membres.R === RN.uid ? 'R' : null;
     if (PAGE === 'arbitre' ? !RN.hote : !RN.role) return corps(`<div>Duel ${DUEL} : vous n'êtes pas ${PAGE === 'arbitre' ? 'son créateur' : 'l\'un de ses joueurs'}.</div>`);
     const pl = (meta && meta.plateau) || 'azov';
@@ -171,7 +212,7 @@
     if (localStorage.getItem(marque) !== tag) { for (const k of CLES[GROUPE]) localStorage.removeItem(k); localStorage.setItem(marque, tag); location.reload(); return; }
     RN.session = DUEL;
     B.onConn(v => { RN.connecte = v; voyant(); });
-    titre(`Duel ${DUEL} · ${PAGE === 'arbitre' ? 'arbitre automatique' : NOM_ROLE[RN.role]}`); voyant();
+    titre(`${SOLO ? 'Solo' : 'Duel ' + DUEL} · ${PAGE === 'arbitre' ? 'arbitre automatique' : NOM_ROLE[RN.role] + (SOLO ? ' contre le général virtuel' : '')}`); voyant();
     if (PAGE !== 'arbitre') document.body.classList.add('rn-en-ligne');
     ({ deploiement: brancherDeploiement, joueur: brancherJoueur, arbitre: brancherArbitre })[PAGE]();
     if (PAGE !== 'arbitre' && RN.hote) arbitreCache();
@@ -184,7 +225,7 @@
     f.style.cssText = 'position:fixed;left:-30000px;top:0;width:1400px;height:900px;border:0;visibility:hidden';
     document.body.appendChild(f);
     const n = document.createElement('div'); n.className = 'petit'; n.style.marginTop = '4px';
-    n.textContent = 'Vous avez créé ce duel : votre page arbitre la partie. Gardez-la ouverte pendant les tours.';
+    n.textContent = SOLO ? 'Partie solo : l\'arbitre et le général virtuel jouent dans cette page. Gardez-la ouverte pendant les tours.' : 'Vous avez créé ce duel : votre page arbitre la partie. Gardez-la ouverte pendant les tours.';
     el.appendChild(n);
   }
 
@@ -284,7 +325,7 @@
       const peindre = () => {
         const A = AR.A();
         const t = A ? A.S0.tour : null;
-        let h = `<div>${DUEL ? 'Duel ' + DUEL : 'Partie ' + nomPartie(RN.partie)} ouverte · plateau ${PLATEAU === 'prut' ? 'du Prut' : 'de Tokmak'}.</div>`;
+        let h = `<div>${SOLO ? 'Partie solo' : DUEL ? 'Duel ' + DUEL : 'Partie ' + nomPartie(RN.partie)} ouverte · plateau ${PLATEAU === 'prut' ? 'du Prut' : 'de Tokmak'}.</div>`;
         if (!A) h += `<div>Déploiements reçus : Bleu ${etat.dep.B ? '✔' : '—'} · Rouge ${etat.dep.R ? '✔' : '—'}</div>`;
         else h += `<div>Tour ${t} : ordres Bleu ${etat.ordres.B && etat.ordres.B[tid(t)] ? '✔' : '—'} · Rouge ${etat.ordres.R && etat.ordres.R[tid(t)] ? '✔' : '—'}</div>`;
         if (!DUEL) h += `<div>${choixPlateau()}<button id="rn-neuf">Nouvelle partie en ligne</button></div>`;
@@ -350,6 +391,27 @@
         try { A.okTour = { bleu: true, rouge: true }; A.gel = true; AR.maj(); window.confirmerTour(); } catch (e) { console.warn(e); message('Résolution automatique impossible : ' + e.message); }
         enCours = false;
       }, 300);
+      // solo : le général virtuel (bot.js) se déploie, puis donne ses ordres à chaque tour, dans la boîte de son camp
+      if (SOLO && window.BOT) {
+        const rb = (RN.meta.hote || 'B') === 'B' ? 'R' : 'B', cb = CAMP[rb], cleMemo = 'div-bot-' + DUEL;
+        let botOcc = false;
+        const botJoue = async () => {
+          if (botOcc) return; botOcc = true;
+          try {
+            const memo = JSON.parse(localStorage.getItem(cleMemo) || '{}'), A = AR.A(), boite = (await B.get(sess() + 'boite/' + rb)) || {};
+            if (!A && !boite.T00) {
+              const dep = window.BOT(PLATEAU, memo).deploiement(cb, {});
+              await B.set(sess() + 'boite/' + rb + '/T00', { texte: JSON.stringify({ [cb]: JSON.parse(JSON.stringify(dep)) }), quand: Date.now() });
+            } else if (A && !A.S0.fin && !boite[tid(A.S0.tour)]) {
+              const texte = window.BOT(PLATEAU, memo).ordres(JSON.parse(JSON.stringify(A.S0)), cb);
+              await B.set(sess() + 'boite/' + rb + '/' + tid(A.S0.tour), { texte, quand: Date.now() });
+            }
+            localStorage.setItem(cleMemo, JSON.stringify(memo));
+          } catch (e) { console.warn('bot', e); message('Général virtuel : ' + e.message); }
+          botOcc = false;
+        };
+        setInterval(botJoue, 1500); botJoue();
+      }
       // nouveau tour ouvert : on reprend les ordres déjà arrivés
       let tourVu = AR.A() ? AR.A().S0.tour : null;
       setInterval(() => { const A = AR.A(); const t = A ? A.S0.tour : null; if (t !== tourVu) { tourVu = t; prendreOrdres('B'); prendreOrdres('R'); peindre(); } }, 1000);
