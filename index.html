@@ -494,9 +494,9 @@
     <button id="retour">Revenir à l'écran 1</button>
   </div>
 
-<script src="firebase-compat.js?v=202612081444"></script>
-<script src="firebase-config.js?v=202612081444"></script>
-<script src="div-reseau.js?v=202612081444" data-page="accueil" data-plateau="azov"></script>
+<script src="firebase-compat.js?v=202612081452"></script>
+<script src="firebase-config.js?v=202612081452"></script>
+<script src="div-reseau.js?v=202612081452" data-page="accueil" data-plateau="azov"></script>
 <script>
   const modes = document.querySelectorAll('.mode');
   let modeChoisi = null;
@@ -691,6 +691,7 @@
 
   document.getElementById('annuler').onclick = () => document.getElementById('cadre-rejoindre').classList.remove('visible');
   document.getElementById('valider').onclick = () => {
+    if (modeChoisi === 'duel') return rejoindreDuel();
     document.getElementById('cadre-rejoindre').classList.remove('visible');
     document.querySelector('#suite div').textContent = "on irait directement au choix de la DIV, avec le camp restant";
     document.body.classList.add('zoom', 'suite');
@@ -719,6 +720,7 @@
     const id = document.getElementById('cx-id').value, mdp = document.getElementById('cx-mdp').value;
     if (!RN.parseId(id)) { msg.textContent = 'Identifiant inconnu : BleuAlpha, RougeBravo, ArbitreCharlie…'; return; }
     msg.textContent = 'Connexion…';
+    try { sessionStorage.removeItem('div-duel'); } catch (e) {}
     try {
       const { role, plateau } = await RN.connexionAccueil(id, mdp);
       // le plateau est celui de la partie ouverte par l'arbitre : les autres fronts sont grisés
@@ -736,7 +738,11 @@
   // fin du parcours (division choisie) : un joueur connecté entre dans la partie
   new MutationObserver(() => {
     if (!document.body.classList.contains('suite')) return;
-    if (!roleWargame) { try { localStorage.setItem('div-choix', JSON.stringify({ division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {} return; }
+    if (!roleWargame) {
+      try { localStorage.setItem('div-choix', JSON.stringify({ division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {}
+      if (modeChoisi === 'duel') entrerDuel();
+      return;
+    }
     try { localStorage.setItem('div-choix', JSON.stringify({ role: roleWargame, division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {}
     const nav = document.getElementById('liens-pages');
     if (nav && !nav.dataset.wargame) {
@@ -765,6 +771,40 @@
       document.body.classList.add('suite');
     }, 1400);
     return true;
+  }
+
+  // ===== Duel : le créateur reçoit un code à 6 caractères, l'adversaire le saisit et prend le camp restant =====
+  let roleDuel = null, duelCode = null, duelEnCours = false;
+  async function entrerDuel() {
+    const nav = document.getElementById('liens-pages'), txt = document.querySelector('#suite div');
+    if (!nav || nav.dataset.duel || duelEnCours) return;
+    if (!window.RN || !RN.actif) { txt.textContent = 'Duel indisponible : le jeu en ligne n\'est pas configuré.'; return; }
+    if (!roleDuel) {   // créateur : on ouvre la partie
+      duelEnCours = true; txt.textContent = 'Création du duel…';
+      try { duelCode = await RN.duelCreer({ camp: campChoisi, plateau: plateauChoisi, division: divChoisie }); }
+      catch (e) { duelEnCours = false; txt.textContent = 'Création du duel impossible : ' + (e.code === 'auth/operation-not-allowed' ? 'la connexion anonyme n\'est pas activée dans Firebase.' : (e.code || e.message)); return; }
+      duelEnCours = false;
+      txt.innerHTML = `Duel créé. Code à donner à votre adversaire : <b style="font-size:1.6em;letter-spacing:.25em;color:#fff">${duelCode}</b>`;
+    } else txt.textContent = `Duel ${duelCode} rejoint.`;
+    nav.dataset.duel = 1;
+    nav.innerHTML = `<a class="lien-page" href="${RN.url('deploiement', plateauChoisi)}">Entrer dans le duel ${duelCode} (mise en place)</a><a class="lien-page" href="${RN.url('joueur', plateauChoisi)}">Page joueur</a>`;
+  }
+  async function rejoindreDuel() {
+    const expl = document.getElementById('rejoindre-expl');
+    if (!window.RN || !RN.actif) { expl.textContent = 'Duel indisponible : le jeu en ligne n\'est pas configuré.'; return; }
+    expl.textContent = 'Recherche du duel…';
+    try {
+      const code = document.getElementById('code').value.trim().toUpperCase();
+      const { role, plateau } = await RN.duelRejoindre(code);
+      roleDuel = role; duelCode = code; modeChoisi = 'duel';
+      document.getElementById('cadre-rejoindre').classList.remove('visible');
+      document.querySelectorAll('.zone').forEach(z => z.classList.toggle('interdite', z.dataset.plateau !== plateau));
+      zoomVersEcran2();
+      setTimeout(() => { const c = document.querySelector(`.camp[data-camp="${role === 'B' ? 'bleu' : 'rouge'}"]`); if (c) c.click(); }, 1100);
+    } catch (e) {
+      expl.textContent = { CODE: 'Code invalide : 6 lettres ou chiffres.', INCONNU: 'Aucun duel avec ce code.', COMPLET: 'Ce duel a déjà ses deux joueurs.', TIMEOUT: 'Pas de réponse du serveur.' }[e.code]
+        || (e.code === 'auth/operation-not-allowed' ? 'La connexion anonyme n\'est pas activée dans Firebase.' : 'Impossible de rejoindre : ' + (e.code || e.message));
+    }
   }
 </script>
 </body>
