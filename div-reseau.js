@@ -1,0 +1,293 @@
+/* DIV.version : couche réseau (Firebase) des pages d'accueil, de mise en place, joueur et arbitre.
+   Wargame : comptes nominatifs comme Raspoutitsa (BleuAlpha, RougeAlpha, ArbitreAlpha… parties Alpha à Echo),
+   adresse <rôle><partie>@diversion.example, connexion gardée le temps de l'onglet.
+   Arbre : wargame/<partie>/session (numéro ouvert par l'arbitre), wargame/<partie>/s/<session>/boite/<B|R>/Tnn (ordres, T00 = déploiement),
+           wargame/<partie>/s/<session>/cr/<B|R>/Tnn (compte rendu + SYNCHRO ; Tnnr1… = renvoi), wargame/<partie>/arbitre/sauvegarde.
+   Sans connexion, les pages restent en copier-coller. */
+(function () {
+  'use strict';
+  const PAGE = (document.currentScript && document.currentScript.dataset.page) || 'joueur';
+  const C = window.DIV_FB || null;
+  const PARTIES = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
+  const ROLES = { bleu: 'B', rouge: 'R', arbitre: 'A' };
+  const NOM_ROLE = { B: 'Bleu', R: 'Rouge', A: 'Arbitre' };
+  const CAMP = { B: 'bleu', R: 'rouge' };
+  const DOMAINE = '@diversion.example';
+  const tid = t => 'T' + String(t).padStart(2, '0');
+  const nomPartie = p => p ? p[0].toUpperCase() + p.slice(1) : '';
+  const parseId = id => {
+    const m = String(id || '').trim().toLowerCase().replace(/@diversion\.example$/, '').replace(/[\s_.-]/g, '')
+      .match(/^(bleu|rouge|arbitre)(alpha|bravo|charlie|delta|echo)$/);
+    return m ? { role: ROLES[m[1]], partie: m[2], mail: m[1] + m[2] + DOMAINE } : null;
+  };
+  const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('délai dépassé'), { code: 'TIMEOUT' })), ms))]);
+
+  // clés locales des pages, effacées quand la partie en ligne change (nouvelle session ouverte par l'arbitre)
+  const CLES = {
+    joueur: ['aigles-deploiement-tokmak-v1', 'aigles-partie-tokmak-plateau-v1', 'aigles-partie-tokmak-v1', 'div-cr-appliques'],
+    arbitre: ['aigles-arbitre-tokmak-v1', 'aigles-arbitre-tokmak-plateau-v1', 'aigles-arbitre-tokmak-partie-v1', 'div-arb-refuses'],
+  };
+  const GROUPE = PAGE === 'arbitre' ? 'arbitre' : 'joueur';
+
+  const RN = { actif: false, role: null, partie: null, session: null, connecte: false, PARTIES, parseId, tid, nomPartie, NOM_ROLE };
+  window.RN = RN;
+
+  /* ---------------- Accès à Firebase (ou au faux Firebase des tests : window.RN_BACKEND) ---------------- */
+  let B = window.RN_BACKEND || null;
+  if (!B && C && C.apiKey && window.firebase) {
+    const app = firebase.initializeApp(C), auth = app.auth(), db = app.database();
+    if (C.emulateur) { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 9000); }   // tests seulement
+    B = {
+      init: () => auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(() => new Promise(ok => { const off = auth.onAuthStateChanged(u => { off(); ok(u && u.email ? u.email : null); }); })),
+      login: (mail, pwd) => auth.signInWithEmailAndPassword(mail, pwd).then(r => r.user.email),
+      logout: () => auth.signOut(),
+      set: (p, v) => db.ref(p).set(v),
+      get: p => db.ref(p).once('value').then(s => s.val()),
+      on: (p, cb) => { const r = db.ref(p); const f = s => cb(s.val()); r.on('value', f, e => console.warn('lecture refusée', p, e && e.code)); return () => r.off('value', f); },
+      onConn: cb => db.ref('.info/connected').on('value', s => cb(!!s.val())),
+    };
+  }
+  if (!B) return;   // pas de configuration : copier-coller seulement
+  RN.actif = true;
+  const racine = () => 'wargame/' + RN.partie + '/';
+  const sess = () => racine() + 's/' + RN.session + '/';
+  RN.login = async (id, pwd) => {
+    const w = parseId(id); if (!w) throw Object.assign(new Error('identifiant inconnu'), { code: 'BAD_ID' });
+    await timeout(B.login(w.mail, pwd), 15000); RN.role = w.role; RN.partie = w.partie; return w.role;
+  };
+  RN.init = async () => { const m = await timeout(B.init(), 15000); const w = m ? parseId(m) : null; RN.role = w ? w.role : null; RN.partie = w ? w.partie : null; return RN.role; };
+  RN.logout = async () => { await B.logout(); RN.role = null; RN.partie = null; };
+
+  /* ---------------- Bandeau réseau (toutes les pages de jeu) ---------------- */
+  const css = `#rn{position:fixed;right:10px;bottom:140px;z-index:9999;font:13px/1.35 system-ui,Segoe UI,Arial,sans-serif;color:#eee;background:rgba(20,24,20,.93);
+      border:1px solid #6b7a5a;border-radius:6px;padding:7px 10px;max-width:330px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+    #rn .l{display:inline-block;width:9px;height:9px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
+    #rn .l.on{background:#3fcf5a}#rn .l.off{background:#d8442c}
+    #rn input{width:130px;margin:3px 4px 3px 0;padding:3px 5px;font:inherit;color:#111}
+    #rn button{margin:4px 4px 0 0;padding:3px 9px;font:inherit;cursor:pointer;background:#2f3a2a;color:#fff;border:1px solid #9fb08a;border-radius:3px}
+    #rn button.fort{background:#4d6b2d;border-color:#c9e0a0;font-weight:700}
+    #rn .msg{margin-top:4px;color:#f3d38a}#rn .petit{font-size:11px;color:#aab}#rn a{color:#cde3a8}
+    #rn.replie .corps{display:none}#rn .tete{cursor:pointer;font-weight:600}
+    body.rn-en-ligne .camp-btn[data-camp]{display:none}`;
+  let el, corpsEl, teteEl;
+  function bandeau() {
+    if (el) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'rn';
+    el.innerHTML = '<div class="tete"><span class="l"></span><span class="t">En ligne</span></div><div class="corps"></div>';
+    document.body.appendChild(el); corpsEl = el.querySelector('.corps'); teteEl = el.querySelector('.t');
+    el.querySelector('.tete').onclick = () => el.classList.toggle('replie');
+  }
+  const voyant = () => { if (!el) return; const l = el.querySelector('.l'); l.className = 'l ' + (RN.connecte ? 'on' : 'off'); };
+  function titre(t) { bandeau(); teteEl.textContent = t; }
+  function corps(html) { bandeau(); corpsEl.innerHTML = html; return corpsEl; }
+  function message(t) { bandeau(); let m = corpsEl.querySelector('.msg'); if (!m) { m = document.createElement('div'); m.className = 'msg'; corpsEl.appendChild(m); } m.textContent = t; }
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function formulaireConnexion(attendu) {
+    titre('Hors ligne (copier-coller)');
+    const c = corps(`<div>Connexion au wargame en ligne :</div>
+      <input id="rn-id" placeholder="Identifiant (BleuAlpha…)" autocomplete="username"><input id="rn-mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      <div><button class="fort" id="rn-ok">Se connecter</button></div><div class="petit">Sans connexion, la page fonctionne en copier-coller.</div>`);
+    el.classList.remove('replie');
+    const go = async () => {
+      const id = c.querySelector('#rn-id').value, pwd = c.querySelector('#rn-mdp').value;
+      const w = parseId(id); if (!w) return message('Identifiant inconnu : BleuAlpha, RougeBravo, ArbitreCharlie…');
+      if (attendu && !attendu.includes(w.role)) return message(PAGE === 'arbitre' ? 'Cette page est celle de l\'arbitre : identifiant ArbitreAlpha…' : 'Cette page est celle des joueurs : identifiant BleuAlpha ou RougeAlpha…');
+      message('Connexion…');
+      try { await RN.login(id, pwd); demarrer(); }
+      catch (e) { message(/TIMEOUT/.test(e.code) ? 'Pas de réponse du serveur : vérifiez la connexion.' : 'Identifiant ou mot de passe incorrect.'); }
+    };
+    c.querySelector('#rn-ok').onclick = go; c.querySelector('#rn-mdp').onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+
+  /* ---------------- Démarrage ---------------- */
+  let demarre = false;
+  async function demarrer() {
+    if (demarre) return; demarre = true;
+    B.onConn(v => { RN.connecte = v; voyant(); });
+    titre(`${nomPartie(RN.partie)} · ${NOM_ROLE[RN.role]}`); voyant();
+    if (RN.role !== 'A') document.body.classList.add('rn-en-ligne');
+    B.on(racine() + 'session', s => surSession(s));
+  }
+  let sessionVue;
+  function surSession(s) {
+    if (s === sessionVue) return;
+    const premiere = sessionVue === undefined; sessionVue = s; RN.session = s || null;
+    if (!premiere) { location.reload(); return; }   // l'arbitre a ouvert une nouvelle partie
+    const marque = 'div-session-' + GROUPE, tag = RN.partie + '/' + s;
+    if (s && localStorage.getItem(marque) !== tag) {
+      // partie nouvelle pour cet appareil : on efface les données locales de la partie précédente
+      for (const k of CLES[GROUPE]) localStorage.removeItem(k);
+      localStorage.setItem(marque, tag); location.reload(); return;
+    }
+    ({ deploiement: brancherDeploiement, joueur: brancherJoueur, arbitre: brancherArbitre })[PAGE]();
+  }
+
+  /* ---------------- Page de mise en place ---------------- */
+  function brancherDeploiement() {
+    if (RN.role === 'A') return corps('<div>Compte arbitre : <a href="arbitre.html">ouvrir la page arbitre</a>.</div>');
+    forcerCamp();
+    if (!RN.session) return corps('<div>En attente de l\'arbitre : il n\'a pas encore ouvert la partie.</div>');
+    const c = CAMP[RN.role];
+    const html = deja => `<div>${deja ? 'Déploiement envoyé à l\'arbitre. Vous pouvez le corriger et le renvoyer tant que la partie n\'a pas commencé.' : 'Placez vos unités, puis envoyez votre déploiement à l\'arbitre.'}</div>
+      <button class="fort" id="rn-dep">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button> <a href="joueur.html">Page joueur →</a>`;
+    let deja = false;
+    const peindre = () => { corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep; };
+    const envoyerDep = async () => {
+      const e = JSON.parse(localStorage.getItem('aigles-deploiement-tokmak-v1') || 'null');
+      if (!e || !e[c] || !Object.values(e[c].pions || {}).some(p => p.hex)) return message('Aucune unité placée.');
+      try { await timeout(B.set(sess() + 'boite/' + RN.role + '/T00', { texte: JSON.stringify({ [c]: e[c] }), quand: Date.now() }), 15000); deja = true; peindre(); message('Déploiement envoyé.'); }
+      catch (err) { message('Envoi impossible : ' + (err.code || err.message) + '. Utilisez « Enregistrer (fichier) » et transmettez le fichier à l\'arbitre.'); }
+    };
+    B.get(sess() + 'boite/' + RN.role + '/T00').then(v => { deja = !!v; peindre(); }).catch(() => peindre());
+  }
+  function forcerCamp() {
+    const c = CAMP[RN.role]; if (!c) return;
+    const b = document.querySelector(`.camp-btn[data-camp="${c}"]`); if (b && !b.classList.contains('actif')) b.click();
+    const autre = document.getElementById('o-autre'); if (autre) { if (autre.checked) autre.click(); const lab = autre.closest('label'); if (lab) lab.style.display = 'none'; }
+  }
+
+  /* ---------------- Page joueur ---------------- */
+  function brancherJoueur() {
+    if (RN.role === 'A') return corps('<div>Compte arbitre : <a href="arbitre.html">ouvrir la page arbitre</a>.</div>');
+    if (!RN.session) return corps('<div>En attente de l\'arbitre : il n\'a pas encore ouvert la partie.</div>');
+    const c = CAMP[RN.role];
+    // autre appareil que celui de la mise en place : on reprend le déploiement envoyé
+    if (!localStorage.getItem('aigles-partie-tokmak-plateau-v1') && !localStorage.getItem('aigles-deploiement-tokmak-v1')) {
+      B.get(sess() + 'boite/' + RN.role + '/T00').then(v => {
+        if (!v) return corps('<div>Aucun déploiement envoyé : <a href="deploiement.html">page de mise en place</a>.</div>');
+        const d = JSON.parse(v.texte); localStorage.setItem('aigles-deploiement-tokmak-v1', JSON.stringify({ camp: c, bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} }, ...d }));
+        location.reload();
+      });
+      return;
+    }
+    forcerCamp();
+    const sb = document.getElementById('b-suivant'); if (sb) sb.style.display = 'none';
+    corps('<div class="etat">Connecté. Vos ordres partent à l\'arbitre avec « Envoyer à l\'arbitre ».</div><div class="petit">Secours : « Coller le compte rendu » reste disponible.</div>');
+    // envoi des ordres
+    const orig = window.envoyer;
+    if (typeof orig === 'function') window.envoyer = function () {
+      const t = window.partie ? window.partie.tour : null;
+      orig.apply(this, arguments);
+      const texte = window.messageOrdres ? window.messageOrdres() : document.getElementById('m-texte').value;
+      const tour = (texte.match(/"tour":(\d+)/) || [])[1] || t;
+      B.set(sess() + 'boite/' + RN.role + '/' + tid(tour), { texte, quand: Date.now() })
+        .then(() => { document.getElementById('modal').style.display = 'none'; message(`Ordres du tour ${tour} envoyés à l'arbitre.`); })
+        .catch(err => message('Envoi impossible (' + (err.code || err.message) + ') : copiez le message et transmettez-le à l\'arbitre.'));
+    };
+    if (document.getElementById('m-envoyer')) { const b = document.getElementById('m-envoyer'); b.onclick = window.envoyer; }
+    // réception des comptes rendus
+    const faits = new Set(JSON.parse(localStorage.getItem('div-cr-appliques') || '[]'));
+    B.on(sess() + 'cr/' + RN.role, v => {
+      if (!v) return;
+      const cles = Object.keys(v).sort();
+      for (const k of cles) {
+        if (faits.has(k)) continue;
+        const ta = document.getElementById('m-texte'), ap = document.getElementById('m-appliquer');
+        const tx = v[k].texte, i = tx.indexOf('SYNCHRO'); ta.readOnly = false; ta.value = i >= 0 ? tx.slice(i) : tx; ap.click();
+        document.getElementById('modal').style.display = 'none';
+        faits.add(k); localStorage.setItem('div-cr-appliques', JSON.stringify([...faits]));
+        message(/r\d+$/.test(k) ? `Ordres du tour ${+k.slice(1, 3)} renvoyés par l'arbitre : corrigez-les et renvoyez-les.` : `Compte rendu du tour ${+k.slice(1, 3)} reçu.`);
+      }
+    });
+  }
+
+  /* ---------------- Page arbitre ---------------- */
+  function brancherArbitre() {
+    if (RN.role !== 'A') return corps('<div>Compte joueur : <a href="joueur.html">ouvrir la page joueur</a>.</div>');
+    const AR = window.ARBITRE;
+    const nouvelle = async () => {
+      const b = corpsEl.querySelector('#rn-neuf');
+      if (RN.session && !b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer : les joueurs repartent de zéro ?'; return; }
+      const s = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x').padEnd(8, '0');
+      try { await B.set(racine() + 'arbitre/sauvegarde', null); await B.set(racine() + 'session', s); } catch (e) { message('Refusé : ' + (e.code || e.message)); }
+    };
+    if (!RN.session) {
+      corps(`<div>Partie ${nomPartie(RN.partie)} : aucune partie ouverte.</div><button class="fort" id="rn-neuf">Ouvrir une nouvelle partie en ligne</button>`).querySelector('#rn-neuf').onclick = nouvelle;
+      return;
+    }
+    const cle = 'aigles-arbitre-tokmak-v1';
+    // reprise de la sauvegarde en ligne (autre ordinateur ou mémoire effacée)
+    B.get(racine() + 'arbitre/sauvegarde').then(sv => {
+      if (sv && sv.session === RN.session && sv.A && !localStorage.getItem(cle)) { localStorage.setItem(cle, sv.A); location.reload(); return; }
+      suite();
+    }).catch(suite);
+    function suite() {
+      const etat = { dep: {}, ordres: {} };
+      const peindre = () => {
+        const A = AR.A();
+        const t = A ? A.S0.tour : null;
+        let h = `<div>Partie ${nomPartie(RN.partie)} ouverte.</div>`;
+        if (!A) h += `<div>Déploiements reçus : Bleu ${etat.dep.B ? '✔' : '—'} · Rouge ${etat.dep.R ? '✔' : '—'}</div>`;
+        else h += `<div>Tour ${t} : ordres Bleu ${etat.ordres.B && etat.ordres.B[tid(t)] ? '✔' : '—'} · Rouge ${etat.ordres.R && etat.ordres.R[tid(t)] ? '✔' : '—'}</div>`;
+        h += `<button id="rn-neuf">Nouvelle partie en ligne</button>`;
+        const c = corps(h); c.querySelector('#rn-neuf').onclick = nouvelle;
+      };
+      // messages refusés (renvoi) : on ne les reprend pas ; le joueur renvoie un message (même identique) qui, lui, est repris
+      const refuses = new Set(JSON.parse(localStorage.getItem('div-arb-refuses') || '[]'));
+      const origModal = window.montrerModal;
+      if (typeof origModal === 'function') window.montrerModal = function (titreM, texte) {
+        const m = /^Renvoi au camp (bleu|rouge)/.exec(titreM);
+        if (m) {
+          const r = m[1] === 'bleu' ? 'B' : 'R', A = AR.A(), t = A.S0.tour;
+          const anc = etat.ordres[r] && etat.ordres[r][tid(t)]; if (anc) { refuses.add(anc.quand); localStorage.setItem('div-arb-refuses', JSON.stringify([...refuses])); }
+          const n = Date.now() % 1e6;
+          B.set(sess() + 'cr/' + r + '/' + tid(t) + 'r' + n, { texte, quand: Date.now() }).then(() => message(`Renvoi transmis au camp ${m[1]}.`)).catch(e => { message('Renvoi non transmis (' + (e.code || e.message) + ') : copiez-le.'); origModal(titreM, texte); });
+          return;
+        }
+        return origModal.apply(this, arguments);
+      };
+      // fin du tour : comptes rendus envoyés aux deux camps, puis sauvegarde
+      const origConf = window.confirmerTour;
+      if (typeof origConf === 'function') window.confirmerTour = function () {
+        const A = AR.A(), R = AR.RES(), T = A.S0.tour;
+        const cr = c => `${R.textes[c]}\n\nSYNCHRO ${JSON.stringify({ tour: T + 1, camps: { [c]: R.synchro[c] } })}`;
+        const envois = [['B', cr('bleu')], ['R', cr('rouge')]];
+        origConf.apply(this, arguments);
+        Promise.all(envois.map(([r, texte]) => B.set(sess() + 'cr/' + r + '/' + tid(T), { texte, quand: Date.now() })))
+          .then(() => { message(`Comptes rendus du tour ${T} envoyés.`); sauvegarder(true); })
+          .catch(e => message('Comptes rendus non envoyés (' + (e.code || e.message) + ') : copiez-les depuis l\'onglet Historique.'));
+      };
+      if (document.getElementById('b-confirmer')) document.getElementById('b-confirmer').onclick = window.confirmerTour;
+      // sauvegarde en ligne régulière
+      let derniere = '';
+      const sauvegarder = force => {
+        const A = AR.A(); if (!A) return;
+        const j = JSON.stringify(A); if (!force && j === derniere) return; derniere = j;
+        B.set(racine() + 'arbitre/sauvegarde', { session: RN.session, A: j, quand: Date.now() }).catch(() => { derniere = ''; });
+      };
+      setInterval(sauvegarder, 15000);
+      // déploiements et ordres reçus
+      for (const r of ['B', 'R']) B.on(sess() + 'boite/' + r, v => {
+        etat.ordres[r] = v || {}; etat.dep[r] = v && v.T00;
+        const A = AR.A();
+        if (!A && v && v.T00) { try { window.prendreDep(JSON.parse(v.T00.texte)); AR.onglet('partie'); } catch (e) { console.warn(e); } }
+        if (A) prendreOrdres(r);
+        peindre();
+      });
+      const prendreOrdres = r => {
+        const A = AR.A(); if (!A || A.gel) return;
+        const c = CAMP[r], m = etat.ordres[r] && etat.ordres[r][tid(A.S0.tour)];
+        if (!m || refuses.has(m.quand) || A.brouillons[c] === m.texte) return;
+        A.brouillons[c] = m.texte; A.ecartes[c] = []; A.okTour[c] = false; A.renvois[c] = null;
+        AR.maj();
+        message(`Ordres ${NOM_ROLE[r].toLowerCase()}s du tour ${A.S0.tour} reçus.`);
+      };
+      // nouveau tour ouvert : on reprend les ordres déjà arrivés
+      let tourVu = AR.A() ? AR.A().S0.tour : null;
+      setInterval(() => { const A = AR.A(); const t = A ? A.S0.tour : null; if (t !== tourVu) { tourVu = t; prendreOrdres('B'); prendreOrdres('R'); peindre(); } }, 1000);
+      peindre();
+    }
+  }
+
+  /* ---------------- Accueil : connexion au wargame ---------------- */
+  RN.connexionAccueil = async (id, pwd) => { const r = await RN.login(id, pwd); return { role: r, partie: RN.partie }; };
+
+  if (PAGE === 'accueil') { RN.init().catch(() => null); return; }
+  const lancer = () => RN.init().then(r => {
+    const attendu = PAGE === 'arbitre' ? ['A'] : ['B', 'R'];
+    if (r && attendu.includes(r)) demarrer(); else formulaireConnexion(attendu);
+  }).catch(() => formulaireConnexion());
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
+})();

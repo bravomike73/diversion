@@ -8,4 +8,9 @@ Wargame de niveau division (plateau de Tokmak). Site : https://bravomike73.githu
 - `arbitre.html` : page arbitre.
 - `hex.js`, `plateaux.js` : géométrie et données du plateau ; `img/`, `cartes/` : images.
 
-Pour l'instant, les échanges entre joueurs et arbitre se font par copier-coller (blocs `ORDRES-JSON` et `SYNCHRO`). La synchronisation par Firebase viendra ensuite.
+## En ligne (Firebase)
+
+- `firebase-compat.js` : bibliothèque Firebase (app, auth, database) ; `firebase-config.js` : adresse du projet `diversion-2e812` (publique).
+- `div-reseau.js` : connexion et échanges. Wargame : comptes `BleuAlpha`, `RougeAlpha`, `ArbitreAlpha`… (parties Alpha à Echo, adresses `<rôle><partie>@diversion.example`).
+- `database.rules.json` : règles de sécurité, **à recopier dans la console Firebase** (Realtime Database > Règles > Publier) ; les pousser ici ne suffit pas.
+- Sans connexion, les pages restent en copier-coller (blocs `ORDRES-JSON` et `SYNCHRO`).
