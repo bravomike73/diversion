@@ -494,9 +494,9 @@
     <button id="retour">Revenir à l'écran 1</button>
   </div>
 
-<script src="firebase-compat.js?v=202612081452"></script>
-<script src="firebase-config.js?v=202612081452"></script>
-<script src="div-reseau.js?v=202612081452" data-page="accueil" data-plateau="azov"></script>
+<script src="firebase-compat.js?v=202612081457"></script>
+<script src="firebase-config.js?v=202612081457"></script>
+<script src="div-reseau.js?v=202612081457" data-page="accueil" data-plateau="azov"></script>
 <script>
   const modes = document.querySelectorAll('.mode');
   let modeChoisi = null;
@@ -778,11 +778,17 @@
   async function entrerDuel() {
     const nav = document.getElementById('liens-pages'), txt = document.querySelector('#suite div');
     if (!nav || nav.dataset.duel || duelEnCours) return;
-    if (!window.RN || !RN.actif) { txt.textContent = 'Duel indisponible : le jeu en ligne n\'est pas configuré.'; return; }
+    if (!window.RN || !RN.actif) { txt.textContent = 'Duel indisponible : le jeu en ligne n\'est pas configuré.'; nav.innerHTML = ''; return; }
     if (!roleDuel) {   // créateur : on ouvre la partie
-      duelEnCours = true; txt.textContent = 'Création du duel…';
+      duelEnCours = true; txt.textContent = 'Création du duel…'; nav.innerHTML = '';   // pas de lien tant que le duel n'existe pas
       try { duelCode = await RN.duelCreer({ camp: campChoisi, plateau: plateauChoisi, division: divChoisie }); }
-      catch (e) { duelEnCours = false; txt.textContent = 'Création du duel impossible : ' + (e.code === 'auth/operation-not-allowed' ? 'la connexion anonyme n\'est pas activée dans Firebase.' : (e.code || e.message)); return; }
+      catch (e) {
+        duelEnCours = false; console.warn('duel', e);
+        txt.innerHTML = '<b style="color:#ff8a70">Création du duel impossible</b> : ' + (e.code === 'auth/operation-not-allowed' || e.code === 'auth/admin-restricted-operation' ? 'la connexion anonyme n\'est pas activée dans Firebase (Authentication &gt; Sign-in method &gt; Anonyme).' : (e.code || e.message));
+        nav.innerHTML = '<button class="lien-page" id="duel-reessayer" style="background:none;cursor:pointer">Réessayer</button>';
+        document.getElementById('duel-reessayer').onclick = entrerDuel;
+        return;
+      }
       duelEnCours = false;
       txt.innerHTML = `Duel créé. Code à donner à votre adversaire : <b style="font-size:1.6em;letter-spacing:.25em;color:#fff">${duelCode}</b>`;
     } else txt.textContent = `Duel ${duelCode} rejoint.`;
