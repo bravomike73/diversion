@@ -7,6 +7,13 @@
 (function () {
   'use strict';
   const PAGE = (document.currentScript && document.currentScript.dataset.page) || 'joueur';
+  // plateau de la page (azov = Tokmak, prut) ; celui de la partie est dans le numéro de session (« prut… » ou « azov… »)
+  const PLATEAU = (document.currentScript && document.currentScript.dataset.plateau) || 'azov';
+  const SUFFIXE = { azov: '', prut: '-prut' }, NOM_PLATEAU = { azov: 'Tokmak', prut: 'Prut' };
+  const url = (page, pl = PLATEAU) => page + SUFFIXE[pl] + '.html';
+  const plateauDe = s => /^prut/.test(s || '') ? 'prut' : 'azov';
+  const SLUG = PLATEAU === 'prut' ? 'prut' : 'tokmak';
+  const K = { dep: `aigles-deploiement-${SLUG}-v1`, jPlateau: `aigles-partie-${SLUG}-plateau-v1`, arb: `aigles-arbitre-${SLUG}-v1` };
   const C = window.DIV_FB || null;
   const PARTIES = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
   const ROLES = { bleu: 'B', rouge: 'R', arbitre: 'A' };
@@ -24,12 +31,21 @@
 
   // clés locales des pages, effacées quand la partie en ligne change (nouvelle session ouverte par l'arbitre)
   const CLES = {
-    joueur: ['aigles-deploiement-tokmak-v1', 'aigles-partie-tokmak-plateau-v1', 'aigles-partie-tokmak-v1', 'div-cr-appliques'],
-    arbitre: ['aigles-arbitre-tokmak-v1', 'aigles-arbitre-tokmak-plateau-v1', 'aigles-arbitre-tokmak-partie-v1', 'div-arb-refuses'],
+    joueur: ['tokmak', 'prut'].flatMap(s => [`aigles-deploiement-${s}-v1`, `aigles-partie-${s}-plateau-v1`, `aigles-partie-${s}-v1`]).concat(['div-cr-appliques']),
+    arbitre: ['tokmak', 'prut'].flatMap(s => [`aigles-arbitre-${s}-v1`, `aigles-arbitre-${s}-plateau-v1`, `aigles-arbitre-${s}-partie-v1`]).concat(['div-arb-refuses']),
   };
+
+  // Prut : la composition des brigades bleues choisie à l'accueil (écran 5) passe à la page de mise en place, si celle-ci n'en a pas encore
+  if (PAGE === 'deploiement' && PLATEAU === 'prut') try {
+    const ch = JSON.parse(localStorage.getItem('div-choix') || 'null');
+    if (ch && ch.compo && ch.plateau === 'prut') {
+      const e = JSON.parse(localStorage.getItem(K.dep) || 'null') || { camp: 'bleu', bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} } };
+      if (!e.bleu.compo || !Object.keys(e.bleu.compo).length) { e.bleu.compo = ch.compo; localStorage.setItem(K.dep, JSON.stringify(e)); }
+    }
+  } catch (e) {}
   const GROUPE = PAGE === 'arbitre' ? 'arbitre' : 'joueur';
 
-  const RN = { actif: false, role: null, partie: null, session: null, connecte: false, PARTIES, parseId, tid, nomPartie, NOM_ROLE };
+  const RN = { actif: false, role: null, partie: null, session: null, connecte: false, PARTIES, parseId, tid, nomPartie, NOM_ROLE, plateauDe, url, NOM_PLATEAU };
   window.RN = RN;
 
   /* ---------------- Accès à Firebase (ou au faux Firebase des tests : window.RN_BACKEND) ---------------- */
@@ -115,6 +131,7 @@
     if (s === sessionVue) return;
     const premiere = sessionVue === undefined; sessionVue = s; RN.session = s || null;
     if (!premiere) { location.reload(); return; }   // l'arbitre a ouvert une nouvelle partie
+    if (s && plateauDe(s) !== PLATEAU) { location.replace(url(PAGE, plateauDe(s))); return; }   // la partie se joue sur l'autre plateau
     const marque = 'div-session-' + GROUPE, tag = RN.partie + '/' + s;
     if (s && localStorage.getItem(marque) !== tag) {
       // partie nouvelle pour cet appareil : on efface les données locales de la partie précédente
@@ -126,16 +143,16 @@
 
   /* ---------------- Page de mise en place ---------------- */
   function brancherDeploiement() {
-    if (RN.role === 'A') return corps('<div>Compte arbitre : <a href="arbitre.html">ouvrir la page arbitre</a>.</div>');
+    if (RN.role === 'A') return corps(`<div>Compte arbitre : <a href="${url('arbitre')}">ouvrir la page arbitre</a>.</div>`);
     forcerCamp();
     if (!RN.session) return corps('<div>En attente de l\'arbitre : il n\'a pas encore ouvert la partie.</div>');
     const c = CAMP[RN.role];
     const html = deja => `<div>${deja ? 'Déploiement envoyé à l\'arbitre. Vous pouvez le corriger et le renvoyer tant que la partie n\'a pas commencé.' : 'Placez vos unités, puis envoyez votre déploiement à l\'arbitre.'}</div>
-      <button class="fort" id="rn-dep">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button> <a href="joueur.html">Page joueur →</a>`;
+      <button class="fort" id="rn-dep">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button> <a href="${url('joueur')}">Page joueur →</a>`;
     let deja = false;
     const peindre = () => { corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep; };
     const envoyerDep = async () => {
-      const e = JSON.parse(localStorage.getItem('aigles-deploiement-tokmak-v1') || 'null');
+      const e = JSON.parse(localStorage.getItem(K.dep) || 'null');
       if (!e || !e[c] || !Object.values(e[c].pions || {}).some(p => p.hex)) return message('Aucune unité placée.');
       try { await timeout(B.set(sess() + 'boite/' + RN.role + '/T00', { texte: JSON.stringify({ [c]: e[c] }), quand: Date.now() }), 15000); deja = true; peindre(); message('Déploiement envoyé.'); }
       catch (err) { message('Envoi impossible : ' + (err.code || err.message) + '. Utilisez « Enregistrer (fichier) » et transmettez le fichier à l\'arbitre.'); }
@@ -150,14 +167,14 @@
 
   /* ---------------- Page joueur ---------------- */
   function brancherJoueur() {
-    if (RN.role === 'A') return corps('<div>Compte arbitre : <a href="arbitre.html">ouvrir la page arbitre</a>.</div>');
+    if (RN.role === 'A') return corps(`<div>Compte arbitre : <a href="${url('arbitre')}">ouvrir la page arbitre</a>.</div>`);
     if (!RN.session) return corps('<div>En attente de l\'arbitre : il n\'a pas encore ouvert la partie.</div>');
     const c = CAMP[RN.role];
     // autre appareil que celui de la mise en place : on reprend le déploiement envoyé
-    if (!localStorage.getItem('aigles-partie-tokmak-plateau-v1') && !localStorage.getItem('aigles-deploiement-tokmak-v1')) {
+    if (!localStorage.getItem(K.jPlateau) && !localStorage.getItem(K.dep)) {
       B.get(sess() + 'boite/' + RN.role + '/T00').then(v => {
-        if (!v) return corps('<div>Aucun déploiement envoyé : <a href="deploiement.html">page de mise en place</a>.</div>');
-        const d = JSON.parse(v.texte); localStorage.setItem('aigles-deploiement-tokmak-v1', JSON.stringify({ camp: c, bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} }, ...d }));
+        if (!v) return corps(`<div>Aucun déploiement envoyé : <a href="${url('deploiement')}">page de mise en place</a>.</div>`);
+        const d = JSON.parse(v.texte); localStorage.setItem(K.dep, JSON.stringify({ camp: c, bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} }, ...d }));
         location.reload();
       });
       return;
@@ -194,20 +211,22 @@
   }
 
   /* ---------------- Page arbitre ---------------- */
+  const choixPlateau = () => `<label>Plateau : <select id="rn-plateau" style="font:inherit">${['azov', 'prut'].map(p => `<option value="${p}" ${p === PLATEAU ? 'selected' : ''}>${p === 'prut' ? 'Prut (les ponts du Siret)' : 'Tokmak (Azov)'}</option>`).join('')}</select></label> `;
   function brancherArbitre() {
-    if (RN.role !== 'A') return corps('<div>Compte joueur : <a href="joueur.html">ouvrir la page joueur</a>.</div>');
+    if (RN.role !== 'A') return corps(`<div>Compte joueur : <a href="${url('joueur')}">ouvrir la page joueur</a>.</div>`);
     const AR = window.ARBITRE;
     const nouvelle = async () => {
       const b = corpsEl.querySelector('#rn-neuf');
       if (RN.session && !b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer : les joueurs repartent de zéro ?'; return; }
-      const s = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x').padEnd(8, '0');
+      const pl = (corpsEl.querySelector('#rn-plateau') || {}).value || PLATEAU;
+      const s = pl + Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x').padEnd(8, '0');
       try { await B.set(racine() + 'arbitre/sauvegarde', null); await B.set(racine() + 'session', s); } catch (e) { message('Refusé : ' + (e.code || e.message)); }
     };
     if (!RN.session) {
-      corps(`<div>Partie ${nomPartie(RN.partie)} : aucune partie ouverte.</div><button class="fort" id="rn-neuf">Ouvrir une nouvelle partie en ligne</button>`).querySelector('#rn-neuf').onclick = nouvelle;
+      corps(`<div>Partie ${nomPartie(RN.partie)} : aucune partie ouverte.</div>${choixPlateau()}<button class="fort" id="rn-neuf">Ouvrir une nouvelle partie en ligne</button>`).querySelector('#rn-neuf').onclick = nouvelle;
       return;
     }
-    const cle = 'aigles-arbitre-tokmak-v1';
+    const cle = K.arb;
     // reprise de la sauvegarde en ligne (autre ordinateur ou mémoire effacée)
     B.get(racine() + 'arbitre/sauvegarde').then(sv => {
       if (sv && sv.session === RN.session && sv.A && !localStorage.getItem(cle)) { localStorage.setItem(cle, sv.A); location.reload(); return; }
@@ -218,10 +237,10 @@
       const peindre = () => {
         const A = AR.A();
         const t = A ? A.S0.tour : null;
-        let h = `<div>Partie ${nomPartie(RN.partie)} ouverte.</div>`;
+        let h = `<div>Partie ${nomPartie(RN.partie)} ouverte · plateau ${PLATEAU === 'prut' ? 'du Prut' : 'de Tokmak'}.</div>`;
         if (!A) h += `<div>Déploiements reçus : Bleu ${etat.dep.B ? '✔' : '—'} · Rouge ${etat.dep.R ? '✔' : '—'}</div>`;
         else h += `<div>Tour ${t} : ordres Bleu ${etat.ordres.B && etat.ordres.B[tid(t)] ? '✔' : '—'} · Rouge ${etat.ordres.R && etat.ordres.R[tid(t)] ? '✔' : '—'}</div>`;
-        h += `<button id="rn-neuf">Nouvelle partie en ligne</button>`;
+        h += `<div>${choixPlateau()}<button id="rn-neuf">Nouvelle partie en ligne</button></div>`;
         const c = corps(h); c.querySelector('#rn-neuf').onclick = nouvelle;
       };
       // messages refusés (renvoi) : on ne les reprend pas ; le joueur renvoie un message (même identique) qui, lui, est repris
@@ -282,7 +301,11 @@
   }
 
   /* ---------------- Accueil : connexion au wargame ---------------- */
-  RN.connexionAccueil = async (id, pwd) => { const r = await RN.login(id, pwd); return { role: r, partie: RN.partie }; };
+  RN.connexionAccueil = async (id, pwd) => {
+    const r = await RN.login(id, pwd);
+    const s = await timeout(B.get(racine() + 'session'), 15000).catch(() => null);
+    return { role: r, partie: RN.partie, plateau: s ? plateauDe(s) : null };
+  };
 
   if (PAGE === 'accueil') { RN.init().catch(() => null); return; }
   const lancer = () => RN.init().then(r => {

@@ -312,6 +312,8 @@
   }
   .lien-page { padding: .45rem 1rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 3px; text-decoration: none; }
   .lien-page:hover { filter: brightness(1.2); }
+  .zone.interdite { opacity: .25; pointer-events: none; }
+  .div.indispo { opacity: .25; pointer-events: none; filter: grayscale(1); }
 </style>
 </head>
 <body>
@@ -492,9 +494,9 @@
     <button id="retour">Revenir à l'écran 1</button>
   </div>
 
-<script src="firebase-compat.js?v=202612081414"></script>
-<script src="firebase-config.js?v=202612081414"></script>
-<script src="div-reseau.js?v=202612081414" data-page="accueil"></script>
+<script src="firebase-compat.js?v=202612081444"></script>
+<script src="firebase-config.js?v=202612081444"></script>
+<script src="div-reseau.js?v=202612081444" data-page="accueil" data-plateau="azov"></script>
 <script>
   const modes = document.querySelectorAll('.mode');
   let modeChoisi = null;
@@ -518,10 +520,12 @@
   const vue = document.querySelector('#carte-europe g.vue');
   function choisirPlateau(z) {
     if (document.body.classList.contains('suite')) return;
+    if (!avantPlateau(z)) return;
     const cx = +z.dataset.cx, cy = +z.dataset.cy, k = 4;
     document.getElementById('carte-europe').classList.add('zoome'); document.body.classList.add('zoomcarte');
     vue.style.transformOrigin = '0 0';
     vue.style.transform = `translate(${200 - cx * k}px, ${-90 - cy * k}px) scale(${k})`;
+    if (plateauImpose()) return;
     // les Français arrivent aux Invalides pendant que la carte plonge encore : fondu enchaîné
     if (campChoisi === 'bleu') {
       setTimeout(() => document.body.classList.add('ecran4fr'), 600);
@@ -600,6 +604,7 @@
     });
     sec.querySelector('.valider').addEventListener('click', () => {
       const D2 = ODB[div];
+      compoChoisie = Object.fromEntries(D2.brigades.filter(b => !b.fixe).map((b, k) => [b.nom, b.regts.filter((r, i) => i !== compo[k]).map(r => r[0])]));
       document.body.classList.remove('ecran5fr');
       document.querySelector('#suite div').textContent = 'division validée (B ZARR : ' + ecartes(D2).join(', ') + ", 24e RI, 94e RI). Ouvrez la page qui vous concerne";
       document.body.classList.add('suite');
@@ -715,7 +720,9 @@
     if (!RN.parseId(id)) { msg.textContent = 'Identifiant inconnu : BleuAlpha, RougeBravo, ArbitreCharlie…'; return; }
     msg.textContent = 'Connexion…';
     try {
-      const { role } = await RN.connexionAccueil(id, mdp);
+      const { role, plateau } = await RN.connexionAccueil(id, mdp);
+      // le plateau est celui de la partie ouverte par l'arbitre : les autres fronts sont grisés
+      document.querySelectorAll('.zone').forEach(z => z.classList.toggle('interdite', !!plateau && z.dataset.plateau !== plateau));
       cadreCx.classList.remove('visible');
       if (role === 'A') { location.href = 'arbitre.html'; return; }
       roleWargame = role; modeChoisi = 'wargame';
@@ -728,14 +735,37 @@
   document.getElementById('cx-mdp').onkeydown = e => { if (e.key === 'Enter') connecter(); };
   // fin du parcours (division choisie) : un joueur connecté entre dans la partie
   new MutationObserver(() => {
-    if (!roleWargame || !document.body.classList.contains('suite')) return;
-    try { localStorage.setItem('div-choix', JSON.stringify({ role: roleWargame, division: divChoisie, quand: Date.now() })); } catch (e) {}
+    if (!document.body.classList.contains('suite')) return;
+    if (!roleWargame) { try { localStorage.setItem('div-choix', JSON.stringify({ division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {} return; }
+    try { localStorage.setItem('div-choix', JSON.stringify({ role: roleWargame, division: divChoisie, plateau: plateauChoisi, compo: compoChoisie, quand: Date.now() })); } catch (e) {}
     const nav = document.getElementById('liens-pages');
     if (nav && !nav.dataset.wargame) {
       nav.dataset.wargame = 1;
-      nav.innerHTML = `<a class="lien-page" href="deploiement.html">Entrer dans la partie ${RN.nomPartie(RN.partie)} (mise en place)</a><a class="lien-page" href="joueur.html">Page joueur</a>`;
+      nav.innerHTML = `<a class="lien-page" href="${RN.url('deploiement', plateauChoisi)}">Entrer dans la partie ${RN.nomPartie(RN.partie)} (mise en place)</a><a class="lien-page" href="${RN.url('joueur', plateauChoisi)}">Page joueur</a>`;
     }
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // ===== Plateau choisi (écran 3) : Tokmak impose ses divisions et ses brigades ; le Prut oppose la 3e DIV à la 2e DIV de la Garde =====
+  let plateauChoisi = 'azov', compoChoisie = null;
+  const ODB_TOKMAK = { bleu: '1re Division : 9e BIMa, 7e BB et 3-4 (US) BB.', rouge: '31e division mécanisée : 311e, 312e et 313e BM, 314e BB.' };
+  function avantPlateau(z) {
+    if (z.classList.contains('interdite')) return false;
+    plateauChoisi = z.dataset.plateau || 'azov'; compoChoisie = null;
+    document.querySelectorAll('#liens-pages a.lien-page').forEach(a => { const p = (a.getAttribute('href').match(/^(deploiement|joueur|arbitre)/) || [])[1]; if (p) a.href = p + (plateauChoisi === 'prut' ? '-prut' : '') + '.html'; });
+    // Prut : scénario « Les ponts du Siret », 3e Division contre 2e Division de la Garde
+    document.querySelectorAll('.div').forEach(d => d.classList.toggle('indispo', plateauChoisi === 'prut' && !['3', '2'].includes(d.dataset.div)));
+    return true;
+  }
+  function plateauImpose() {
+    // Tokmak : pas de choix de division ni de composition, on passe directement à la partie
+    if (plateauChoisi !== 'azov') return false;
+    setTimeout(() => {
+      document.body.classList.remove('ecran3', 'zoomcarte'); document.getElementById('carte-europe').classList.remove('zoome');
+      document.querySelector('#suite div').textContent = 'Plateau de Tokmak : divisions et brigades imposées. ' + ODB_TOKMAK[campChoisi === 'bleu' ? 'bleu' : 'rouge'];
+      document.body.classList.add('suite');
+    }, 1400);
+    return true;
+  }
 </script>
 </body>
 </html>
