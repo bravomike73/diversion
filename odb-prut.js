@@ -63,8 +63,9 @@ window.ODB_PRUT = {
         { id: 'r-291RFMG', nom: '291e RFMG', long: '291e régiment de fusiliers motorisés de la Garde', num: '291', genre: 'motorisée',
           regs: [['291 / 1', 'inf', 'moto'], ['291 / 2', 'inf', 'moto'], ['291 / 3', 'inf', 'moto'], ['291 / 4', 'inf', 'moto']], org: [['291 / ART', 'art'], ['291 / GEN', 'gen']] },
       ],
-      // noms provisoires : le tableau d'ordre de bataille ne donne pas encore les pions divisionnaires de la 42e DIV (repris de la 2e DIV, à nommer)
-      appuis: { pc: 'EM 42e DIV G', bsd: 'BSD 42', rid: '331e VDV', rbd: '11e RCI', zarr: '{i} / 141e Rosg.', gam: '55e RIH', grm: '{i} / 136', drone: '{i} / 1174', lru: 'Simferopol {i}',
+      // pions divisionnaires validés par Ben (8 déc.) : ceux de la 2e DIV, sauf le PC, la BSD et les SGRM, déclinés pour la 42e
+      // (les SGRM « 136 » se confondaient avec la 136e BFMG de renfort)
+      appuis: { pc: 'EM 42e DIV G', bsd: 'BSD 42', rid: '331e VDV', rbd: '11e RCI', zarr: '{i} / 141e Rosg.', gam: '55e RIH', grm: '{i} / 42e Rens.', drone: '{i} / 1174', lru: 'Simferopol {i}',
         gen: '{i} / 211', satcp: '{i} / 1117', samp: '4 / 1117', ge: '{i} / 47' },
     },
   },
