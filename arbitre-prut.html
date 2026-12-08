@@ -388,7 +388,7 @@ function empriseBrigade(tete, k, mission, fuseau, etire) {
     for (const g of garde) for (let s = 0; s < 6; s++) { const v = HEX.voisin(g, s); if (ok(v) && !pris.has(v) && !cand.includes(v)) cand.push(v); }
     if (!cand.length) break;
     // on garde l'échelon : d'abord les hexagones à la même profondeur (même ligne face à la direction), en prolongeant le front sur le côté
-    const proj = h => { const [x, y] = ctr(h); return x * ux + y * uy; }, ecart = h => Math.floor(Math.abs(proj(h) - proj(r)) / (w * .6));
+    const proj = h => { const [x, y] = ctr(h); return x * ux + y * uy; }, ecart = h => r ? Math.floor(Math.abs(proj(h) - proj(r)) / (w * .6)) : 0;   // r nul : hexagone hors plateau
     cand.sort((a, b) => ecart(a) - ecart(b) || (r ? HEX.distance(a, r) - HEX.distance(b, r) : 0) || HEX.distance(a, tete) - HEX.distance(b, tete));
     garde.push(cand[0]);
   }
@@ -2298,7 +2298,7 @@ const AR = (() => {
           break; }
         case 'sead': {
           if (!ok) break;
-          const Z = zoneDeCarte(); for (const u of U(S, e)) if ((u.type === 'satcp' || u.type === 'samp') && Z.includes(Pn(S, e)[u.id].hex)) { detruire(e, u.id, 'SEAD'); eff.push(`${u.nom} détruite`); }
+          const Z = zoneDeCarte(); for (const u of U(S, e)) if ((u.type === 'satcp' || u.type === 'samp') && Pn(S, e)[u.id] && Z.includes(Pn(S, e)[u.id].hex)) { detruire(e, u.id, 'SEAD'); eff.push(`${u.nom} détruite`); }
           if (!eff.length) eff.push('aucune défense sol-air dans la zone'); break; }
         case 'bombardement': {
           if (!ok) break;
