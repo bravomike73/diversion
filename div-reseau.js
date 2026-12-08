@@ -13,6 +13,12 @@
   const url = (page, pl = PLATEAU) => page + SUFFIXE[pl] + '.html';
   const plateauDe = s => /^prut/.test(s || '') ? 'prut' : 'azov';
   const SLUG = PLATEAU === 'prut' ? 'prut' : 'tokmak';
+  // Duel : code de partie (6 caractères), gardé le temps de l'onglet ; la page du créateur arbitre automatiquement
+  const Q = new URLSearchParams(location.search);
+  const CODE_OK = c => /^[A-HJ-NP-Z2-9]{6}$/.test(c || '');
+  let DUEL = null;
+  try { const q = (Q.get('duel') || '').toUpperCase(); if (CODE_OK(q)) sessionStorage.setItem('div-duel', q); const c = sessionStorage.getItem('div-duel'); if (CODE_OK(c) && PAGE !== 'accueil') DUEL = c; } catch (e) {}
+  const AUTO = Q.get('auto') === '1' && window.top !== window;   // page arbitre cachée dans la page du créateur du duel
   const K = { dep: `aigles-deploiement-${SLUG}-v1`, jPlateau: `aigles-partie-${SLUG}-plateau-v1`, arb: `aigles-arbitre-${SLUG}-v1` };
   const C = window.DIV_FB || null;
   const PARTIES = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
@@ -45,7 +51,7 @@
   } catch (e) {}
   const GROUPE = PAGE === 'arbitre' ? 'arbitre' : 'joueur';
 
-  const RN = { actif: false, role: null, partie: null, session: null, connecte: false, PARTIES, parseId, tid, nomPartie, NOM_ROLE, plateauDe, url, NOM_PLATEAU };
+  const RN = { actif: false, role: null, partie: null, session: null, connecte: false, duel: DUEL, hote: false, PARTIES, parseId, tid, nomPartie, NOM_ROLE, plateauDe, url, NOM_PLATEAU };
   window.RN = RN;
 
   /* ---------------- Accès à Firebase (ou au faux Firebase des tests : window.RN_BACKEND) ---------------- */
@@ -54,7 +60,8 @@
     const app = firebase.initializeApp(C), auth = app.auth(), db = app.database();
     if (C.emulateur) { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 9000); }   // tests seulement
     B = {
-      init: () => auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(() => new Promise(ok => { const off = auth.onAuthStateChanged(u => { off(); ok(u && u.email ? u.email : null); }); })),
+      init: () => auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(() => new Promise(ok => { const off = auth.onAuthStateChanged(u => { off(); ok(u ? { email: u.email || null, uid: u.uid } : null); }); })),
+      anon: () => auth.currentUser ? Promise.resolve(auth.currentUser.uid) : auth.signInAnonymously().then(r => r.user.uid),
       login: (mail, pwd) => auth.signInWithEmailAndPassword(mail, pwd).then(r => r.user.email),
       logout: () => auth.signOut(),
       set: (p, v) => db.ref(p).set(v),
@@ -65,13 +72,13 @@
   }
   if (!B) return;   // pas de configuration : copier-coller seulement
   RN.actif = true;
-  const racine = () => 'wargame/' + RN.partie + '/';
-  const sess = () => racine() + 's/' + RN.session + '/';
+  const racine = () => DUEL ? 'duel/' + DUEL + '/' : 'wargame/' + RN.partie + '/';
+  const sess = () => DUEL ? racine() : racine() + 's/' + RN.session + '/';
   RN.login = async (id, pwd) => {
     const w = parseId(id); if (!w) throw Object.assign(new Error('identifiant inconnu'), { code: 'BAD_ID' });
     await timeout(B.login(w.mail, pwd), 15000); RN.role = w.role; RN.partie = w.partie; return w.role;
   };
-  RN.init = async () => { const m = await timeout(B.init(), 15000); const w = m ? parseId(m) : null; RN.role = w ? w.role : null; RN.partie = w ? w.partie : null; return RN.role; };
+  RN.init = async () => { const u = await timeout(B.init(), 15000); RN.uid = u ? u.uid : null; const w = u && u.email ? parseId(u.email) : null; RN.role = w ? w.role : null; RN.partie = w ? w.partie : null; return RN.role; };
   RN.logout = async () => { await B.logout(); RN.role = null; RN.partie = null; };
 
   /* ---------------- Bandeau réseau (toutes les pages de jeu) ---------------- */
@@ -88,6 +95,7 @@
   let el, corpsEl, teteEl;
   function bandeau() {
     if (el) return;
+    if (AUTO) { el = document.createElement('div'); el.innerHTML = '<div class="tete"><span class="l"></span><span class="t"></span></div><div class="corps"></div>'; corpsEl = el.querySelector('.corps'); teteEl = el.querySelector('.t'); return; }
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'rn';
     el.innerHTML = '<div class="tete"><span class="l"></span><span class="t">En ligne</span></div><div class="corps"></div>';
@@ -139,6 +147,39 @@
       localStorage.setItem(marque, tag); location.reload(); return;
     }
     ({ deploiement: brancherDeploiement, joueur: brancherJoueur, arbitre: brancherArbitre })[PAGE]();
+  }
+
+  /* ---------------- Duel : qui suis-je, quel plateau, page arbitre cachée chez le créateur ---------------- */
+  async function demarrerDuel() {
+    titre(`Duel ${DUEL}`);
+    if (!RN.uid) return corps(`<div>Duel ${DUEL} : cet onglet n'est plus relié à la partie (onglet fermé ?). Revenez à l'<a href="index.html">accueil</a>.</div>`);
+    let cree, membres, meta;
+    try { [cree, membres] = await Promise.all([B.get(racine() + 'cree'), B.get(racine() + 'membres')]); meta = await B.get(racine() + 'meta'); }
+    catch (e) { return corps(`<div>Duel ${DUEL} introuvable ou inaccessible.</div>`); }
+    membres = membres || {}; RN.hote = cree === RN.uid;
+    RN.role = membres.B === RN.uid ? 'B' : membres.R === RN.uid ? 'R' : null;
+    if (PAGE === 'arbitre' ? !RN.hote : !RN.role) return corps(`<div>Duel ${DUEL} : vous n'êtes pas ${PAGE === 'arbitre' ? 'son créateur' : 'l\'un de ses joueurs'}.</div>`);
+    const pl = (meta && meta.plateau) || 'azov';
+    if (pl !== PLATEAU) { location.replace(url(PAGE, pl) + location.search); return; }
+    const marque = 'div-session-' + GROUPE, tag = 'duel/' + DUEL + '/' + cree;
+    if (localStorage.getItem(marque) !== tag) { for (const k of CLES[GROUPE]) localStorage.removeItem(k); localStorage.setItem(marque, tag); location.reload(); return; }
+    RN.session = DUEL;
+    B.onConn(v => { RN.connecte = v; voyant(); });
+    titre(`Duel ${DUEL} · ${PAGE === 'arbitre' ? 'arbitre automatique' : NOM_ROLE[RN.role]}`); voyant();
+    if (PAGE !== 'arbitre') document.body.classList.add('rn-en-ligne');
+    ({ deploiement: brancherDeploiement, joueur: brancherJoueur, arbitre: brancherArbitre })[PAGE]();
+    if (PAGE !== 'arbitre' && RN.hote) arbitreCache();
+  }
+  // le créateur du duel arbitre : sa page arbitre tourne, cachée, dans sa page de mise en place ou de jeu
+  function arbitreCache() {
+    if (document.getElementById('rn-arbitre')) return;
+    const f = document.createElement('iframe'); f.id = 'rn-arbitre'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.src = url('arbitre') + '?duel=' + DUEL + '&auto=1';
+    f.style.cssText = 'position:fixed;left:-30000px;top:0;width:1400px;height:900px;border:0;visibility:hidden';
+    document.body.appendChild(f);
+    const n = document.createElement('div'); n.className = 'petit'; n.style.marginTop = '4px';
+    n.textContent = 'Vous avez créé ce duel : votre page arbitre la partie. Gardez-la ouverte pendant les tours.';
+    el.appendChild(n);
   }
 
   /* ---------------- Page de mise en place ---------------- */
@@ -213,7 +254,7 @@
   /* ---------------- Page arbitre ---------------- */
   const choixPlateau = () => `<label>Plateau : <select id="rn-plateau" style="font:inherit">${['azov', 'prut'].map(p => `<option value="${p}" ${p === PLATEAU ? 'selected' : ''}>${p === 'prut' ? 'Prut (les ponts du Siret)' : 'Tokmak (Azov)'}</option>`).join('')}</select></label> `;
   function brancherArbitre() {
-    if (RN.role !== 'A') return corps(`<div>Compte joueur : <a href="${url('joueur')}">ouvrir la page joueur</a>.</div>`);
+    if (RN.role !== 'A' && !(DUEL && RN.hote)) return corps(`<div>Compte joueur : <a href="${url('joueur')}">ouvrir la page joueur</a>.</div>`);
     const AR = window.ARBITRE;
     const nouvelle = async () => {
       const b = corpsEl.querySelector('#rn-neuf');
@@ -237,11 +278,11 @@
       const peindre = () => {
         const A = AR.A();
         const t = A ? A.S0.tour : null;
-        let h = `<div>Partie ${nomPartie(RN.partie)} ouverte · plateau ${PLATEAU === 'prut' ? 'du Prut' : 'de Tokmak'}.</div>`;
+        let h = `<div>${DUEL ? 'Duel ' + DUEL : 'Partie ' + nomPartie(RN.partie)} ouverte · plateau ${PLATEAU === 'prut' ? 'du Prut' : 'de Tokmak'}.</div>`;
         if (!A) h += `<div>Déploiements reçus : Bleu ${etat.dep.B ? '✔' : '—'} · Rouge ${etat.dep.R ? '✔' : '—'}</div>`;
         else h += `<div>Tour ${t} : ordres Bleu ${etat.ordres.B && etat.ordres.B[tid(t)] ? '✔' : '—'} · Rouge ${etat.ordres.R && etat.ordres.R[tid(t)] ? '✔' : '—'}</div>`;
-        h += `<div>${choixPlateau()}<button id="rn-neuf">Nouvelle partie en ligne</button></div>`;
-        const c = corps(h); c.querySelector('#rn-neuf').onclick = nouvelle;
+        if (!DUEL) h += `<div>${choixPlateau()}<button id="rn-neuf">Nouvelle partie en ligne</button></div>`;
+        const c = corps(h); if (!DUEL) c.querySelector('#rn-neuf').onclick = nouvelle;
       };
       // messages refusés (renvoi) : on ne les reprend pas ; le joueur renvoie un message (même identique) qui, lui, est repris
       const refuses = new Set(JSON.parse(localStorage.getItem('div-arb-refuses') || '[]'));
@@ -284,6 +325,7 @@
         if (!A && v && v.T00) { try { window.prendreDep(JSON.parse(v.T00.texte)); AR.onglet('partie'); } catch (e) { console.warn(e); } }
         if (A) prendreOrdres(r);
         peindre();
+        if (DUEL && !A && etat.dep.B && etat.dep.R) setTimeout(() => { const b = document.getElementById('b-commencer'); if (!AR.A() && b && !b.disabled) b.click(); peindre(); }, 400);
       });
       const prendreOrdres = r => {
         const A = AR.A(); if (!A || A.gel) return;
@@ -292,7 +334,16 @@
         A.brouillons[c] = m.texte; A.ecartes[c] = []; A.okTour[c] = false; A.renvois[c] = null;
         AR.maj();
         message(`Ordres ${NOM_ROLE[r].toLowerCase()}s du tour ${A.S0.tour} reçus.`);
+        if (DUEL) resoudreAuto();
       };
+      // duel : le tour se résout seul dès que les deux camps ont envoyé leurs ordres (ordres invalides ignorés)
+      let enCours = false;
+      const resoudreAuto = () => setTimeout(() => {
+        const A = AR.A(); if (enCours || !A || A.S0.fin || !A.brouillons.bleu || !A.brouillons.rouge) return;
+        enCours = true;
+        try { A.okTour = { bleu: true, rouge: true }; A.gel = true; AR.maj(); window.confirmerTour(); } catch (e) { console.warn(e); message('Résolution automatique impossible : ' + e.message); }
+        enCours = false;
+      }, 300);
       // nouveau tour ouvert : on reprend les ordres déjà arrivés
       let tourVu = AR.A() ? AR.A().S0.tour : null;
       setInterval(() => { const A = AR.A(); const t = A ? A.S0.tour : null; if (t !== tourVu) { tourVu = t; prendreOrdres('B'); prendreOrdres('R'); peindre(); } }, 1000);
@@ -307,8 +358,34 @@
     return { role: r, partie: RN.partie, plateau: s ? plateauDe(s) : null };
   };
 
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  RN.duelCreer = async ({ camp, plateau, division }) => {
+    const uid = await timeout(B.anon(), 15000), r = camp === 'rouge' ? 'R' : 'B';
+    for (let essai = 0; essai < 6; essai++) {
+      const code = Array.from({ length: 6 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
+      try { await B.set('duel/' + code + '/cree', uid); } catch (e) { continue; }   // code déjà pris
+      await B.set('duel/' + code + '/meta', { plateau: plateau || 'azov', hote: r, division: division || null, quand: Date.now() });
+      await B.set('duel/' + code + '/membres/' + r, uid);
+      sessionStorage.setItem('div-duel', code); RN.role = r;
+      return code;
+    }
+    throw Object.assign(new Error('pas de code libre'), { code: 'CODE' });
+  };
+  RN.duelRejoindre = async code => {
+    code = String(code || '').trim().toUpperCase();
+    if (!CODE_OK(code)) throw Object.assign(new Error('code'), { code: 'CODE' });
+    const uid = await timeout(B.anon(), 15000);
+    if (!(await B.get('duel/' + code + '/cree'))) throw Object.assign(new Error('inconnu'), { code: 'INCONNU' });
+    const m = (await B.get('duel/' + code + '/membres')) || {};
+    let r = m.B === uid ? 'B' : m.R === uid ? 'R' : !m.B ? 'B' : !m.R ? 'R' : null;
+    if (!r) throw Object.assign(new Error('complet'), { code: 'COMPLET' });
+    if (m[r] !== uid) await B.set('duel/' + code + '/membres/' + r, uid);
+    const meta = (await B.get('duel/' + code + '/meta')) || {};
+    sessionStorage.setItem('div-duel', code); RN.role = r;
+    return { role: r, plateau: meta.plateau || 'azov' };
+  };
   if (PAGE === 'accueil') { RN.init().catch(() => null); return; }
-  const lancer = () => RN.init().then(r => {
+  const lancer = () => DUEL ? RN.init().then(demarrerDuel, () => corps('Connexion impossible.')) : RN.init().then(r => {
     const attendu = PAGE === 'arbitre' ? ['A'] : ['B', 'R'];
     if (r && attendu.includes(r)) demarrer(); else formulaireConnexion(attendu);
   }).catch(() => formulaireConnexion());

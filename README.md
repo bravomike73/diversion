@@ -11,5 +11,6 @@ Wargame de niveau division (plateaux de Tokmak et du Prut). Site : https://bravo
 
 - `firebase-compat.js` : bibliothèque Firebase (app, auth, database) ; `firebase-config.js` : adresse du projet `diversion-2e812` (publique).
 - `div-reseau.js` : connexion et échanges. Wargame : comptes `BleuAlpha`, `RougeAlpha`, `ArbitreAlpha`… (parties Alpha à Echo, adresses `<rôle><partie>@diversion.example`). L'arbitre choisit le plateau en ouvrant la partie ; il est inscrit dans le numéro de session (`prut…` ou `azov…`) et chaque page renvoie vers celle du bon plateau.
+- Duel : le créateur reçoit un code à 6 caractères, l'adversaire le saisit à l'accueil (« Rejoindre une partie ») et prend le camp restant. La page du créateur arbitre seule, dans une page arbitre cachée : le tour se résout dès que les deux camps ont envoyé leurs ordres. Connexion anonyme Firebase (à activer dans la console : Authentication > Sign-in method > Anonyme).
 - `database.rules.json` : règles de sécurité, **à recopier dans la console Firebase** (Realtime Database > Règles > Publier) ; les pousser ici ne suffit pas.
 - Sans connexion, les pages restent en copier-coller (blocs `ORDRES-JSON` et `SYNCHRO`).
