@@ -41,12 +41,18 @@
     arbitre: ['tokmak', 'prut'].flatMap(s => [`aigles-arbitre-${s}-v1`, `aigles-arbitre-${s}-plateau-v1`, `aigles-arbitre-${s}-partie-v1`]).concat(['div-arb-refuses']),
   };
 
-  // Prut : la composition des brigades bleues choisie à l'accueil (écran 5) passe à la page de mise en place, si celle-ci n'en a pas encore
+  // Prut (plateau ouvert) : la division choisie à l'accueil (et, côté bleu, la composition des brigades) passe à la page de mise en place.
+  // Changer de division repart d'un déploiement vide pour ce camp ; sinon la composition déjà réglée sur la page est gardée.
   if (PAGE === 'deploiement' && PLATEAU === 'prut') try {
     const ch = JSON.parse(localStorage.getItem('div-choix') || 'null');
-    if (ch && ch.compo && ch.plateau === 'prut') {
-      const e = JSON.parse(localStorage.getItem(K.dep) || 'null') || { camp: 'bleu', bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} } };
-      if (!e.bleu.compo || !Object.keys(e.bleu.compo).length) { e.bleu.compo = ch.compo; localStorage.setItem(K.dep, JSON.stringify(e)); }
+    if (ch && ch.plateau === 'prut' && ch.division) {
+      const div = String(ch.division), c = ['2', '42'].includes(div) ? 'rouge' : 'bleu';
+      const e = JSON.parse(localStorage.getItem(K.dep) || 'null') || { camp: c, bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} } };
+      const X = e[c] || (e[c] = { compo: {}, pions: {} }), cur = (X.compo && X.compo.div) || (c === 'bleu' ? '3' : '2');
+      if (cur !== div) { X.compo = Object.assign({}, ch.compo || {}, { div }); X.pions = {}; }
+      else if (!X.compo || !Object.keys(X.compo).some(k => k !== 'div')) X.compo = Object.assign({}, ch.compo || {}, { div });
+      else X.compo.div = div;
+      e.camp = c; localStorage.setItem(K.dep, JSON.stringify(e));
     }
   } catch (e) {}
   const GROUPE = PAGE === 'arbitre' ? 'arbitre' : 'joueur';

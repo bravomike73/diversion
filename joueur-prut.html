@@ -201,6 +201,7 @@
 window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}}, "rouge": {"compo": {}, "pions": {}}};</script>
 <script src="hex.js?v=202612081457"></script>
 <script src="plateaux-prut.js?v=202612081457"></script>
+<script src="odb-prut.js?v=202612081900"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
 <script src="div-reseau.js?v=202612081457" data-page="joueur" data-plateau="prut"></script>
@@ -261,30 +262,34 @@ const ROLE_OBJECTIF = {
 const libelleObjectif = mi => mi === "Défense d'usure" ? 'Zone de regroupement' : 'Objectif';
 const MAX_APPUI = 2, DIST_PC_BSD = 4, NB_FORTS = 3;
 
-/* ====== Ordres de bataille (tableau-ordre-de-bataille.xlsx, 6 déc.) ====== */
-const COMPO_BLEU = {
-  '6e BLB': { types: 'Motorisée ou blindée', regs: [['1er RS', 'cav'], ['1er REC', 'cav'], ['2e REI', 'inf'], ['13e DBLE', 'inf'], ['21e RIMa', 'inf']],
-    defaut: ['1er REC', '2e REI', '13e DBLE', '21e RIMa'], typer: (inf, cav) => inf === 3 && cav === 1 ? 'motorisée' : inf === 2 && cav === 2 ? 'blindée' : null },
-  '2e BB': { types: 'Mécanisée ou blindée', regs: [['12e RC', 'cav'], ['501e RCC', 'cav'], ['16e BCP', 'inf'], ['92e RI', 'inf'], ['RMT', 'inf']],
-    defaut: ['12e RC', '16e BCP', '92e RI', 'RMT'], typer: (inf, cav) => inf === 3 && cav === 1 ? 'mécanisée' : inf === 2 && cav === 2 ? 'blindée' : null },
-};
+/* ====== Ordres de bataille : division choisie par chaque camp (odb-prut.js, compo.div) ====== */
+const divDe = camp => { const d = etat[camp] && etat[camp].compo && etat[camp].compo.div; return d && ODB_PRUT[camp][d] ? d : ODB_PRUT.defaut[camp]; };
+const ODBc = camp => ODB_PRUT[camp][divDe(camp)];
+const brigadesDe = camp => ODBc(camp).brigades.concat(ODB_PRUT.renforts[camp] || []);
+const choixDe = (camp, b) => { const c = ((etat[camp] || {}).compo || {})[b.nom]; return Array.isArray(c) ? c : b.defaut; };
+function genreBrig(camp, b) {
+  if (b.genre) return b.genre;
+  const ch = choixDe(camp, b), inf = ch.filter(r => (b.regs.find(x => x[0] === r) || [])[1] === 'inf').length, cav = ch.length - inf;
+  return inf === 3 && cav === 1 ? (b.mode === 'mot' ? 'motorisée' : 'mécanisée') : inf === 2 && cav === 2 ? 'blindée' : null;
+}
+const nomA = (t, i) => String(t).replace('{i}', i);
 function appuis(camp, n) {
-  const B = camp === 'bleu';
+  const A = ODBc(camp).appuis, B = camp === 'bleu';
   const L = [
-    ['pc', 'PC', 'PC de division', B ? 'EM 3e DIV' : 'EM 2e DIV G'],
-    ['bsd', 'BSD', 'BSD (2 × 2 hexagones)', B ? 'BSD 3' : 'BSD 2'],
-    ['rid', 'RI', "Régiment d'infanterie divisionnaire", B ? '2e REP' : '331e VDV'],
-    ['rbd', 'RB', 'Régiment blindé de reconnaissance', B ? '5e RC' : '11e RCI'],
+    ['pc', 'PC', 'PC de division', A.pc],
+    ['bsd', 'BSD', 'BSD (2 × 2 hexagones)', A.bsd],
+    ['rid', 'RI', "Régiment d'infanterie divisionnaire", A.rid],
+    ['rbd', 'RB', 'Régiment blindé de reconnaissance', A.rbd],
   ];
-  for (let i = 1; i <= 4; i++) L.push(['bzarr', 'ZARR', `Bataillon de la B ZARR ${i}`, B ? n.zarr[i - 1] : `${i} / 141e Rosg.`]);
-  L.push(['gam', 'GAM', 'GAM', B ? '3e RHC' : '55e RIH']);
-  for (let i = 1; i <= 3; i++) L.push(['grm', 'GRM', `GRM ${i}`, B ? `${i} / 2e RH` : `${i} / 136`]);
-  for (let i = 1; i <= 3; i++) L.push(['drone', 'DR', `Unité drone ${i}`, B ? `${i} / 61e RA` : `${i} / 1174`]);
-  for (let i = 1; i <= 2; i++) L.push(['lru', 'LRU', `Batterie LRU ${i}`, B ? `${i} / 1er RA` : `Simferopol ${i}`]);
-  for (let i = 1; i <= 3; i++) L.push(['gen', 'GEN', `Génie divisionnaire ${i}`, B ? `${i} / 31e RG` : `${i} / 211`]);
-  for (let i = 1; i <= 3; i++) L.push(['satcp', 'SATCP', `Batterie SATCP ${i}`, B ? `${i} / 54e RA` : `${i} / 1117`]);
-  L.push(['samp', 'SAMP', 'Batterie SAMP', B ? '1 / 1er RAA' : '4 / 1117']);
-  for (let i = 1; i <= 2; i++) L.push(['ge', 'GE', `Guerre électronique ${i}`, B ? `${i} / 54e RT` : `${i} / 47`]);
+  for (let i = 1; i <= 4; i++) L.push(['bzarr', 'ZARR', `Bataillon de la B ZARR ${i}`, B ? n.zarr[i - 1] : nomA(A.zarr, i)]);
+  L.push(['gam', 'GAM', 'GAM', A.gam]);
+  for (let i = 1; i <= 3; i++) L.push(['grm', 'GRM', `GRM ${i}`, nomA(A.grm, i)]);
+  for (let i = 1; i <= 3; i++) L.push(['drone', 'DR', `Unité drone ${i}`, nomA(A.drone, i)]);
+  for (let i = 1; i <= 2; i++) L.push(['lru', 'LRU', `Batterie LRU ${i}`, nomA(A.lru, i)]);
+  for (let i = 1; i <= 3; i++) L.push(['gen', 'GEN', `Génie divisionnaire ${i}`, nomA(A.gen, i)]);
+  for (let i = 1; i <= 3; i++) L.push(['satcp', 'SATCP', `Batterie SATCP ${i}`, nomA(A.satcp, i)]);
+  L.push(['samp', 'SAMP', 'Batterie SAMP', A.samp]);
+  for (let i = 1; i <= 2; i++) L.push(['ge', 'GE', `Guerre électronique ${i}`, nomA(A.ge, i)]);
   L.push(['pow', 'POW', 'Camp de prisonniers', 'POW']);
   return L;
 }
@@ -292,23 +297,9 @@ const BATAILLON = new Set(['rid', 'rbd', 'bzarr']);   // niveau bataillon : un s
 const GRANDS = new Set(['pc', 'bsd']);                  // ne comptent pas dans les 2 pions d'appui
 
 function unites(camp) {
-  const d = etat[camp];
   const U = [];
-  if (camp === 'bleu') {
-    U.push({ id: 'b-11BP', type: 'brigade', sigle: 'X', nom: '11e BP', long: '11e brigade parachutiste', genre: 'motorisée' });
-    for (const b of ['6e BLB', '2e BB']) {
-      const C = COMPO_BLEU[b], choix = d.compo[b] || C.defaut;
-      const inf = choix.filter(r => C.regs.find(x => x[0] === r)[1] === 'inf').length;
-      U.push({ id: 'b-' + b.replace(/\W/g, ''), type: 'brigade', sigle: 'X', nom: b, long: b === '6e BLB' ? '6e brigade légère blindée' : '2e brigade blindée',
-        genre: C.typer(inf, choix.length - inf) || '?' });
-    }
-  } else {
-    U.push({ id: 'r-1RFMG', type: 'brigade', sigle: 'X', nom: '1er RFMG', long: '1er RFMG « Sébastopol »', genre: 'motorisée' });
-    U.push({ id: 'r-15RFMG', type: 'brigade', sigle: 'X', nom: '15e RFMG', long: '15e RFMG « Chavlinski »', genre: 'mécanisée' });
-    U.push({ id: 'r-1RCG', type: 'brigade', sigle: 'X', nom: '1er RCG', long: '1er régiment de chars de la Garde', genre: 'blindée' });
-    U.push({ id: 'r-136', type: 'brigade', sigle: 'X', nom: '136e BFMG', long: '136e brigade de fusiliers motorisés de la Garde « Ouman-Berlin » (renfort)', genre: 'mécanisée' });
-  }
-  const ecartes = camp === 'bleu' ? ['6e BLB', '2e BB'].map(b => COMPO_BLEU[b].regs.map(r => r[0]).find(r => !(d.compo[b] || COMPO_BLEU[b].defaut).includes(r))) : [];
+  for (const b of brigadesDe(camp)) U.push({ id: b.id, type: 'brigade', sigle: 'X', nom: b.nom, long: b.long, genre: genreBrig(camp, b) || '?' });
+  const ecartes = camp === 'bleu' ? ODBc('bleu').brigades.filter(b => !b.genre).map(b => b.regs.map(r => r[0]).find(r => !choixDe('bleu', b).includes(r))) : [];
   const zarr = camp === 'bleu' ? [ecartes[0] || '(écarté)', ecartes[1] || '(écarté)', '24e RI', '94e RI'] : [];
   const cpt = {};
   for (const [type, sigle, long, nom] of appuis(camp, { zarr })) {
@@ -509,7 +500,6 @@ const SYM_TYPE = { pc: 'pc', bsd: 'bsd', rid: 'inf', rbd: 'blinde', bzarr: 'zarr
 const ABREV = { 'Reconnaissance offensive': 'RECO', 'Attaque': 'ATT', 'Raid': 'RAID', 'Conquête de zone': 'CZ', 'Percée': 'PERC', 'Exploitation': 'EXPL',
   'Défense ferme': 'DF', 'Défense de zone': 'DZ', "Défense d'usure": 'DU', 'Couverture': 'COUV', 'Mouvement': 'MVT', 'Réserve': 'RES', 'Reconnaissance': 'RECO', 'Défense': 'DEF' };
 /* Régiments (bleus) et bataillons (rouges) des brigades : [nom, symbole] ; art et gen se placent derrière */
-const INF_BLEU = { '2e REI': 'meca', '13e DBLE': 'moto', '21e RIMa': 'moto', '16e BCP': 'meca', '92e RI': 'meca', 'RMT': 'meca' };
 /* Place des régiments dans l'emprise : automatique (combat devant, appuis derrière, état-major au fond),
    ou fixée par l'arbitre : p.dispo = { nom du régiment : rang dans l'emprise, PC : rang } (8 déc.) */
 function dispositif(c, u, p) {
@@ -525,23 +515,14 @@ function dispositif(c, u, p) {
   return { cs, hs, regs: R_.map(r => [r, ici(r[0]) || auto[r[0]] || hs[0]]), pc: ici('PC') || hs[hs.length - 1], fixe: !!p.dispo };
 }
 function regiments(c, u) {
-  if (c === 'bleu') {
-    if (u.nom === '11e BP') return [['1er RHP', 'roue'], ['1er RCP', 'moto'], ['3e RPIMa', 'moto'], ['8e RPIMa', 'moto'], ['35e RAP', 'art'], ['17e RGP', 'gen']];
-    const C = COMPO_BLEU[u.nom], ch = etat.bleu.compo[u.nom] || C.defaut;
-    const L = ch.map(r => [r, INF_BLEU[r] || (u.nom === '2e BB' ? 'blinde' : 'roue')]);
-    return L.concat(u.nom === '6e BLB' ? [['3e RAMa', 'art'], ['1er REG', 'gen']] : [['40e RA', 'art'], ['13e RG', 'gen']]);
-  }
-  return {
-    '1er RFMG': [['Sébastopol 1', 'moto'], ['Sébastopol 2', 'moto'], ['Sébastopol 3', 'moto'], ['Sébastopol 4', 'moto'], ['Sébastopol ART', 'art'], ['Sébastopol GEN', 'gen']],
-    '15e RFMG': [['Chavlinski 1', 'meca'], ['Chavlinski 2', 'meca'], ['Chavlinski 3', 'meca'], ['Chavlinski 4', 'blinde'], ['Chavlinski ART', 'art'], ['Chavlinski GEN', 'gen']],
-    '1er RCG': [['1 / 1er Chars', 'blinde'], ['2 / 1er Chars', 'blinde'], ['3 / 1er Chars', 'blinde'], ['4 / 1er Chars', 'meca'], ['1er Chars / ART', 'art'], ['1er Chars / GEN', 'gen']],
-    '136e BFMG': [['1 / 136e', 'meca'], ['2 / 136e', 'meca'], ['3 / 136e', 'meca'], ['Chars / 136e', 'blinde'], ['136e / ART', 'art'], ['136e / GEN', 'gen']],
-  }[u.nom] || [];
+  const b = brigadesDe(c).find(x => x.nom === u.nom); if (!b) return [];
+  const regs = b.genre ? b.regs : choixDe(c, b).map(r => b.regs.find(x => x[0] === r)).filter(Boolean);
+  return regs.map(r => [r[0], r[2]]).concat(b.org);
 }
-const NUM_BRIG = { '11e BP': '11', '6e BLB': '6', '2e BB': '2', '1er RFMG': '1', '15e RFMG': '15', '1er RCG': '1', '136e BFMG': '136' };
+const NUM_BRIG = new Proxy({}, { get: (o, nom) => { for (const c of ['bleu', 'rouge']) { const b = brigadesDe(c).find(x => x.nom === nom); if (b) return b.num; } return undefined; } });
 function symDe(u, c) {
   if (u.type !== 'brigade') return SYM_TYPE[u.type];
-  if (u.genre === 'blindée') return c === 'bleu' && u.nom === '6e BLB' ? 'roue' : 'blinde';
+  if (u.genre === 'blindée') return (brigadesDe(c).find(b => b.nom === u.nom) || {}).blindeRoue ? 'roue' : 'blinde';
   return u.genre === 'mécanisée' ? 'meca' : u.genre === 'motorisée' ? 'moto' : 'inf';
 }
 /* Le symbole APP-6 simplifié du catalogue, centré en 0,0 (cadre ami 38 × 26, losange ennemi de 38) */
