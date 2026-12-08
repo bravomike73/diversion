@@ -388,7 +388,7 @@ function empriseBrigade(tete, k, mission, fuseau, etire) {
     for (const g of garde) for (let s = 0; s < 6; s++) { const v = HEX.voisin(g, s); if (ok(v) && !pris.has(v) && !cand.includes(v)) cand.push(v); }
     if (!cand.length) break;
     // on garde l'échelon : d'abord les hexagones à la même profondeur (même ligne face à la direction), en prolongeant le front sur le côté
-    const proj = h => { const [x, y] = ctr(h); return x * ux + y * uy; }, ecart = h => Math.floor(Math.abs(proj(h) - proj(r)) / (w * .6));
+    const proj = h => { const [x, y] = ctr(h); return x * ux + y * uy; }, ecart = h => r ? Math.floor(Math.abs(proj(h) - proj(r)) / (w * .6)) : 0;   // r nul : hexagone hors plateau
     cand.sort((a, b) => ecart(a) - ecart(b) || (r ? HEX.distance(a, r) - HEX.distance(b, r) : 0) || HEX.distance(a, tete) - HEX.distance(b, tete));
     garde.push(cand[0]);
   }
@@ -2298,7 +2298,7 @@ const AR = (() => {
           break; }
         case 'sead': {
           if (!ok) break;
-          const Z = zoneDeCarte(); for (const u of U(S, e)) if ((u.type === 'satcp' || u.type === 'samp') && Z.includes(Pn(S, e)[u.id].hex)) { detruire(e, u.id, 'SEAD'); eff.push(`${u.nom} détruite`); }
+          const Z = zoneDeCarte(); for (const u of U(S, e)) if ((u.type === 'satcp' || u.type === 'samp') && Pn(S, e)[u.id] && Z.includes(Pn(S, e)[u.id].hex)) { detruire(e, u.id, 'SEAD'); eff.push(`${u.nom} détruite`); }
           if (!eff.length) eff.push('aucune défense sol-air dans la zone'); break; }
         case 'bombardement': {
           if (!ok) break;
@@ -2682,19 +2682,22 @@ const AR = (() => {
       }
       observer(c, [...Z], (u, h) => !(u.type === 'grm' && !enMouvement(AUTRE(c), u.id)) && u.type !== 'leurre');
     }
-    // fin de partie (Prut) : à la fin du tour 36, les Rouges gagnent s'ils tiennent 2 des 3 ponts du Siret (rive ouest)
-    const PONTS_SIRET = { '0605': 'Pașcani', '0707': 'nord de Roman', '0710': 'Roman' };
-    const rougeOuest = h => {   // hexagones de la rive ouest où débouche le pont h
-      const g = (PL.pont(h) || [])[0]; if (!g) return [];
-      const cotes = g.cotes, rv = k => PL.rive(h, k), xs = r => cotes.filter(k => rv(k) === r).map(k => HEX.voisin(h, k)).filter(v => v && PL.dans(v));
+    // fin de partie (Prut) : à la fin du tour 36, les Rouges gagnent s'ils tiennent la sortie ouest de 2 points de franchissement du Siret :
+    // les 3 ponts d'origine (s'ils ne sont pas détruits) et tout pont construit sur le Siret (Franchissement, Construction de pont)
+    const PONTS_SIRET = { '0605': 'pont de Pașcani', '0707': 'pont nord de Roman', '0710': 'pont de Roman' };
+    const SIRET = new Set(PL.coursEau.Siret.map(e => e.hex));
+    const nomPt = h => PONTS_SIRET[h] || `pont construit en ${h}`;
+    const rougeOuest = h => {   // hexagones de la rive ouest où débouche le franchissement h
+      const xs = r => [0, 1, 2, 3, 4, 5].filter(k => PL.rive(h, k) === r).map(k => HEX.voisin(h, k)).filter(v => v && PL.dans(v) && !PL.eau(v));
       const moy = L => L.reduce((s, v) => s + HEX.lire(v).c, 0) / (L.length || 1);
       return moy(xs(0)) <= moy(xs(1)) ? xs(0) : xs(1);
     };
+    const pointsSiret = [...new Set(Object.keys(PONTS_SIRET).filter(h => !S.marqueurs.pontsDetruits.includes(h)).concat(S.marqueurs.ponts.filter(h => SIRET.has(h))))];
     const occR = new Set(U(S, 'rouge').filter(u => COMBAT.has(u.type) && vivant(S, 'rouge', u.id)).flatMap(u => casesDe(S, 'rouge', u.id)));
-    const tenus = Object.keys(PONTS_SIRET).filter(h => rougeOuest(h).some(v => occR.has(v)));
+    const tenus = pointsSiret.filter(h => rougeOuest(h).some(v => occR.has(v)));
     if (T >= NB_TOURS) S.fin = tenus.length >= 2
-      ? { gagnant: 'rouge', txt: `Fin du tour 36 : les Rouges tiennent ${tenus.length} ponts du Siret (${tenus.map(h => PONTS_SIRET[h] + ' ' + h).join(', ')}) : victoire rouge.` }
-      : { gagnant: 'bleu', txt: `Fin du tour 36 : les Rouges ne tiennent ${tenus.length ? 'que le pont de ' + tenus.map(h => PONTS_SIRET[h] + ' ' + h).join(', ') : 'aucun pont du Siret'} : victoire bleue.` };
+      ? { gagnant: 'rouge', txt: `Fin du tour 36 : les Rouges ont franchi le Siret en ${tenus.length} points (${tenus.map(nomPt).join(', ')}) : victoire rouge.` }
+      : { gagnant: 'bleu', txt: `Fin du tour 36 : les Rouges ne tiennent ${tenus.length ? 'qu\'un franchissement du Siret (' + tenus.map(nomPt).join(', ') + ')' : 'aucun franchissement du Siret'} : victoire bleue.` };
     else if (tenus.length) J(`  Ponts du Siret tenus par les Rouges : ${tenus.join(', ')}`);
     if (S.fin) { J('FIN DE PARTIE : ' + S.fin.txt); cr('bleu', 'fin', 'FIN DE PARTIE : ' + S.fin.txt); cr('rouge', 'fin', 'FIN DE PARTIE : ' + S.fin.txt); }
 
