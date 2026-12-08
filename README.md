@@ -1,0 +1,2 @@
+# diversion
+Wargame DIV.version
