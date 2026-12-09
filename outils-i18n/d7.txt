@@ -127,3 +127,23 @@ est révélée à l'ennemi. ⇒ is revealed to the enemy.
 Une batterie LRU ennemie a tiré en appui d'une brigade : position repérée en ⇒ An enemy MLRS battery fired in support of a brigade: position spotted at
 Coordonnées MGRS ⇒ MGRS coordinates
 Composition fixée à l'accueil. ⇒ Composition set on the home screen.
+Pion qui agit ⇒ Acting unit
+Pion : ⇒ Unit:
+Portée : ⇒ Range:
+Cible : ⇒ Target:
+Zone : ⇒ Area:
+Danger : ⇒ Danger:
+Changer ⇒ Change
+Cliquer sur le plateau ⇒ Click on the board
+Fuseau ⇒ Sector
+hexagones ⇒ hexes
+jour ⇒ day
+effet prévu ⇒ effect at
+départ ⇒ departure
+effet ⇒ effect
+délai de la mission ⇒ mission delay
+Dure jusqu'à un nouvel ordre ⇒ Lasts until a new order
+Une fois par partie ⇒ Once per game
+portée ⇒ range
+CLIC : choisir ⇒ CLICK: choose
+se chevauchent sans ⇒ overlap without
