@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DIV.version : déploiement du tour 0 (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612091630b"></script>
+<script src="i18n-en.js?v=202612091710"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -626,34 +626,17 @@ function dessinerJeu() {
 }
 
 /* ====== Panneau ====== */
-function panneauCompo() {
+function panneauCompo() {   // 9 déc. : lecture seule ; la division et ses régiments se choisissent à l'accueil
   const el = document.getElementById('compo'), c = camp(), D = ODBc(c);
-  const opts = Object.entries(ODB_PRUT[c]).map(([k, x]) => `<option value="${k}" ${k === divDe(c) ? 'selected' : ''}>${x.nom}</option>`).join('');
-  let s = `<h3>Ordre de bataille</h3><div class="compo">Division : <select id="choix-div">${opts}</select></div>`;
+  let s = `<h3>Ordre de bataille</h3><div class="compo"><b>${(ODB_PRUT[c][divDe(c)] || {}).nom || ''}</b></div>`;
   const R = ODB_PRUT.renforts[c] || [];
   s += `<div class="compo">Brigades : ${brigadesDe(c).map(b => b.nom).join(', ')}${R.length ? ` (dont ${R.map(b => b.nom).join(', ')} en renfort)` : ''}.</div>`;
-  const choix = D.brigades.filter(b => !b.genre);
-  if (choix.length) s += `<div class="compo">Cochez 4 régiments par brigade : 3 inf. + 1 cav. ou 2 + 2. Les régiments écartés donnent leur nom aux bataillons 1 et 2 de la B ZARR.</div>`;
-  for (const b of choix) {
+  for (const b of D.brigades.filter(b => !b.genre)) {
     const ch = choixDe(c, b), u = unites(c).find(x => x.nom === b.nom);
-    s += `<div class="compo"><b>${b.nom}</b> (${b.types}) : <b>${u.genre}</b>`;
-    for (const [r, a, sy] of b.regs) s += `<label><input type="checkbox" data-b="${b.nom}" data-r="${r}" ${ch.includes(r) ? 'checked' : ''}> ${r} (${a === 'inf' ? 'infanterie' : sy === 'blinde' ? 'chars' : 'cavalerie'})</label>`;
-    s += `</div>`;
+    s += `<div class="compo"><b>${b.nom}</b> (${u.genre}) : ${b.regs.filter(([r]) => ch.includes(r)).map(([r]) => r).join(', ')}.</div>`;
   }
+  s += `<div class="compo"><small><i>Composition fixée à l'accueil.</i></small></div>`;
   el.innerHTML = s;
-  el.querySelector('#choix-div').onchange = e => {
-    const d = e.target.value; if (d === divDe(c)) return;
-    etat[c].compo = { div: d };
-    const ids = new Set(unites(c).map(u => u.id));   // les pions qui n'existent pas dans la nouvelle division sont retirés
-    for (const id of Object.keys(etat[c].pions)) if (!ids.has(id)) delete etat[c].pions[id];
-    sauver(); tout();
-  };
-  el.querySelectorAll('input').forEach(i => i.onchange = () => {
-    const b = choix.find(x => x.nom === i.dataset.b);
-    let ch = [...choixDe(c, b)];
-    if (i.checked) ch.push(i.dataset.r); else ch = ch.filter(r => r !== i.dataset.r);
-    etat[c].compo[b.nom] = ch; if (!etat[c].compo.div) etat[c].compo.div = divDe(c); sauver(); tout();
-  });
 }
 
 const GROUPES = [['Brigades', ['brigade']], ['Grands pions', ['pc', 'bsd', 'pow']], ['Niveau bataillon', ['rid', 'rbd', 'bzarr']],
