@@ -2100,7 +2100,8 @@ const AR = (() => {
     const appuis = [];   // { camp, id, bonus, src, lru }
     // animation du plateau chez les joueurs (9 déc.) : ce que chaque camp voit se passer, phase par phase
     const ANIM = { bleu: [], rouge: [] };
-    const ARME = { 'frappe-en-profondeur': 'lru', 'contre-batterie': 'lru', 'appui-lru': 'lru', 'frappe-drone': 'drone', 'reconnaissance-drone': 'drone-reco',
+    // contre-batterie : mise en surveillance (zone) ; ses tirs, comme ceux de l'appui LRU, sont animés quand ils partent
+    const ARME = { 'frappe-en-profondeur': 'lru', 'contre-batterie': 'zone', 'frappe-drone': 'drone', 'reconnaissance-drone': 'drone-reco',
       'out-of-contact-attack': 'heli', 'raid-aero': 'heli', 'engagement-gam': 'heli', 'heliportage': 'heli', 'bombardement': 'avion', 'frappe-aae': 'avion', 'cas': 'avion', 'sead': 'avion',
       'renseignement-aerien': 'avion-reco', 'renseignement-sat': 'zone', 'rohum': 'zone', 'roem': 'zone', 'ecoute-ge': 'zone' };
     const tirsArt = [];  // { camp, hex } artillerie qui a tiré (contre-batterie)
@@ -2308,7 +2309,7 @@ const AR = (() => {
       if (revelee) cr(e, 'eni', `Action ennemie : ${F.nom}${hD ? ' sur ' + hD : ''} (${r.ok ? 'réussie' : 'échouée'}).`);
       if (ARME[a.carte]) {
         const deP = a.pion && Pn(S, c)[a.pion] ? Pn(S, c)[a.pion].hex : null, vers = hD || deP;
-        if (vers) { ANIM[c].push({ ph, arme: ARME[a.carte], carte: F.nom, de: deP, vers, ok: r.ok }); if (revelee) ANIM[e].push({ ph, arme: ARME[a.carte], carte: F.nom, de: null, vers, ok: r.ok, eni: true }); }
+        if (vers) { ANIM[c].push({ ph, arme: ARME[a.carte], carte: F.nom, de: deP, vers, ok: r.ok }); if (revelee) ANIM[e].push({ ph, arme: ARME[a.carte], carte: F.nom, de: a.carte === 'frappe-en-profondeur' ? deP : null, vers, ok: r.ok, eni: true }); }   // le LRU se révèle en tirant
       }
       const nos = t => cr(c, 'nos', `${F.nom}${a.pion ? ' (' + nomU(c, a.pion) + ')' : ''}${hD && !/^\d{4}$/.test(a.cible || '') ? '' : hD ? ' sur ' + hD : ''} : ${r.sans ? '' : 'dé ' + deTxt(r.d) + ', '}${r.ok ? 'réussite' : 'échec'}${t ? ' — ' + t : ''}${jg ? ' (' + jg.slice(3) + ')' : ''}.`);
       a.ok = r.ok;
@@ -2559,6 +2560,7 @@ const AR = (() => {
       for (const b of ctbActives(e)) {
         if (!HEX.zone(b.cible, 1).includes(t.hex) || !vivant(S, t.camp, t.id)) continue;
         reveler(e, b.pion);
+        { const lp = Pn(S, e)[b.pion], nm = fiche('contre-batterie', e).nom; if (lp && lp.hex) { ANIM[e].push({ ph: 2, arme: 'lru', carte: nm, de: lp.hex, vers: t.hex, ok: true }); ANIM[t.camp].push({ ph: 2, arme: 'lru', carte: nm, de: lp.hex, vers: t.hex, ok: true, eni: true }); } }
         if (t.brigade) { perteCap(t.camp, t.id, 5, 'contre-batterie'); J(`  Contre-batterie ${CAMP[e]} (${nomU(e, b.pion)}) sur ${nomU(t.camp, t.id)} : −5 %`); cr(t.camp, 'cbt', `${nomU(t.camp, t.id)} subit une contre-batterie ennemie : −5 %.`); cr(e, 'nos', `Contre-batterie de ${nomU(e, b.pion)} sur une artillerie ennemie en ${t.hex}.`); }
         else { neutraliser(t.camp, t.id, 'contre-batterie'); J(`  Contre-batterie ${CAMP[e]} (${nomU(e, b.pion)}) : ${nomU(t.camp, t.id)} neutralisée`); cr(e, 'nos', `Contre-batterie de ${nomU(e, b.pion)} : batterie ennemie neutralisée en ${t.hex}.`); }
         break;
@@ -2629,7 +2631,8 @@ const AR = (() => {
       for (const ap of appuis.filter(x => x.camp === c && x.id === u.id)) { f += ap.bonus; det.push(`${ap.src} +${ap.bonus}`); }
       for (const b of S.actions.filter(b => b.camp === c && b.carte === 'appui-lru' && b.statut === 'active' && b.cible === u.id && apte(S, c, b.pion))) {
         const lp = Pn(S, c)[b.pion], d = Math.min(...casesDe(S, c, u.id).map(h => HEX.distance(h, lp.hex))), pr = c === 'bleu' ? 8 : 12;
-        if (d <= pr) { f += 2; det.push(`appui LRU ${nomU(c, b.pion)} +2`); reveler(c, b.pion); tirsArt.push({ camp: c, id: b.pion, hex: lp.hex }); }
+        if (d <= pr) { f += 2; det.push(`appui LRU ${nomU(c, b.pion)} +2`); reveler(c, b.pion); tirsArt.push({ camp: c, id: b.pion, hex: lp.hex });
+          if (ctx.terrain && !ANIM[c].some(x => x.appui === b.cle)) { const nm = fiche('appui-lru', c).nom; ANIM[c].push({ ph: 6, arme: 'lru', carte: nm, de: lp.hex, vers: ctx.terrain, ok: true, appui: b.cle }); ANIM[AUTRE(c)].push({ ph: 6, arme: 'lru', carte: nm, de: lp.hex, vers: ctx.terrain, ok: true, eni: true }); } }
       }
       if ((S.camps[c].moral || 0) >= T) { f += 2; det.push('moral (évasion chez l\'ennemi) +2'); }
       const mes = casesDe(S, c, u.id); if (brouillagesActifs().some(Z => mes.some(h => Z.includes(h)))) { f -= 1; det.push('brouillage −1'); }
