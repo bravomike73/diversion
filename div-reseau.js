@@ -101,6 +101,50 @@
     return code;
   };
 
+  /* ---------------- Sauvegarde d'une partie solo : un fichier qui emporte toute la partie ----------------
+     base locale (déploiements, ordres, comptes rendus), état de l'arbitre, mémoire du bot et pages du joueur */
+  const CLE_SOLO = k => /^aigles-/.test(k) || /^div-(solo-db|bot-|session-|cr-appliques|arb-refuses|choix)/.test(k);
+  RN.soloSauver = () => {
+    const cles = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (CLE_SOLO(k)) cles[k] = localStorage.getItem(k); }
+    let tour = 0; try { const A = JSON.parse(cles[K.arb] || 'null'); tour = (A && A.S0 && A.S0.tour) || 0; } catch (e) {}
+    const d = { app: 'div-solo', version: 1, plateau: PLATEAU, code: DUEL, tour, quand: new Date().toISOString(), cles };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' }));
+    a.download = `partie-solo-${NOM_PLATEAU[PLATEAU].toLowerCase()}-tour${String(tour).padStart(2, '0')}.json`; document.body.appendChild(a); a.click(); a.remove();
+    return d;
+  };
+  RN.estSauvegardeSolo = d => !!(d && d.app === 'div-solo' && d.cles && CODE_OK(d.code));
+  // reprise : on remplace les données locales par celles du fichier, puis on ouvre la mise en place (partie pas encore commencée) ou la page joueur
+  RN.soloOuvrir = d => {
+    if (!RN.estSauvegardeSolo(d)) throw Object.assign(new Error('Ce fichier n\'est pas une sauvegarde de partie solo.'), { code: 'FICHIER' });
+    const f = document.getElementById('rn-arbitre'); if (f) f.remove();   // l'arbitre caché ne doit plus rien écrire
+    const vieilles = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (CLE_SOLO(k)) vieilles.push(k); }
+    for (const k of vieilles) localStorage.removeItem(k);
+    for (const k in d.cles) localStorage.setItem(k, d.cles[k]);
+    sessionStorage.setItem('div-duel', d.code); sessionStorage.setItem('div-solo', d.code);
+    let commencee = false;
+    try { const b = JSON.parse(d.cles['div-solo-db']).duel[d.code].boite || {}; commencee = !!(b.B && b.B.T00 && b.R && b.R.T00); } catch (e) {}
+    location.href = url(commencee ? 'joueur' : 'deploiement', d.plateau === 'prut' ? 'prut' : 'azov');
+  };
+  const lireFichier = f => f.text().then(t => JSON.parse(t));
+  // boutons Enregistrer / Charger des pages de mise en place et joueur : en solo, ils portent sur toute la partie
+  function brancherSauvegardes() {
+    const sv = document.getElementById('b-sauver'), ch = document.getElementById('b-charger'), inp = document.getElementById('f-charger');
+    if (!inp) return;
+    if (SOLO && sv) { sv.textContent = 'Enregistrer la partie'; sv.title = 'Télécharger un fichier de sauvegarde de toute la partie solo'; sv.onclick = () => RN.soloSauver(); }
+    if (SOLO && ch) { ch.textContent = 'Ouvrir une sauvegarde'; ch.title = 'Reprendre une partie solo depuis un fichier de sauvegarde'; }
+    const orig = inp.onchange;
+    inp.onchange = function (e) {
+      const fichier = e.target.files[0]; if (!fichier) return;
+      lireFichier(fichier).then(d => {
+        if (RN.estSauvegardeSolo(d)) return RN.soloOuvrir(d);
+        if (SOLO) { inp.value = ''; return message('Ce fichier n\'est pas une sauvegarde de partie solo (« Enregistrer la partie »).'); }
+        return orig && orig.call(this, e);
+      }).catch(() => orig ? orig.call(this, e) : message('Fichier illisible.'));
+    };
+  }
+  if (PAGE === 'deploiement' || PAGE === 'joueur') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancherSauvegardes); else brancherSauvegardes(); }
+
   /* ---------------- Accès à Firebase (ou au faux Firebase des tests : window.RN_BACKEND) ---------------- */
   let B = SOLO ? BL : window.RN_BACKEND || null;
   if (!B && C && C.apiKey && window.firebase) {
@@ -235,7 +279,8 @@
     forcerCamp();
     if (!RN.session) return corps('<div>En attente de l\'arbitre : il n\'a pas encore ouvert la partie.</div>');
     const c = CAMP[RN.role];
-    const html = deja => `<div>${deja ? 'Déploiement envoyé à l\'arbitre. Vous pouvez le corriger et le renvoyer tant que la partie n\'a pas commencé.' : 'Placez vos unités, puis envoyez votre déploiement à l\'arbitre.'}</div>
+    const code = DUEL && !SOLO && RN.hote ? `<div>Code à donner à votre adversaire : <b style="letter-spacing:.2em;font-size:1.2em">${DUEL}</b></div>` : '';
+    const html = deja => `${code}<div>${deja ? 'Déploiement envoyé à l\'arbitre. Vous pouvez le corriger et le renvoyer tant que la partie n\'a pas commencé.' : 'Placez vos unités, puis envoyez votre déploiement à l\'arbitre.'}</div>
       <button class="fort" id="rn-dep">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button> <a href="${url('joueur')}">Page joueur →</a>`;
     let deja = false;
     const peindre = () => { corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep; };
