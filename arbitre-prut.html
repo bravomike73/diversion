@@ -2605,9 +2605,11 @@ const AR = (() => {
       const p = Pn(S, c)[u.id], mis = missionDe(S, c, u.id), g = genre(u), det = [];
       const base = u.type === 'brigade' ? FORCE[u.genre] : 4, cap = (p.cap ?? 100) / 100;
       let f = base * cap; det.push(`${base} × ${pc(cap * 100)} = ${vf(f)}`);
-      const bm = bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T); if (bm) { f += bm; det.push(`mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
-      // Défense ferme (9 déc.) : bonus d'ancienneté, total selon le nombre de tours depuis lequel la mission est active (2e tour +1, 6e +2, 12e +3, 20e +4)
-      if (u.type === 'brigade' && mis === 'Défense ferme' && role === 'def' && !ctx.rencontre) { const n = T - (p.dfDepuis ?? T) + 1, b = bonusDF(n); if (b) { f += b; det.push(`défense ferme depuis ${n} tours +${b}`); } }
+      // Défense ferme en défense (9 déc.) : le bonus de mission est celui de l'ancienneté, total selon le nombre de tours depuis lequel
+      // la mission est active (1er tour +0, 2e +1, 6e +2, 12e +3, 20e +4, jamais plus)
+      const dfAnc = u.type === 'brigade' && mis === 'Défense ferme' && role === 'def' && !ctx.rencontre, nDF = dfAnc ? T - (p.dfDepuis ?? T) + 1 : 0;
+      const bm = dfAnc ? bonusDF(nDF) : bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T);
+      if (bm) { f += bm; det.push(dfAnc ? `mission Défense ferme depuis ${nDF} tours +${bm}` : `mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
       if (u.type === 'brigade') { const tm = (TYPE_MISSION[missionBrig(mis)] || [0, 0, 0])[IDX_GENRE[g]]; if (tm) { f += tm; det.push(`${g} × mission ${tm > 0 ? '+' : ''}${tm}`); } }
       const mt = modTerrain(g, ctx.terrain); if (mt.m) { f += mt.m; } det.push(`terrain (${mt.det})`);
       if (role === 'def' && !ctx.rencontre) {
