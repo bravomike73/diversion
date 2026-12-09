@@ -1279,6 +1279,9 @@ occupé(s) ⇒ busy
 occupé par ⇒ occupied by
 Solo · Bleu ⇒ Solo · Blue
 Solo · Rouge ⇒ Solo · Red
+Ensuite, un clic sur la carte le pose. Pour le déplacer, recliquez-le (sur la carte ou dans la liste), puis cliquez sa nouvelle case ; R tourne une brigade. ⇒ Then one click on the map places it. To move it, click it again (on the map or in the list), then click its new hex; R rotates a brigade.
+Cliquez un pion dans la liste ou sur la carte. Ensuite, un clic sur la carte le pose. Pour le déplacer, recliquez-le (sur la carte ou dans la liste), puis cliquez sa nouvelle case ; R tourne une brigade. ⇒ Click a unit in the list or on the map. Then one click on the map places it. To move it, click it again (on the map or in the list), then click its new hex; R rotates a brigade.
+Pour le déplacer, recliquez-le (sur la carte ou dans la liste). ⇒ To move it, click it again (on the map or in the list).
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [

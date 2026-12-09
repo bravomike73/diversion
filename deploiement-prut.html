@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DIV.version : déploiement du tour 0 (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612091500"></script>
+<script src="i18n-en.js?v=202612091240"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -675,10 +675,10 @@ function panneauListe() {
 
 function panneauPion() {
   const el = document.getElementById('fiche-pion');
-  if (!choisi) { el.innerHTML = '<i>Cliquez un pion dans la liste ou sur la carte. Ensuite, chaque clic sur la carte le place ; Échap le lâche ; R tourne une brigade.</i>'; return; }
+  if (!choisi) { el.innerHTML = '<i>Cliquez un pion dans la liste ou sur la carte. Ensuite, un clic sur la carte le pose. Pour le déplacer, recliquez-le (sur la carte ou dans la liste), puis cliquez sa nouvelle case ; R tourne une brigade.</i>'; return; }
   const u = uniteDe(choisi.camp, choisi.id), p = pions(choisi.camp)[choisi.id] || {};
   let s = `<b>${u.long}</b>${u.type === 'brigade' ? ` · ${u.genre}` : ''}<br>`;
-  s += p.hex ? `Placé en <b>${u.type === 'bsd' ? empriseBSD(p.hex).join(', ') : p.hex}</b>. Cliquez un autre hexagone pour le déplacer, ou Échap pour lâcher le pion.<br>` : `<i>Cliquez un hexagone de votre zone pour le placer${u.type === 'bsd' ? ' (hexagone nord-ouest du bloc de 4)' : u.type === 'brigade' ? " (hexagone de tête)" : ''}.</i><br>`;
+  s += p.hex ? `Placé en <b>${u.type === 'bsd' ? empriseBSD(p.hex).join(', ') : p.hex}</b>. ${choisi && choisi.pose ? 'Pour le déplacer, recliquez-le (sur la carte ou dans la liste).' : 'Cliquez un autre hexagone pour le déplacer, ou Échap pour lâcher le pion.'}<br>` : `<i>Cliquez un hexagone de votre zone pour le placer${u.type === 'bsd' ? ' (hexagone nord-ouest du bloc de 4)' : u.type === 'brigade' ? " (hexagone de tête)" : ''}.</i><br>`;
   if (u.type === 'brigade') {
     const k = p.k ?? (choisi.camp === 'bleu' ? 1 : 4), mi = p.mission || 'Défense de zone';
     s += `<div class="dirs">Direction : ${COTES.map((n, i) => `<button data-k="${i}" class="${i === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
@@ -809,13 +809,16 @@ document.getElementById('cases').addEventListener('click', e => {
   // un pion du camp sur cet hexagone ?
   const U = unites(camp()), Pn = pions();
   const ici = U.filter(u => Pn[u.id] && Pn[u.id].hex && (u.type === 'brigade' ? Pn[u.id].hex === h : cases(u, Pn[u.id]).includes(h)));
+  // pion déjà posé (lâché) : un clic ailleurs ne le déplace plus ; on choisit le pion cliqué, ou on désélectionne
+  if (choisi && choisi.pose) { if (!ici.length) { choisi = null; tout(); return; } choisi = null; }
   if (choisi) {
     const u = uniteDe(choisi.camp, choisi.id), p = Pn[choisi.id];
-    if (p && p.hex === h) { choisi = null; tout(); return; }   // reclic sur sa propre case : on lâche le pion
+    if (p && p.hex === h) { choisi.pose = true; tout(); return; }   // reclic sur sa propre case : on lâche le pion
     const q = Pn[choisi.id] = Object.assign(p || {}, { hex: h });
     if (u.type === 'brigade') { q.k = q.k ?? (camp() === 'bleu' ? 1 : 4); q.mission = q.mission || 'Défense de zone'; q.axe = []; }
     if ((u.type === 'rid' || u.type === 'rbd') && !q.mission) q.mission = 'Défense';
     if (u.type === 'bsd') for (const v of U) if (v.type === 'brigade' && Pn[v.id]) Pn[v.id].axe = [];
+    choisi.pose = true;   // posé et lâché : pour le déplacer, recliquer dessus (plateau ou liste)
     sauver(); tout(); return;
   }
   if (ici.length) {
