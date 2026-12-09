@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="fond" cx="50%" cy="40%" r="75%">
+<stop offset="0" stop-color="#7a7a45"/><stop offset="1" stop-color="#3f4422"/></radialGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0.35" y2="1">
+<stop offset="0" stop-color="#f4f6f8"/><stop offset=".22" stop-color="#b9bec4"/>
+<stop offset=".45" stop-color="#6f757c"/><stop offset=".5" stop-color="#e9ecef"/>
+<stop offset=".62" stop-color="#ffffff"/><stop offset=".8" stop-color="#9aa0a7"/>
+<stop offset="1" stop-color="#5b6168"/></linearGradient>
+<linearGradient id="reflet" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#fond)"/>
+<g transform="translate(-30 0)">
+<path fill-rule="evenodd" fill="#1d2010" opacity=".55" transform="translate(8 10)"
+ d="M140 104H282A152 152 0 0 1 282 408H140ZM214 172H280A84 84 0 0 1 280 340H214Z"/>
+<path fill-rule="evenodd" fill="url(#metal)" stroke="#2b2f33" stroke-width="6"
+ d="M140 104H282A152 152 0 0 1 282 408H140ZM214 172H280A84 84 0 0 1 280 340H214Z"/>
+<path fill-rule="evenodd" fill="url(#reflet)"
+ d="M146 110H282A146 146 0 0 1 424 230H346A84 84 0 0 0 280 166H208V230H146Z"/>
+</g>
+</svg>
