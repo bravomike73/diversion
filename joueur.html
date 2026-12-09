@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DIV.version : interface joueur (plateau de Tokmak)</title>
-<script src="i18n-en.js?v=202612091310"></script>
+<script src="i18n-en.js?v=202612091600"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -136,10 +136,11 @@
   #frise .m.r0 { top: 32px; } #frise .m.r1 { top: 47px; }
   #frise .m:hover { z-index: 2; max-width: none; }
   #frise .fin { position: absolute; right: 10px; top: 3px; font-weight: 700; }
-  #etapes { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); z-index: 7; display: flex; background: #fff; border-radius: 20px; box-shadow: 0 4px 14px #0004; overflow: hidden; font-size: 12.5px; max-width: calc(100% - 300px); }
+  #etapes { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 7; display: flex; align-items: stretch; background: #fff; border-radius: 0 0 14px 14px; box-shadow: 0 4px 14px #0004; overflow: hidden; font-size: 12.5px; max-width: calc(100% - 300px); }
   #etapes:empty { display: none; }
   #etapes div { padding: 6px 13px; color: #888; white-space: nowrap; } #etapes .ok { color: #2e7d32; font-weight: 700; } #etapes .ici { background: #e65100; color: #fff; font-weight: 700; white-space: normal; }
   #etapes .aide { background: #fff8e1; color: #5d4037; font-style: italic; white-space: normal; }
+  #etapes .pret { background: #e8f5e9; display: flex; align-items: center; gap: 8px; } #etapes .pret button { font: inherit; font-weight: 700; padding: 3px 12px; border-radius: 12px; border: 0; background: #2e7d32; color: #fff; cursor: pointer; } #etapes .pret button:hover { background: #1b5e20; }
   @keyframes fluxLog { to { stroke-dashoffset: -16; } }
   .flux-anim { animation: fluxLog 1s linear infinite; }
   /* --- Journal et renseignement (8 déc.) --- */
@@ -216,8 +217,8 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
 <script src="animation-plateau.js?v=202612091100"></script>
-<script src="fenetre-cr.js?v=202612091000"></script>
-<script src="div-reseau.js?v=202612091000" data-page="joueur" data-plateau="azov"></script>
+<script src="fenetre-cr.js?v=202612091600"></script>
+<script src="div-reseau.js?v=202612091600" data-page="joueur" data-plateau="azov"></script>
 
 <script>
 'use strict';
@@ -1252,18 +1253,19 @@ function dessinerEtapes() {
   if (!brouillon && !uniteChoisie) { el.innerHTML = ''; return; }
   const def = brouillon && CARTES.find(d => d.id === brouillon.carte);
   const qui = brouillon ? (brouillon.pion ? nomU(brouillon.pion) : def.pion.length ? null : 'Appui du corps') : nomU(uniteChoisie);
-  let s = qui ? `<div class="ok">① ${qui} ✓</div>` : `<div class="ici">① Unité : ${AIDE_MODE.pion}</div>`;
+  let s = qui ? `<div class="ok">① ${qui}</div>` : `<div class="ici">① Unité : ${AIDE_MODE.pion}</div>`;
   if (!brouillon) s += `<div class="ici">② Action : choisissez une carte dans la liste à gauche</div><div>③ Cible</div>`;
   else {
-    s += `<div class="ok">② ${fiche(def.id).nom} ✓</div>`;
+    s += `<div class="ok">② ${fiche(def.id).nom}</div>`;
     const pr = porteeDe(def), err = verifierBrouillon().err;
+    if (pr != null && pr < 99 && qui) s += `<div class="aide">Portée ${pr} · zone grisée hors d'atteinte</div>`;
     if (qui && mode && AIDE_MODE[mode] && mode !== 'pion') s += `<div class="ici">③ ${AIDE_MODE[mode][0].toUpperCase() + AIDE_MODE[mode].slice(1)}</div>`;
-    else if (qui && !err.length) s += `<div class="ok">③ Prêt : « Ajouter l'ordre » à gauche</div>`;
+    else if (qui && !err.length) s += `<div class="ok pret">③ Prêt <button id="et-ajouter">Ajouter aux ordres</button></div>`;
     else if (qui) s += `<div class="ici">③ À compléter à gauche : ${err[0]}</div>`;
     else s += `<div>③ Cible</div>`;
-    if (pr != null && pr < 99 && qui) s += `<div class="aide">Portée ${pr} · zone grisée hors d'atteinte</div>`;
   }
   el.innerHTML = s;
+  const b = el.querySelector('#et-ajouter'); if (b) b.onclick = ajouterOrdre;
 }
 
 /* Fin de tour (9 déc.) : bouton de la barre du haut ; un clic l'arme 5 secondes (« Confirmez : fin de tour »), un second envoie les ordres à l'arbitre */
@@ -1503,9 +1505,11 @@ function viseur(h) {
   if (!hors && def.vu && !vue) L.push('aucun ennemi vu ici');
   if (!hors && vue) L.push(`visée : ${vue.nom || 'ENI'}`);
   const [x, y] = ctr(h), w = Math.max(...L.map(l => l.length)) * 6.2 + 16, ht = 8 + L.length * 14;
-  const col = hors ? '#757575' : '#e65100';
+  // couleur du taux : bleu à 100 %, vert de 60 à 99 %, orange de 30 à 59 %, rouge en dessous
+  const coulT = taux >= 100 ? '#1565c0' : taux >= 60 ? '#2e7d32' : taux >= 30 ? '#ef6c00' : '#c62828';
+  const col = hors ? '#757575' : coulT;
   document.getElementById('viseur').innerHTML += `<polygon points="${pts(h)}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="2.5"/><g transform="translate(${f1(x + R * .9)} ${f1(y - ht / 2)})"><rect width="${f1(w)}" height="${ht}" rx="6" fill="#fff" stroke="${col}" stroke-width="2"/>` +
-    L.map((l, i) => `<text x="8" y="${17 + i * 14}" style="font:${i ? '400 11px' : '800 13px'} sans-serif;fill:${i ? '#333' : hors ? '#555' : '#b3261e'}">${l}</text>`).join('') + `</g>`;
+    L.map((l, i) => `<text x="8" y="${17 + i * 14}" style="font:${i ? '400 11px' : '800 13px'} sans-serif;fill:${i ? '#333' : hors ? '#555' : coulT}">${l}</text>`).join('') + `</g>`;
 }
 function viseur0(h) {
   const g = document.getElementById('viseur'); if (!g) return;
