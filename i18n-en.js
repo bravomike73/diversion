@@ -1365,6 +1365,7 @@ le drone se rapproche du front ⇒ the drone moves closer to the front
 la batterie a tiré, sa position en ⇒ the battery fired, its position at
 est révélée à l'ennemi. ⇒ is revealed to the enemy.
 Une batterie LRU ennemie a tiré en appui d'une brigade : position repérée en ⇒ An enemy MLRS battery fired in support of a brigade: position spotted at
+Coordonnées MGRS ⇒ MGRS coordinates
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [

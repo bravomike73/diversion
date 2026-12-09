@@ -7,6 +7,7 @@ Wargame de niveau division (plateaux de Tokmak et du Prut). Site : https://bravo
 - Prut (« Les ponts du Siret », 36 tours, nuit de 20h à 06h) : `deploiement-prut.html`, `joueur-prut.html`, `arbitre-prut.html`, données `plateaux-prut.js`.
 - Plateaux **ouverts** (Prut) et **fermés** (Tokmak) : voir les fiches plateau du projet. Sur le Prut, chaque camp choisit sa division (1re ou 3e DIV, 2e ou 42e DIV de la Garde) ; les ordres de bataille jouables sont dans `odb-prut.js` et la division choisie est rangée dans `compo.div` du déploiement.
 - `hex.js` : géométrie des hexagones ; `img/`, `cartes/` : images.
+- `mgrs.js` : coordonnées MGRS (au km) du centre de chaque hexagone des deux plateaux. Sur les pages joueur et déploiement, tout numéro d'hexagone affiché est remplacé par sa coordonnée MGRS (les données et les blocs à copier-coller gardent les numéros ; la page arbitre aussi). Table calculée à partir du calage géographique des fonds (`construire-plateau.py`).
 
 ## En ligne (Firebase)
 
