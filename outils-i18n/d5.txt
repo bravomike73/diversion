@@ -4,7 +4,7 @@ leurre posé en ⇒ decoy laid at
 leurre éventé ⇒ decoy exposed
 ligne atteinte à ⇒ line reached at
 masqués ⇒ hidden
-mission Défense ferme depuis ⇒ Firm defense mission since
+mission Défense ferme depuis ⇒ Positional defense mission since
 moral (évasion chez l'ennemi) +2 ⇒ morale (escape on the enemy side) +2
 motorisé ⇒ motorized
 mécanisé ⇒ mechanized
@@ -65,7 +65,7 @@ révélé ⇒ revealed
 sans ligne finale de défense. ⇒ without a final defense line.
 sans objet ⇒ not applicable
 sans pont en ⇒ without a bridge at
-se chevauchent (−2 % de CAPOPS par tour sans Recueil). ⇒ overlap (−2% OPCAP per turn without Passage of lines).
+se chevauchent (−2 % de CAPOPS par tour sans Recueil). ⇒ overlap (−2% CE per turn without Passage of lines).
 se chevauchent sans Recueil : −2 % chacune. ⇒ overlap without Passage of lines: −2% each.
 si réussite, ⇒ if success,
 si échec. ⇒ if failure.
@@ -203,7 +203,7 @@ la progression est lente, le terrain est montagneux ⇒ progress is slow, the te
 la progression est lente, le terrain est urbain ⇒ progress is slow, the terrain is urban
 en Réserve ⇒ in Reserve
 en Attaque ⇒ in Attack
-en Défense ferme ⇒ in Firm defense
+en Défense ferme ⇒ in Positional defense
 en Défense d'usure ⇒ in Delaying defense
 en Défense de zone ⇒ in Area defense
 en Percée ⇒ in Breakthrough

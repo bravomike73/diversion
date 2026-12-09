@@ -153,9 +153,9 @@ cran(s) de prisonniers perdus (plus de camp) ⇒ step(s) of prisoners lost (no c
 cran(s) de prisonniers évadés ⇒ step(s) of prisoners escaped
 cran(s) évadés, chaque effet à ⇒ step(s) escaped, each effect at
 cran(s). Coût : ⇒ step(s). Cost:
-de CAPOPS (Effort LOG) ⇒ OPCAP (LOG surge)
-de CAPOPS. ⇒ OPCAP.
-de CAPOPS ⇒ OPCAP
+de CAPOPS (Effort LOG) ⇒ CE (LOG surge)
+de CAPOPS. ⇒ CE.
+de CAPOPS ⇒ CE
 de l'ennemi. ⇒ to the enemy.
 de nouveau apte ⇒ fit again
 destination hors du fuseau de la DIV ou en mer ⇒ destination outside the DIV sector or at sea
@@ -164,7 +164,7 @@ découvert ? ⇒ discovered?
 découvert et détruit si dé ≥ 6 ou 0 (50 %) ⇒ discovered and destroyed if roll ≥ 6 or 0 (50%)
 découvert par un pion ennemi ⇒ discovered by an enemy unit
 découvert par ⇒ discovered by
-défense ferme : pas de recul, +3 % de pertes ⇒ firm defense: no retreat, +3% losses
+défense ferme : pas de recul, +3 % de pertes ⇒ positional defense: no retreat, +3% losses
 déjà jouée (une fois par partie) ⇒ already played (once per game)
 déjà neutralisé ⇒ already neutralized
 déjà ⇒ already
@@ -213,7 +213,7 @@ la brigade attend en place un nouvel ordre. ⇒ the brigade waits in place for a
 la brigade avance jusqu'à cet hexagone et attaque toute unité ennemie rencontrée en chemin. ⇒ the brigade advances to this hex and attacks any enemy unit met on the way.
 la brigade avance jusqu'à cet hexagone et s'arrête devant toute unité ennemie en défense, en mouvement ou en attaque. Elle n'attaque jamais : elle révèle. ⇒ the brigade advances to this hex and stops in front of any enemy unit defending, moving or attacking. It never attacks: it reveals.
 la brigade avance jusqu'à cet hexagone, attaque et cherche à contourner les unités rencontrées. ⇒ the brigade advances to this hex, attacks and tries to bypass the units it meets.
-la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. ⇒ the brigade advances slowly to this hex, with a bonus against firm defense.
+la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. ⇒ the brigade advances slowly to this hex, with a bonus against positional defense.
 la brigade avance vite jusqu'à cet hexagone et attaque tout ce qu'elle trouve sur son chemin ou à côté. ⇒ the brigade advances fast to this hex and attacks everything it finds on or next to its path.
 la brigade fonce jusqu'à cet hexagone et n'y attaque que ce qui s'y trouve. En route, elle ne combat que si on l'attaque. ⇒ the brigade dashes to this hex and attacks only what is there. On the way, it fights only if attacked.
 la brigade roule jusqu'à cet hexagone. Elle contourne ou s'arrête devant une unité ennemie immobile. ⇒ the brigade drives to this hex. It bypasses or stops in front of a stationary enemy unit.

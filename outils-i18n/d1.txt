@@ -17,8 +17,8 @@ ENI ⇒ ENY
 ODB ⇒ ORBAT
 EODIV ⇒ DIV assets
 GAM ⇒ AMG
-CAPOPS ⇒ OPCAP
-DF ⇒ FD
+CAPOPS ⇒ CE
+DF ⇒ PD
 EM ⇒ HQ
 SGRM ⇒ SRG
 =DU ⇒ FROM
@@ -167,13 +167,13 @@ Forces Armées Russes ⇒ Russian Armed Forces
 3 inf. + 1 cav. = motorisée · 2 + 2 = blindée ⇒ 3 inf. + 1 cav. = motorized · 2 + 2 = armored
 3 inf. + 1 chars = mécanisée · 2 + 2 = blindée ⇒ 3 inf. + 1 tank = mechanized · 2 + 2 = armored
 # ===== Missions =====
-Défense ferme ⇒ Firm defense
+Défense ferme ⇒ Positional defense
 Défense d'usure ⇒ Delaying defense
 Défense de zone ⇒ Area defense
 Conquête de zone ⇒ Area seizure
 Contrôle de zone ⇒ Area control
 Attaque ⇒ Attack
-défense ferme ⇒ firm defense
+défense ferme ⇒ positional defense
 défense d'usure ⇒ delaying defense
 # ===== Cartes =====
 Appui LRU ⇒ MLRS support

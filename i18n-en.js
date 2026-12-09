@@ -20,8 +20,8 @@ ENI ⇒ ENY
 ODB ⇒ ORBAT
 EODIV ⇒ DIV assets
 GAM ⇒ AMG
-CAPOPS ⇒ OPCAP
-DF ⇒ FD
+CAPOPS ⇒ CE
+DF ⇒ PD
 EM ⇒ HQ
 SGRM ⇒ SRG
 =DU ⇒ FROM
@@ -170,13 +170,13 @@ Forces Armées Russes ⇒ Russian Armed Forces
 3 inf. + 1 cav. = motorisée · 2 + 2 = blindée ⇒ 3 inf. + 1 cav. = motorized · 2 + 2 = armored
 3 inf. + 1 chars = mécanisée · 2 + 2 = blindée ⇒ 3 inf. + 1 tank = mechanized · 2 + 2 = armored
 # ===== Missions =====
-Défense ferme ⇒ Firm defense
+Défense ferme ⇒ Positional defense
 Défense d'usure ⇒ Delaying defense
 Défense de zone ⇒ Area defense
 Conquête de zone ⇒ Area seizure
 Contrôle de zone ⇒ Area control
 Attaque ⇒ Attack
-défense ferme ⇒ firm defense
+défense ferme ⇒ positional defense
 défense d'usure ⇒ delaying defense
 # ===== Cartes =====
 Appui LRU ⇒ MLRS support
@@ -269,9 +269,9 @@ s'il combat ce tour ⇒ if it fights this turn
 , dans la barre du haut. ⇒ , in the top bar.
 , en Réserve. ⇒ , in Reserve.
 , par routes ou plaines non boisées. ⇒ , by roads or open plains.
-, pas de remontée de CAPOPS ⇒ , no OPCAP recovery
+, pas de remontée de CAPOPS ⇒ , no CE recovery
 , pas du tour ⇒ , not from turn
-, remontée de CAPOPS divisée par deux ⇒ , OPCAP recovery halved
+, remontée de CAPOPS divisée par deux ⇒ , CE recovery halved
 , risque d'évasion ⇒ , escape risk
 , écart ⇒ , gap
 - arrivée ⇒ - arrival
@@ -293,7 +293,7 @@ hors de la zone à l'est de PL0 (PL0 vide au départ, hors fuseau ou mer interdi
 19 hexagones (cible et 2 couronnes) ⇒ 19 hexes (target and 2 rings)
 : +2 au combat jusqu'au tour ⇒ : +2 in combat until turn
 : BSD-T fermée ⇒ : DSB-T closed
-: CAPOPS à 0 ⇒ : OPCAP at 0
+: CAPOPS à 0 ⇒ : CE at 0
 : POW pris, prisonniers libérés ⇒ : POW camp taken, prisoners freed
 : aucune partie ouverte. ⇒ : no game open.
 : batterie ennemie neutralisée en ⇒ : enemy battery neutralized at
@@ -332,7 +332,7 @@ hors de la zone à l'est de PL0 (PL0 vide au départ, hors fuseau ou mer interdi
 : évadés sur les axes LOG (+4 h) ? ⇒ : escapees on the LOG routes (+4 h)?
 : évasion au POW ( ⇒ : POW camp escape (
 : évasion au POW ? (jauge ⇒ : POW camp escape? (gauge
-: −10 % de CAPOPS (évadés) ⇒ : −10% OPCAP (escapees)
+: −10 % de CAPOPS (évadés) ⇒ : −10% CE (escapees)
 ; sa position est ⇒ ; its position is
 cran(s) sur ⇒ step(s) out of
 cran(s) ⇒ step(s)
@@ -598,7 +598,7 @@ Nos tirs d'artillerie neutralisent une batterie ennemie en ⇒ Our artillery fir
 Nos transmissions sont brouillées autour de ⇒ Our communications are jammed around
 Notre camp de prisonniers est pris : les prisonniers sont libérés. ⇒ Our prisoner camp is taken: the prisoners are freed.
 Nouvelle partie ⇒ New game
-Nuit : +20 % de CAPOPS ⇒ Night: +20% OPCAP
+Nuit : +20 % de CAPOPS ⇒ Night: +20% CE
 Numéros des hexagones ⇒ Hex numbers
 N° ; carte ; pion ; cible ; précisions ; taux ; effet ⇒ No. ; card ; unit ; target ; details ; rate ; effect
 Objectif : ⇒ Objective:
@@ -787,9 +787,9 @@ cran(s) de prisonniers perdus (plus de camp) ⇒ step(s) of prisoners lost (no c
 cran(s) de prisonniers évadés ⇒ step(s) of prisoners escaped
 cran(s) évadés, chaque effet à ⇒ step(s) escaped, each effect at
 cran(s). Coût : ⇒ step(s). Cost:
-de CAPOPS (Effort LOG) ⇒ OPCAP (LOG surge)
-de CAPOPS. ⇒ OPCAP.
-de CAPOPS ⇒ OPCAP
+de CAPOPS (Effort LOG) ⇒ CE (LOG surge)
+de CAPOPS. ⇒ CE.
+de CAPOPS ⇒ CE
 de l'ennemi. ⇒ to the enemy.
 de nouveau apte ⇒ fit again
 destination hors du fuseau de la DIV ou en mer ⇒ destination outside the DIV sector or at sea
@@ -798,7 +798,7 @@ découvert ? ⇒ discovered?
 découvert et détruit si dé ≥ 6 ou 0 (50 %) ⇒ discovered and destroyed if roll ≥ 6 or 0 (50%)
 découvert par un pion ennemi ⇒ discovered by an enemy unit
 découvert par ⇒ discovered by
-défense ferme : pas de recul, +3 % de pertes ⇒ firm defense: no retreat, +3% losses
+défense ferme : pas de recul, +3 % de pertes ⇒ positional defense: no retreat, +3% losses
 déjà jouée (une fois par partie) ⇒ already played (once per game)
 déjà neutralisé ⇒ already neutralized
 déjà ⇒ already
@@ -847,7 +847,7 @@ la brigade attend en place un nouvel ordre. ⇒ the brigade waits in place for a
 la brigade avance jusqu'à cet hexagone et attaque toute unité ennemie rencontrée en chemin. ⇒ the brigade advances to this hex and attacks any enemy unit met on the way.
 la brigade avance jusqu'à cet hexagone et s'arrête devant toute unité ennemie en défense, en mouvement ou en attaque. Elle n'attaque jamais : elle révèle. ⇒ the brigade advances to this hex and stops in front of any enemy unit defending, moving or attacking. It never attacks: it reveals.
 la brigade avance jusqu'à cet hexagone, attaque et cherche à contourner les unités rencontrées. ⇒ the brigade advances to this hex, attacks and tries to bypass the units it meets.
-la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. ⇒ the brigade advances slowly to this hex, with a bonus against firm defense.
+la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. ⇒ the brigade advances slowly to this hex, with a bonus against positional defense.
 la brigade avance vite jusqu'à cet hexagone et attaque tout ce qu'elle trouve sur son chemin ou à côté. ⇒ the brigade advances fast to this hex and attacks everything it finds on or next to its path.
 la brigade fonce jusqu'à cet hexagone et n'y attaque que ce qui s'y trouve. En route, elle ne combat que si on l'attaque. ⇒ the brigade dashes to this hex and attacks only what is there. On the way, it fights only if attacked.
 la brigade roule jusqu'à cet hexagone. Elle contourne ou s'arrête devant une unité ennemie immobile. ⇒ the brigade drives to this hex. It bypasses or stops in front of a stationary enemy unit.
@@ -861,7 +861,7 @@ leurre posé en ⇒ decoy laid at
 leurre éventé ⇒ decoy exposed
 ligne atteinte à ⇒ line reached at
 masqués ⇒ hidden
-mission Défense ferme depuis ⇒ Firm defense mission since
+mission Défense ferme depuis ⇒ Positional defense mission since
 moral (évasion chez l'ennemi) +2 ⇒ morale (escape on the enemy side) +2
 motorisé ⇒ motorized
 mécanisé ⇒ mechanized
@@ -922,7 +922,7 @@ révélé ⇒ revealed
 sans ligne finale de défense. ⇒ without a final defense line.
 sans objet ⇒ not applicable
 sans pont en ⇒ without a bridge at
-se chevauchent (−2 % de CAPOPS par tour sans Recueil). ⇒ overlap (−2% OPCAP per turn without Passage of lines).
+se chevauchent (−2 % de CAPOPS par tour sans Recueil). ⇒ overlap (−2% CE per turn without Passage of lines).
 se chevauchent sans Recueil : −2 % chacune. ⇒ overlap without Passage of lines: −2% each.
 si réussite, ⇒ if success,
 si échec. ⇒ if failure.
@@ -1060,7 +1060,7 @@ la progression est lente, le terrain est montagneux ⇒ progress is slow, the te
 la progression est lente, le terrain est urbain ⇒ progress is slow, the terrain is urban
 en Réserve ⇒ in Reserve
 en Attaque ⇒ in Attack
-en Défense ferme ⇒ in Firm defense
+en Défense ferme ⇒ in Positional defense
 en Défense d'usure ⇒ in Delaying defense
 en Défense de zone ⇒ in Area defense
 en Percée ⇒ in Breakthrough
@@ -1142,7 +1142,7 @@ Aucun (moyen national) ⇒ None (national asset)
 BSD (ou BSD-T) ⇒ DSB (or DSB-T)
 Bataillons de la B ZARR ⇒ RAB battalions
 Batterie LRU (Tornado-S) ⇒ MLRS battery (Tornado-S)
-Bombes planantes : détruit les pions réduits de la zone. Les brigades perdent 8 % de CAPOPS (motorisées : moitié moins). ⇒ Glide bombs: destroy the small units in the area. Brigades lose 8% OPCAP (motorized: half as much).
+Bombes planantes : détruit les pions réduits de la zone. Les brigades perdent 8 % de CAPOPS (motorisées : moitié moins). ⇒ Glide bombs: destroy the small units in the area. Brigades lose 8% CE (motorized: half as much).
 Brigade : MEP = délai de la mission (4 à 8 h), relancé à chaque FRAGO. RID et RBD : mission adoptée sans délai. ⇒ Brigade: PREP = mission delay (4 to 8 h), restarted with each FRAGO. RID and RBD: mission adopted at once.
 Brouille les transmissions de la brigade visée : −1 en force pour elle si elle combat ce tour. ⇒ Jams the target brigade's communications: −1 strength for it if it fights this turn.
 Chaque pion se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Il peut être intercepté en route. ⇒ Each unit actually moves across the board, at 20 km/h adjusted for terrain. It can be intercepted on the way.
@@ -1155,7 +1155,7 @@ De nuit, MEP doublée (8 tours). ⇒ At night, PREP doubled (8 turns).
 De nuit, MEP doublée (travaux du génie). ⇒ At night, PREP doubled (engineer works).
 De nuit, taux divisé par deux. Plus de carte ALAT si le GAM est neutralisé. ⇒ At night, rate halved. No more AVN cards if the AMG is neutralized.
 De nuit, taux divisé par deux. ⇒ At night, rate halved.
-Deux brigades amies peuvent se chevaucher ou se traverser sans perte de CAPOPS. ⇒ Two friendly brigades may overlap or pass through each other without losing OPCAP.
+Deux brigades amies peuvent se chevaucher ou se traverser sans perte de CAPOPS. ⇒ Two friendly brigades may overlap or pass through each other without losing CE.
 Donne à une brigade sa mission, sa zone d'action, son objectif (un hexagone) et sa direction. Défense d'usure : fixe aussi la zone de regroupement. ⇒ Gives a brigade its mission, area of action, objective (one hex) and direction. Delaying defense: also sets the assembly area.
 Double le temps de traversée de l'hexagone pour l'ennemi. Aucun axe logistique ne peut le traverser. ⇒ Doubles the hex crossing time for the enemy. No supply route can cross it.
 Dès que la brigade combat, la position de la batterie est révélée à l'ennemi. ⇒ As soon as the brigade fights, the battery's position is revealed to the enemy.
@@ -1163,12 +1163,12 @@ Défense sol-air ennemie, zone B ZARR ⇒ Enemy air defense, RAB area
 Déplace un ou plusieurs des 4 bataillons de la B ZARR. Chacun protège ses 6 hexagones voisins : danger pour les cartes ennemies qui y agissent. ⇒ Moves one or more of the 4 RAB battalions. Each protects its 6 neighboring hexes: danger for enemy cards acting there.
 Déplace un ou plusieurs pions réduits : LRU, génie, SATCP, SAMP, GE, unités drone, SGRM, RID, RBD. ⇒ Moves one or more small units: MLRS, engineers, MANPADS, SAM, EW, drone units, SRG, RID, RBD.
 Détruit le pont. Les axes logistiques qui passent dessus sont coupés, et le cours d'eau ne se franchit plus à cet endroit sans Franchissement ou Construction de pont. ⇒ Destroys the bridge. Supply routes over it are cut, and the river can no longer be crossed there without River crossing or Bridge building.
-Détruit les pions réduits de la zone. Les brigades perdent 5 % de CAPOPS (motorisées : moitié moins). ⇒ Destroys the small units in the area. Brigades lose 5% OPCAP (motorized: half as much).
+Détruit les pions réduits de la zone. Les brigades perdent 5 % de CAPOPS (motorisées : moitié moins). ⇒ Destroys the small units in the area. Brigades lose 5% CE (motorized: half as much).
 Fortifie l'hexagone de façon permanente : +3 en défense pour toute unité qui s'y trouve, amie ou ennemie. ⇒ Fortifies the hex permanently: +3 in defense for any unit there, friend or foe.
-Frappe ALAT sur une unité ennemie identifiée : −5 % de CAPOPS pour une brigade (−3 % si motorisée). RID et bataillon B ZARR : −9 %. RBD : −15 %. Autre pion réduit : neutralisé. ⇒ AVN strike on an identified enemy unit: −5% OPCAP for a brigade (−3% if motorized). RID and RAB battalion: −9%. RBD: −15%. Other small unit: neutralized.
-Frappe aérienne de précision sur une unité ennemie identifiée : neutralise un pion réduit. RID et bataillon B ZARR : −12 % de CAPOPS. RBD : −24 %. ⇒ Precision air strike on an identified enemy unit: neutralizes a small unit. RID and RAB battalion: −12% OPCAP. RBD: −24%.
-Frappe une unité ennemie identifiée : −3 % de CAPOPS pour une brigade. RID, RBD et bataillon B ZARR : −9 %. Autre pion réduit : neutralisé. ⇒ Strikes an identified enemy unit: −3% OPCAP for a brigade. RID, RBD and RAB battalion: −9%. Other small unit: neutralized.
-Frappe une unité ennemie identifiée : −5 % de CAPOPS pour une brigade. RID, RBD et bataillon B ZARR : −15 %. Autre pion réduit : neutralisé. ⇒ Strikes an identified enemy unit: −5% OPCAP for a brigade. RID, RBD and RAB battalion: −15%. Other small unit: neutralized.
+Frappe ALAT sur une unité ennemie identifiée : −5 % de CAPOPS pour une brigade (−3 % si motorisée). RID et bataillon B ZARR : −9 %. RBD : −15 %. Autre pion réduit : neutralisé. ⇒ AVN strike on an identified enemy unit: −5% CE for a brigade (−3% if motorized). RID and RAB battalion: −9%. RBD: −15%. Other small unit: neutralized.
+Frappe aérienne de précision sur une unité ennemie identifiée : neutralise un pion réduit. RID et bataillon B ZARR : −12 % de CAPOPS. RBD : −24 %. ⇒ Precision air strike on an identified enemy unit: neutralizes a small unit. RID and RAB battalion: −12% CE. RBD: −24%.
+Frappe une unité ennemie identifiée : −3 % de CAPOPS pour une brigade. RID, RBD et bataillon B ZARR : −9 %. Autre pion réduit : neutralisé. ⇒ Strikes an identified enemy unit: −3% CE for a brigade. RID, RBD and RAB battalion: −9%. Other small unit: neutralized.
+Frappe une unité ennemie identifiée : −5 % de CAPOPS pour une brigade. RID, RBD et bataillon B ZARR : −15 %. Autre pion réduit : neutralisé. ⇒ Strikes an identified enemy unit: −5% CE for a brigade. RID, RBD and RAB battalion: −15%. Other small unit: neutralized.
 GAM et 1 SGRM ⇒ AMG and 1 SRG
 Génie divisionnaire ou génie de brigade ⇒ Divisional or brigade engineers
 Hexagones de la brigade ⇒ The brigade's hexes
@@ -1179,7 +1179,7 @@ L'ennemi est averti que sa brigade est brouillée. ⇒ The enemy is warned that 
 La BSD part vers l'hexagone désigné et se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Elle peut être interceptée en route. ⇒ The DSB heads for the chosen hex and actually moves across the board, at 20 km/h adjusted for terrain. It can be intercepted on the way.
 La batterie se révèle à l'ennemi en tirant. ⇒ The battery reveals itself to the enemy when firing.
 La batterie se révèle à l'ennemi quand elle tire. ⇒ The battery reveals itself to the enemy when it fires.
-La batterie surveille la zone jusqu'à nouvel ordre. Toute artillerie ennemie qui tire depuis cette zone est aussitôt frappée : −5 % de CAPOPS pour une brigade, neutralisation pour un pion réduit. ⇒ The battery watches the area until further orders. Any enemy artillery firing from it is struck at once: −5% OPCAP for a brigade, neutralization for a small unit.
+La batterie surveille la zone jusqu'à nouvel ordre. Toute artillerie ennemie qui tire depuis cette zone est aussitôt frappée : −5 % de CAPOPS pour une brigade, neutralisation pour un pion réduit. ⇒ The battery watches the area until further orders. Any enemy artillery firing from it is struck at once: −5% CE for a brigade, neutralization for a small unit.
 La brigade qui se fait traverser ⇒ The brigade being passed through
 La carte revient quand le pion disparaît. Comme tout pion réduit, la BSD-T est détruite si elle est attaquée. ⇒ The card returns when the unit disappears. Like any small unit, the DSB-T is destroyed if attacked.
 La route est permanente et visible sur le plateau. Elle profite aussi à l'ennemi. ⇒ The road is permanent and visible on the board. The enemy can use it too.
@@ -1192,7 +1192,7 @@ Le génie de la brigade pose un pont sur 2 hexagones de cours d'eau au plus. La 
 Le leurre reste en place tant que le pion GE ne bouge pas et ne reçoit pas d'autre mission. ⇒ The decoy stays in place as long as the EW unit neither moves nor gets another mission.
 Le pont est visible sur le plateau et peut être détruit. ⇒ The bridge is visible on the board and can be destroyed.
 Le pont reste en place et visible sur le plateau : toutes les unités et les axes logistiques peuvent l'emprunter, et l'ennemi peut le détruire. ⇒ The bridge stays in place and visible on the board: all units and supply routes may use it, and the enemy can destroy it.
-Les 2 brigades perdent 2 % de CAPOPS par tour ⇒ Both brigades lose 2% OPCAP per turn
+Les 2 brigades perdent 2 % de CAPOPS par tour ⇒ Both brigades lose 2% CE per turn
 Les bataillons se déplacent réellement sur le plateau, à 20 km/h modulés par le terrain. ⇒ The battalions actually move across the board, at 20 km/h adjusted for terrain.
 Les prisonniers encore en route arrivent ensuite normalement. Le transfert demande 24 h : il faut l'anticiper. ⇒ Prisoners still en route then arrive normally. The transfer takes 24 h: plan ahead.
 Les unités sur cet hexagone sont invisibles aux reconnaissances drone et aériennes. Un marqueur est posé sur le plateau. ⇒ Units on this hex are invisible to drone and air reconnaissance. A marker is placed on the board.
@@ -1205,14 +1205,14 @@ Ne voit rien en forêt ni de nuit. Ne révèle pas la mission.. ⇒ Sees nothing
 Ne voit rien en forêt. Ne révèle pas la mission. De nuit, taux divisé par deux. ⇒ Sees nothing in forest. Does not reveal the mission. At night, rate halved.
 POW (camp de prisonniers) ⇒ POW (prisoner camp)
 POW ramenée à 10 ⇒ POW brought back to 10
-Pendant le déplacement, aucun flux logistique : aucune brigade ne regagne de CAPOPS, Effort LOG et REMEC sont impossibles. ⇒ While moving, no logistic flow: no brigade regains OPCAP, LOG surge and Refit are impossible.
+Pendant le déplacement, aucun flux logistique : aucune brigade ne regagne de CAPOPS, Effort LOG et REMEC sont impossibles. ⇒ While moving, no logistic flow: no brigade regains CE, LOG surge and Refit are impossible.
 Raid héliporté : détruit un pion réduit ennemi. Ne peut viser ni une brigade, ni le RID, ni le RBD, ni un bataillon de B ZARR. ⇒ Heliborne raid: destroys an enemy small unit. Cannot target a brigade, the RID, the RBD or a RAB battalion.
 Ramène la jauge POW à 10 : les prisonniers sont transférés à l'arrière, au corps d'armée. ⇒ Brings the POW gauge back to 10: prisoners are moved to the rear, to corps.
 Rayon de 5 hexagones autour du pion ⇒ 5-hex radius around the unit
 Reconnaissance aérienne : révèle les unités ennemies de la zone. ⇒ Air reconnaissance: reveals the enemy units in the area.
 Reconstruit un pont détruit ou crée un nouveau pont. Les unités et les axes logistiques peuvent à nouveau franchir le cours d'eau à cet endroit. ⇒ Rebuilds a destroyed bridge or creates a new one. Units and supply routes can cross the river there again.
 Remise en condition : le pion neutralisé redevient apte. ⇒ Refit: the neutralized unit becomes fit again.
-Remonte d'un coup la CAPOPS de la brigade de 10 % (100 % au plus). ⇒ Raises the brigade's OPCAP by 10% at once (100% max).
+Remonte d'un coup la CAPOPS de la brigade de 10 % (100 % au plus). ⇒ Raises the brigade's CE by 10% at once (100% max).
 Renseignement d'origine humaine en profondeur : révèle les unités ennemies de la zone. ⇒ Deep human intelligence: reveals the enemy units in the area.
 Renseignement d'origine électromagnétique : révèle tous les pions émetteurs de la zone (PC, BSD, LRU, SAMP, SATCP, GE, GAM, unités drone) et donne le nom des brigades présentes. ⇒ Signals intelligence: reveals all emitting units in the area (CP, DSB, MLRS, SAM, MANPADS, EW, AMG, drone units) and names the brigades present.
 Retrace l'axe logistique d'une brigade vers la BSD par un autre itinéraire (plaine ou route uniquement). ⇒ Redraws a brigade's supply route to the DSB along another path (plain or road only).
@@ -1220,13 +1220,13 @@ Rétablit l'axe logistique coupé sur l'hexagone et supprime les obstacles qui s
 Révèle les unités ennemies de la zone. ⇒ Reveals the enemy units in the area.
 SATCP ennemies, zone B ZARR ⇒ Enemy MANPADS, RAB area
 SATCP et SAMP ennemies, zone B ZARR ⇒ Enemy MANPADS and SAM, RAB area
-Sans cette carte, chacune des deux brigades perd 2 % de CAPOPS par tour de chevauchement. ⇒ Without this card, each of the two brigades loses 2% OPCAP per turn of overlap.
+Sans cette carte, chacune des deux brigades perd 2 % de CAPOPS par tour de chevauchement. ⇒ Without this card, each of the two brigades loses 2% CE per turn of overlap.
 Sans cette carte, une neutralisation est définitive. Impossible pendant une Bascule BSD. ⇒ Without this card, a neutralization is permanent. Impossible during a DSB relocation.
 Sans objet ⇒ Not applicable
 Sous-unité drone ⇒ Drone sub-unit
 Suppression des défenses sol-air : détruit toutes les SATCP et la SAMP ennemies de la zone, même invisibles. ⇒ Suppression of air defenses: destroys all enemy MANPADS and the SAM in the area, even unseen.
 Sur le camp de prisonniers (POW) ennemi : tout le camp s'évade (effets de l'évasion, chacun à 2 % par cran évadé). ⇒ On the enemy prisoner camp (POW): the whole camp escapes (escape effects, each at 2% per escaped step).
-Tant que l'axe est coupé, la brigade subit −3 au combat et ne regagne pas de CAPOPS. ⇒ While the route is cut, the brigade suffers −3 in combat and regains no OPCAP.
+Tant que l'axe est coupé, la brigade subit −3 au combat et ne regagne pas de CAPOPS. ⇒ While the route is cut, the brigade suffers −3 in combat and regains no CE.
 Tant que le PC est en mouvement, le nombre de cartes jouables par tour est divisé par deux. ⇒ While the CP is moving, the number of cards playable per turn is halved.
 Un marqueur est posé sur le plateau. Ouverture d'itinéraire le supprime. ⇒ A marker is placed on the board. Route clearance removes it.
 Un ou plusieurs pions réduits ⇒ One or more small units

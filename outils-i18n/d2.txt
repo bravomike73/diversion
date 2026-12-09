@@ -46,9 +46,9 @@ s'il combat ce tour ⇒ if it fights this turn
 , dans la barre du haut. ⇒ , in the top bar.
 , en Réserve. ⇒ , in Reserve.
 , par routes ou plaines non boisées. ⇒ , by roads or open plains.
-, pas de remontée de CAPOPS ⇒ , no OPCAP recovery
+, pas de remontée de CAPOPS ⇒ , no CE recovery
 , pas du tour ⇒ , not from turn
-, remontée de CAPOPS divisée par deux ⇒ , OPCAP recovery halved
+, remontée de CAPOPS divisée par deux ⇒ , CE recovery halved
 , risque d'évasion ⇒ , escape risk
 , écart ⇒ , gap
 - arrivée ⇒ - arrival
@@ -70,7 +70,7 @@ hors de la zone à l'est de PL0 (PL0 vide au départ, hors fuseau ou mer interdi
 19 hexagones (cible et 2 couronnes) ⇒ 19 hexes (target and 2 rings)
 : +2 au combat jusqu'au tour ⇒ : +2 in combat until turn
 : BSD-T fermée ⇒ : DSB-T closed
-: CAPOPS à 0 ⇒ : OPCAP at 0
+: CAPOPS à 0 ⇒ : CE at 0
 : POW pris, prisonniers libérés ⇒ : POW camp taken, prisoners freed
 : aucune partie ouverte. ⇒ : no game open.
 : batterie ennemie neutralisée en ⇒ : enemy battery neutralized at
@@ -109,7 +109,7 @@ hors de la zone à l'est de PL0 (PL0 vide au départ, hors fuseau ou mer interdi
 : évadés sur les axes LOG (+4 h) ? ⇒ : escapees on the LOG routes (+4 h)?
 : évasion au POW ( ⇒ : POW camp escape (
 : évasion au POW ? (jauge ⇒ : POW camp escape? (gauge
-: −10 % de CAPOPS (évadés) ⇒ : −10% OPCAP (escapees)
+: −10 % de CAPOPS (évadés) ⇒ : −10% CE (escapees)
 ; sa position est ⇒ ; its position is
 cran(s) sur ⇒ step(s) out of
 cran(s) ⇒ step(s)

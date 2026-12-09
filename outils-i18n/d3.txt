@@ -209,7 +209,7 @@ Nos tirs d'artillerie neutralisent une batterie ennemie en ⇒ Our artillery fir
 Nos transmissions sont brouillées autour de ⇒ Our communications are jammed around
 Notre camp de prisonniers est pris : les prisonniers sont libérés. ⇒ Our prisoner camp is taken: the prisoners are freed.
 Nouvelle partie ⇒ New game
-Nuit : +20 % de CAPOPS ⇒ Night: +20% OPCAP
+Nuit : +20 % de CAPOPS ⇒ Night: +20% CE
 Numéros des hexagones ⇒ Hex numbers
 N° ; carte ; pion ; cible ; précisions ; taux ; effet ⇒ No. ; card ; unit ; target ; details ; rate ; effect
 Objectif : ⇒ Objective:
