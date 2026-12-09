@@ -1279,6 +1279,54 @@ occupé(s) ⇒ busy
 occupé par ⇒ occupied by
 Solo · Bleu ⇒ Solo · Blue
 Solo · Rouge ⇒ Solo · Red
+Ensuite, un clic sur la carte le pose. Pour le déplacer, recliquez-le (sur la carte ou dans la liste), puis cliquez sa nouvelle case ; R tourne une brigade. ⇒ Then one click on the map places it. To move it, click it again (on the map or in the list), then click its new hex; R rotates a brigade.
+Cliquez un pion dans la liste ou sur la carte. Ensuite, un clic sur la carte le pose. Pour le déplacer, recliquez-le (sur la carte ou dans la liste), puis cliquez sa nouvelle case ; R tourne une brigade. ⇒ Click a unit in the list or on the map. Then one click on the map places it. To move it, click it again (on the map or in the list), then click its new hex; R rotates a brigade.
+Pour le déplacer, recliquez-le (sur la carte ou dans la liste). ⇒ To move it, click it again (on the map or in the list).
+# ===== Fenêtre de mission (mise en place) =====
+Missions offensives ⇒ Offensive missions
+Missions défensives ⇒ Defensive missions
+=Autres ⇒ Other
+=Mission ⇒ Mission
+=Direction ⇒ Direction
+=Fuseau ⇒ Sector
+Ligne finale de défense ⇒ Final defense line
+Axe logistique ⇒ Supply route
+✓ fait ⇒ ✓ done
+✗ à corriger ⇒ ✗ to fix
+à faire ⇒ to do
+=facultatif ⇒ optional
+tête en ⇒ head at
+Pas d'objectif : ⇒ No objective:
+Côté vers lequel la brigade fait face. Emprise : ⇒ Side the brigade faces. Footprint:
+hexagones de front, ⇒ hexes wide,
+de profondeur. Raccourci : touche R. ⇒ deep. Shortcut: R key.
+Choisir sur la carte ⇒ Pick on the map
+Tracer sur la carte ⇒ Draw on the map
+Peindre sur la carte ⇒ Paint on the map
+=Proposer ⇒ Suggest
+Tracer à la main ⇒ Draw by hand
+=Effacer ⇒ Clear
+Le couloir dont la brigade ne sort pas. Sans fuseau, elle pourra aller où elle veut. ⇒ The corridor the brigade does not leave. Without a sector, it may go anywhere.
+Déplacer la brigade ⇒ Move the brigade
+=Valider ⇒ Done
+Cliquez l'hexagone sur la carte. ⇒ Click the hex on the map.
+Peignez le fuseau : cliquez ou glissez sur les hexagones ; recliquez pour en retirer. ⇒ Paint the sector: click or drag over hexes; click again to remove.
+Ligne finale : cliquez les hexagones dans l'ordre, d'un bout à l'autre. ⇒ Final line: click the hexes in order, end to end.
+Axe LOG : cliquez les hexagones de la BSD jusqu'à la brigade. ⇒ LOG route: click the hexes from the DSB to the brigade.
+=Terminer ⇒ Finish
+Placée en ⇒ Placed at
+Régler la mission… ⇒ Set the mission…
+Cliquez la nouvelle case de tête de la brigade. ⇒ Click the brigade's new lead hex.
+Reconnaissance offensive ⇒ Offensive recon
+=Raid ⇒ Raid
+Exploitation ⇒ Exploitation
+Couverture ⇒ Screen
+Zone de regroupement ⇒ Assembly area
+=NO ⇒ NW
+=SO ⇒ SW
+=O ⇒ W
+=Objectif ⇒ Objective
+(hexagone du Prut interdit) ⇒ (Prut hex forbidden)
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
