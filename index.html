@@ -426,7 +426,7 @@
       <span class="nom-camp">Forces Armées Russes</span>
     </button>
     <button id="retour-camp">‹ Retour</button>
-    <button id="ouvrir-sauvegarde" title="Reprendre une partie solo enregistrée (fichier de sauvegarde)">Ouvrir une sauvegarde</button>
+    <button id="ouvrir-sauvegarde" title="Reprendre une partie solo ou un duel enregistré (fichier de sauvegarde)">Ouvrir une sauvegarde</button>
     <input type="file" id="f-sauvegarde" accept=".json" style="display:none">
     <span id="msg-sauvegarde"></span>
   </div>
@@ -505,7 +505,7 @@
 
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612090830" data-page="accueil" data-plateau="azov"></script>
+<script src="div-reseau.js?v=202612090930" data-page="accueil" data-plateau="azov"></script>
 <script>
   const modes = document.querySelectorAll('.mode');
   let modeChoisi = null;
@@ -677,14 +677,14 @@
   document.getElementById('retour-camp').onclick = () => document.getElementById('retour').click();
 
   function marquerMode() { ['solo', 'duel', 'wargame'].forEach(x => document.body.classList.toggle('mode-' + x, modeChoisi === x)); }
-  // reprise d'une partie solo enregistrée (« Enregistrer la partie » des pages de mise en place et joueur)
+  // reprise d'une partie solo ou d'un duel enregistrés (« Enregistrer la partie » des pages de mise en place et joueur)
   document.getElementById('ouvrir-sauvegarde').onclick = () => document.getElementById('f-sauvegarde').click();
   document.getElementById('f-sauvegarde').onchange = async e => {
     const f = e.target.files[0], msg = document.getElementById('msg-sauvegarde'); e.target.value = ''; if (!f) return;
     try {
       const d = JSON.parse(await f.text());
-      if (!window.RN || !RN.estSauvegardeSolo(d)) throw new Error(d && (d.partie || d.bleu) ? 'Ce fichier est une sauvegarde de page : ouvrez-le avec « Charger » depuis la page joueur.' : 'Ce fichier n\'est pas une sauvegarde de partie solo.');
-      msg.textContent = 'Reprise de la partie…'; RN.soloOuvrir(d);
+      if (!window.RN || !RN.estSauvegarde(d)) throw new Error(d && (d.partie || d.bleu) ? 'Ce fichier est une sauvegarde de page : ouvrez-le avec « Charger » depuis la page joueur.' : 'Ce fichier n\'est pas une sauvegarde de partie.');
+      msg.textContent = 'Reprise de la partie…'; RN.ouvrirSauvegarde(d);
     } catch (err) { msg.textContent = err instanceof SyntaxError ? 'Fichier illisible.' : err.message; }
   };
   modes.forEach(m => {

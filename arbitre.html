@@ -250,7 +250,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
 <script src="bot.js?v=202612081830"></script>
-<script src="div-reseau.js?v=202612090830" data-page="arbitre" data-plateau="azov"></script>
+<script src="div-reseau.js?v=202612090930" data-page="arbitre" data-plateau="azov"></script>
 
 <script>
 'use strict';
@@ -344,8 +344,8 @@ function unites(camp) {
   const d = etat[camp];
   const U = [];
   if (camp === 'bleu') {
-    U.push({ id: 'b-9BIMa', type: 'brigade', sigle: 'X', nom: '9e BIMa', long: "9e brigade d'infanterie de marine", genre: 'blindée' });
-    U.push({ id: 'b-7BB', type: 'brigade', sigle: 'X', nom: '7e BB', long: '7e brigade blindée', genre: 'blindée' });
+    U.push({ id: 'b-9BIMa', type: 'brigade', sigle: 'X', nom: '9e BIMa', long: "9e brigade d'infanterie de marine", genre: 'motorisée' });
+    U.push({ id: 'b-7BB', type: 'brigade', sigle: 'X', nom: '7e BB', long: '7e brigade blindée', genre: 'mécanisée' });
     U.push({ id: 'b-34BB', type: 'brigade', sigle: 'X', nom: '3-4 BB', long: '3-4 (US) brigade blindée « Iron Brigade »', genre: 'blindée' });
   } else {
     U.push({ id: 'r-311', type: 'brigade', sigle: 'X', nom: '311e BM', long: '311e brigade mécanisée', genre: 'mécanisée' });
@@ -556,6 +556,20 @@ const ABREV = { 'Reconnaissance offensive': 'RECO', 'Attaque': 'ATT', 'Raid': 'R
 const INF_BLEU = { '2e REI': 'meca', '13e DBLE': 'moto', '21e RIMa': 'moto', '16e BCP': 'meca', '92e RI': 'meca', 'RMT': 'meca' };
 /* Place des régiments dans l'emprise : automatique (combat devant, appuis derrière, état-major au fond),
    ou fixée par l'arbitre : p.dispo = { nom du régiment : rang dans l'emprise, PC : rang } (8 déc.) */
+/* Défense ferme et Percée (9 déc.) : dans la brigade interarmes, l'infanterie tient la ligne de tête et les chars ou la cavalerie
+   (symboles blindé et blindé sur roues) se placent juste derrière ; ailleurs, toutes les unités de combat sont devant */
+function placerCombat(cb, hs, e, mission) {
+  const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), front = hs.slice(0, nF);
+  const base = cb.map((r, i) => [r, front[i % front.length]]);
+  if (mission !== 'Défense ferme' && mission !== 'Percée') return base;
+  const lourds = cb.filter(r => r[1] === 'blinde' || r[1] === 'roue'), legers = cb.filter(r => !lourds.includes(r));
+  const tete = (e.front || []).filter(h => h && hs.includes(h));
+  if (!lourds.length || !legers.length || !tete.length) return base;
+  const prof = h => Math.min(...tete.map(f => HEX.distance(h, f)));
+  const r0 = hs.filter(h => prof(h) === 0), r1 = hs.filter(h => prof(h) === 1);
+  if (!r0.length || !r1.length) return base;
+  return legers.map((r, i) => [r, r0[i % r0.length]]).concat(lourds.map((r, i) => [r, r1[i % r1.length]]));
+}
 function dispositif(c, u, p) {
   const e = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire), cs = e.cases.filter(h => h && PL.dans(h));
   const a = Math.PI / 180 * (60 * p.k - 60), ux = Math.cos(a), uy = Math.sin(a);
@@ -564,7 +578,8 @@ function dispositif(c, u, p) {
   const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), nA = ap.length ? Math.max(1, Math.min(ap.length, hs.length - 1 - nF)) : 0;
   const front = hs.slice(0, nF), rear = nA ? hs.slice(hs.length - 1 - nA, hs.length - 1) : [];
   const auto = {}; const met = (liste, hexes) => { if (hexes.length) liste.forEach((r, i) => { auto[r[0]] = hexes[i % hexes.length]; }); };
-  met(cb, front); met(ap, rear);
+  for (const [r, h] of placerCombat(cb, hs, e, p.mission)) auto[r[0]] = h;
+  met(ap, rear);
   const d = p.dispo || {}, ici = n => d[n] != null && cs[d[n]] ? cs[d[n]] : null;
   return { cs, hs, regs: R_.map(r => [r, ici(r[0]) || auto[r[0]] || hs[0]]), pc: ici('PC') || hs[hs.length - 1], fixe: !!p.dispo };
 }
@@ -581,6 +596,9 @@ function regiments(c, u) {
 const NUM_BRIG = { '9e BIMa': '9', '7e BB': '7', '3-4 BB': '3-4', '311e BM': '311', '312e BM': '312', '313e BM': '313', '314e BB': '314' };
 function symDe(u, c) {
   if (u.type !== 'brigade') return SYM_TYPE[u.type];
+  // Tokmak (9 déc.) : la 9e BIMa compte comme motorisée et la 7e BB comme mécanisée, mais gardent leurs symboles
+  if (c === 'bleu' && u.nom === '9e BIMa') return 'roue';
+  if (c === 'bleu' && u.nom === '7e BB') return 'blinde';
   if (u.genre === 'blindée') return c === 'bleu' && u.nom === '9e BIMa' ? 'roue' : 'blinde';
   return u.genre === 'mécanisée' ? 'meca' : u.genre === 'motorisée' ? 'moto' : 'inf';
 }
@@ -1824,6 +1842,7 @@ const AR = (() => {
     'Défense ferme': .6, 'Défense de zone': .8, "Défense d'usure": .8, 'Couverture': .8, 'Mouvement': 1.5, 'Réserve': 1 };
   const CAP_TOUR = { 'Attaque': -.5, 'Raid': -.5, 'Conquête de zone': -.5, 'Percée': -1, 'Exploitation': -.5,
     'Défense ferme': 1, 'Défense de zone': .5, "Défense d'usure": .5, 'Couverture': 1, 'Réserve': 5 };
+  const bonusDF = n => n >= 20 ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0;
   const OFFENSIVES = new Set(['Attaque', 'Raid', 'Conquête de zone', 'Percée', 'Exploitation']);
   const RECULENT = new Set(['Défense de zone', "Défense d'usure", 'Couverture']);
   const TYPE_MISSION = { // blindée, mécanisée, motorisée
@@ -2602,6 +2621,8 @@ const AR = (() => {
       const base = u.type === 'brigade' ? FORCE[u.genre] : 4, cap = (p.cap ?? 100) / 100;
       let f = base * cap; det.push(`${base} × ${pc(cap * 100)} = ${vf(f)}`);
       const bm = bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T); if (bm) { f += bm; det.push(`mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
+      // Défense ferme (9 déc.) : bonus d'ancienneté, total selon le nombre de tours depuis lequel la mission est active (2e tour +1, 6e +2, 12e +3, 20e +4)
+      if (u.type === 'brigade' && mis === 'Défense ferme' && role === 'def' && !ctx.rencontre) { const n = T - (p.dfDepuis ?? T) + 1, b = bonusDF(n); if (b) { f += b; det.push(`défense ferme depuis ${n} tours +${b}`); } }
       if (u.type === 'brigade') { const tm = (TYPE_MISSION[missionBrig(mis)] || [0, 0, 0])[IDX_GENRE[g]]; if (tm) { f += tm; det.push(`${g} × mission ${tm > 0 ? '+' : ''}${tm}`); } }
       const mt = modTerrain(g, ctx.terrain); if (mt.m) { f += mt.m; } det.push(`terrain (${mt.det})`);
       if (role === 'def' && !ctx.rencontre) {
@@ -2758,6 +2779,12 @@ const AR = (() => {
         if (k.retirer) M[k.marqueur] = L.filter(x => (x.hex || x) !== k.hex); else L.push(k.valeur);
         appliquerMarqueurs(S); CHG(`Correction de l'arbitre : ${k.retirer ? 'retrait' : 'ajout'} ${k.marqueur} ${k.hex || ''}`, [k.hex]); J(`  Correction de l'arbitre : marqueur ${k.marqueur}`);
       } else if (k.jauge) { S.camps[k.jauge.camp].jauges[k.jauge.nom] = k.jauge.val; J(`  Correction de l'arbitre : jauge ${k.jauge.nom} ${CAMP[k.jauge.camp]} = ${k.jauge.val}`); }
+    }
+
+    // Défense ferme : on note le tour où la mission devient active (bonus d'ancienneté), on l'oublie quand la brigade en change
+    for (const c of ['bleu', 'rouge']) for (const u of U(S, c).filter(u => u.type === 'brigade')) {
+      const p = Pn(S, c)[u.id]; if (!p) continue;
+      if (missionDe(S, c, u.id) === 'Défense ferme') { if (p.dfDepuis == null) p.dfDepuis = T; } else delete p.dfDepuis;
     }
 
     /* --- 8. Connus mis à jour, comptes rendus, blocs SYNCHRO --- */

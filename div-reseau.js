@@ -104,16 +104,22 @@
   /* ---------------- Sauvegarde d'une partie solo : un fichier qui emporte toute la partie ----------------
      base locale (déploiements, ordres, comptes rendus), état de l'arbitre, mémoire du bot et pages du joueur */
   const CLE_SOLO = k => /^aigles-/.test(k) || /^div-(solo-db|bot-|session-|cr-appliques|arb-refuses|choix)/.test(k);
-  RN.soloSauver = () => {
+  // fichier de sauvegarde : solo (toute la partie) ou duel (le code, le camp et les données de ce navigateur ; la partie elle-même est sur le serveur)
+  const tourLocal = cles => { for (const k of [K.arb, `aigles-partie-${SLUG}-v1`]) try { const x = JSON.parse(cles[k] || 'null'); const t = x && (x.S0 ? x.S0.tour : x.tour); if (t) return t; } catch (e) {} return 0; };
+  RN.sauverPartie = () => {
     const cles = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (CLE_SOLO(k)) cles[k] = localStorage.getItem(k); }
-    let tour = 0; try { const A = JSON.parse(cles[K.arb] || 'null'); tour = (A && A.S0 && A.S0.tour) || 0; } catch (e) {}
-    const d = { app: 'div-solo', version: 1, plateau: PLATEAU, code: DUEL, tour, quand: new Date().toISOString(), cles };
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (CLE_SOLO(k) && (SOLO || k !== 'div-solo-db')) cles[k] = localStorage.getItem(k); }
+    const tour = tourLocal(cles), quand = new Date().toISOString();
+    const d = SOLO ? { app: 'div-solo', version: 1, plateau: PLATEAU, code: DUEL, tour, quand, cles }
+      : { app: 'div-duel', version: 1, plateau: PLATEAU, code: DUEL, role: RN.role, hote: !!RN.hote, tour, quand, cles };
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' }));
-    a.download = `partie-solo-${NOM_PLATEAU[PLATEAU].toLowerCase()}-tour${String(tour).padStart(2, '0')}.json`; document.body.appendChild(a); a.click(); a.remove();
+    a.download = `${SOLO ? 'partie-solo' : 'duel-' + DUEL}-${NOM_PLATEAU[PLATEAU].toLowerCase()}-tour${String(tour).padStart(2, '0')}.json`; document.body.appendChild(a); a.click(); a.remove();
     return d;
   };
+  RN.soloSauver = RN.sauverPartie;
   RN.estSauvegardeSolo = d => !!(d && d.app === 'div-solo' && d.cles && CODE_OK(d.code));
+  RN.estSauvegardeDuel = d => !!(d && d.app === 'div-duel' && CODE_OK(d.code) && (d.role === 'B' || d.role === 'R'));
+  RN.estSauvegarde = d => RN.estSauvegardeSolo(d) || RN.estSauvegardeDuel(d);
   // reprise : on remplace les données locales par celles du fichier, puis on ouvre la mise en place (partie pas encore commencée) ou la page joueur
   RN.soloOuvrir = d => {
     if (!RN.estSauvegardeSolo(d)) throw Object.assign(new Error('Ce fichier n\'est pas une sauvegarde de partie solo.'), { code: 'FICHIER' });
@@ -126,19 +132,36 @@
     try { const b = JSON.parse(d.cles['div-solo-db']).duel[d.code].boite || {}; commencee = !!(b.B && b.B.T00 && b.R && b.R.T00); } catch (e) {}
     location.href = url(commencee ? 'joueur' : 'deploiement', d.plateau === 'prut' ? 'prut' : 'azov');
   };
+  // duel : la partie continue sur le serveur ; ce navigateur doit être celui qui l'a créée ou rejointe (identité gardée d'une visite à l'autre).
+  // Les données locales du fichier ne remplacent celles du navigateur que si celui-ci a joué une autre partie depuis.
+  RN.duelOuvrir = d => {
+    if (!RN.estSauvegardeDuel(d)) throw Object.assign(new Error('Ce fichier n\'est pas une sauvegarde de duel.'), { code: 'FICHIER' });
+    const f = document.getElementById('rn-arbitre'); if (f) f.remove();
+    const cles = d.cles || {};
+    for (const g of ['joueur', 'arbitre']) {
+      const m = 'div-session-' + g; if (!cles[m] || localStorage.getItem(m) === cles[m]) continue;
+      for (const k of CLES[g]) { localStorage.removeItem(k); if (cles[k] != null) localStorage.setItem(k, cles[k]); }
+      localStorage.setItem(m, cles[m]);
+    }
+    try { sessionStorage.removeItem('div-solo'); } catch (e) {}
+    sessionStorage.setItem('div-duel', d.code);
+    location.href = url(cles[`aigles-partie-${d.plateau === 'prut' ? 'prut' : 'tokmak'}-v1`] ? 'joueur' : 'deploiement', d.plateau === 'prut' ? 'prut' : 'azov');
+  };
+  RN.ouvrirSauvegarde = d => RN.estSauvegardeSolo(d) ? RN.soloOuvrir(d) : RN.estSauvegardeDuel(d) ? RN.duelOuvrir(d)
+    : (() => { throw Object.assign(new Error('Ce fichier n\'est pas une sauvegarde de partie (« Enregistrer la partie »).'), { code: 'FICHIER' }); })();
   const lireFichier = f => f.text().then(t => JSON.parse(t));
-  // boutons Enregistrer / Charger des pages de mise en place et joueur : en solo, ils portent sur toute la partie
+  // boutons Enregistrer / Charger des pages de mise en place et joueur : en solo et en duel, ils portent sur la partie
   function brancherSauvegardes() {
     const sv = document.getElementById('b-sauver'), ch = document.getElementById('b-charger'), inp = document.getElementById('f-charger');
     if (!inp) return;
-    if (SOLO && sv) { sv.textContent = 'Enregistrer la partie'; sv.title = 'Télécharger un fichier de sauvegarde de toute la partie solo'; sv.onclick = () => RN.soloSauver(); }
-    if (SOLO && ch) { ch.textContent = 'Ouvrir une sauvegarde'; ch.title = 'Reprendre une partie solo depuis un fichier de sauvegarde'; }
+    if (DUEL && sv) { sv.textContent = 'Enregistrer la partie'; sv.title = SOLO ? 'Télécharger un fichier de sauvegarde de toute la partie solo' : 'Télécharger un fichier pour reprendre ce duel plus tard'; sv.onclick = () => RN.sauverPartie(); }
+    if (DUEL && ch) { ch.textContent = 'Ouvrir une sauvegarde'; ch.title = 'Reprendre une partie depuis un fichier de sauvegarde'; }
     const orig = inp.onchange;
     inp.onchange = function (e) {
       const fichier = e.target.files[0]; if (!fichier) return;
       lireFichier(fichier).then(d => {
-        if (RN.estSauvegardeSolo(d)) return RN.soloOuvrir(d);
-        if (SOLO) { inp.value = ''; return message('Ce fichier n\'est pas une sauvegarde de partie solo (« Enregistrer la partie »).'); }
+        if (RN.estSauvegarde(d)) return RN.ouvrirSauvegarde(d);
+        if (DUEL) { inp.value = ''; return message('Ce fichier n\'est pas une sauvegarde de partie (« Enregistrer la partie »).'); }
         return orig && orig.call(this, e);
       }).catch(() => orig ? orig.call(this, e) : message('Fichier illisible.'));
     };
@@ -148,12 +171,16 @@
   /* ---------------- Accès à Firebase (ou au faux Firebase des tests : window.RN_BACKEND) ---------------- */
   let B = SOLO ? BL : window.RN_BACKEND || null;
   if (!B && C && C.apiKey && window.firebase) {
-    const app = firebase.initializeApp(C), auth = app.auth(), db = app.database();
+    const app = firebase.initializeApp(C), auth = app.auth(), db = app.database(), P_ = firebase.auth.Auth.Persistence;
     if (C.emulateur) { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 9000); }   // tests seulement
     B = {
-      init: () => auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(() => new Promise(ok => { const off = auth.onAuthStateChanged(u => { off(); ok(u ? { email: u.email || null, uid: u.uid } : null); }); })),
-      anon: () => auth.currentUser ? Promise.resolve(auth.currentUser.uid) : auth.signInAnonymously().then(r => r.user.uid),
-      login: (mail, pwd) => auth.signInWithEmailAndPassword(mail, pwd).then(r => r.user.email),
+      // duel : l'identité anonyme est gardée sur l'appareil (LOCAL, comme Raspoutitsa), pour rouvrir un duel après avoir fermé l'onglet ;
+      // les comptes du wargame restent liés à l'onglet (SESSION)
+      init: () => new Promise(ok => { const off = auth.onAuthStateChanged(u => { off(); ok(u); }); })
+        .then(u => auth.setPersistence(u && u.isAnonymous ? P_.LOCAL : P_.SESSION).then(() => u ? { email: u.email || null, uid: u.uid } : null)),
+      anon: () => auth.currentUser && auth.currentUser.isAnonymous ? Promise.resolve(auth.currentUser.uid)
+        : (auth.currentUser ? auth.signOut() : Promise.resolve()).then(() => auth.setPersistence(P_.LOCAL)).then(() => auth.signInAnonymously()).then(r => r.user.uid),
+      login: (mail, pwd) => auth.setPersistence(P_.SESSION).then(() => auth.signInWithEmailAndPassword(mail, pwd)).then(r => r.user.email),
       logout: () => auth.signOut(),
       set: (p, v) => db.ref(p).set(v),
       get: p => db.ref(p).once('value').then(s => s.val()),
@@ -243,13 +270,13 @@
   /* ---------------- Duel : qui suis-je, quel plateau, page arbitre cachée chez le créateur ---------------- */
   async function demarrerDuel() {
     titre(SOLO ? 'Partie solo' : `Duel ${DUEL}`);
-    if (!RN.uid) return corps(`<div>Duel ${DUEL} : cet onglet n'est plus relié à la partie (onglet fermé ?). Revenez à l'<a href="index.html">accueil</a>.</div>`);
+    if (!RN.uid) return corps(`<div>Duel ${DUEL} : ce navigateur n'est plus relié à la partie. Revenez à l'<a href="index.html">accueil</a> et rejoignez-la avec son code, ou ouvrez sa sauvegarde.</div>`);
     let cree, membres, meta;
     try { [cree, membres] = await Promise.all([B.get(racine() + 'cree'), B.get(racine() + 'membres')]); meta = await B.get(racine() + 'meta'); }
     catch (e) { return corps(`<div>Duel ${DUEL} introuvable ou inaccessible.</div>`); }
     membres = membres || {}; RN.hote = cree === RN.uid; RN.meta = meta || {};
     RN.role = membres.B === RN.uid ? 'B' : membres.R === RN.uid ? 'R' : null;
-    if (PAGE === 'arbitre' ? !RN.hote : !RN.role) return corps(`<div>Duel ${DUEL} : vous n'êtes pas ${PAGE === 'arbitre' ? 'son créateur' : 'l\'un de ses joueurs'}.</div>`);
+    if (PAGE === 'arbitre' ? !RN.hote : !RN.role) return corps(`<div>Duel ${DUEL} : ce navigateur n'est pas celui ${PAGE === 'arbitre' ? 'qui l\'a créé' : 'd\'un de ses joueurs'}. Une sauvegarde de duel se rouvre sur l'appareil et le navigateur où elle a été jouée.</div>`);
     const pl = (meta && meta.plateau) || 'azov';
     if (pl !== PLATEAU) { location.replace(url(PAGE, pl) + location.search); return; }
     const marque = 'div-session-' + GROUPE, tag = 'duel/' + DUEL + '/' + cree;

@@ -204,7 +204,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="odb-prut.js?v=202612082025"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612090830" data-page="joueur" data-plateau="prut"></script>
+<script src="div-reseau.js?v=202612090930" data-page="joueur" data-plateau="prut"></script>
 
 <script>
 'use strict';
@@ -502,6 +502,20 @@ const ABREV = { 'Reconnaissance offensive': 'RECO', 'Attaque': 'ATT', 'Raid': 'R
 /* Régiments (bleus) et bataillons (rouges) des brigades : [nom, symbole] ; art et gen se placent derrière */
 /* Place des régiments dans l'emprise : automatique (combat devant, appuis derrière, état-major au fond),
    ou fixée par l'arbitre : p.dispo = { nom du régiment : rang dans l'emprise, PC : rang } (8 déc.) */
+/* Défense ferme et Percée (9 déc.) : dans la brigade interarmes, l'infanterie tient la ligne de tête et les chars ou la cavalerie
+   (symboles blindé et blindé sur roues) se placent juste derrière ; ailleurs, toutes les unités de combat sont devant */
+function placerCombat(cb, hs, e, mission) {
+  const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), front = hs.slice(0, nF);
+  const base = cb.map((r, i) => [r, front[i % front.length]]);
+  if (mission !== 'Défense ferme' && mission !== 'Percée') return base;
+  const lourds = cb.filter(r => r[1] === 'blinde' || r[1] === 'roue'), legers = cb.filter(r => !lourds.includes(r));
+  const tete = (e.front || []).filter(h => h && hs.includes(h));
+  if (!lourds.length || !legers.length || !tete.length) return base;
+  const prof = h => Math.min(...tete.map(f => HEX.distance(h, f)));
+  const r0 = hs.filter(h => prof(h) === 0), r1 = hs.filter(h => prof(h) === 1);
+  if (!r0.length || !r1.length) return base;
+  return legers.map((r, i) => [r, r0[i % r0.length]]).concat(lourds.map((r, i) => [r, r1[i % r1.length]]));
+}
 function dispositif(c, u, p) {
   const e = empriseBrigade(p.hex, p.k, p.mission, p.fuseau, p.etire), cs = e.cases.filter(h => h && PL.dans(h));
   const a = Math.PI / 180 * (60 * p.k - 60), ux = Math.cos(a), uy = Math.sin(a);
@@ -510,7 +524,8 @@ function dispositif(c, u, p) {
   const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), nA = ap.length ? Math.max(1, Math.min(ap.length, hs.length - 1 - nF)) : 0;
   const front = hs.slice(0, nF), rear = nA ? hs.slice(hs.length - 1 - nA, hs.length - 1) : [];
   const auto = {}; const met = (liste, hexes) => { if (hexes.length) liste.forEach((r, i) => { auto[r[0]] = hexes[i % hexes.length]; }); };
-  met(cb, front); met(ap, rear);
+  for (const [r, h] of placerCombat(cb, hs, e, p.mission)) auto[r[0]] = h;
+  met(ap, rear);
   const d = p.dispo || {}, ici = n => d[n] != null && cs[d[n]] ? cs[d[n]] : null;
   return { cs, hs, regs: R_.map(r => [r, ici(r[0]) || auto[r[0]] || hs[0]]), pc: ici('PC') || hs[hs.length - 1], fixe: !!p.dispo };
 }
