@@ -58,8 +58,11 @@
     // assez près pour voir les armes, assez loin pour garder tous les points de la phase dans le champ
     const r = ratio(), h1 = Math.min(vueJoueur ? vueJoueur.h : VUE.h, Math.max(R * 20, (Math.max(...ys) - Math.min(...ys)) + R * 8, ((Math.max(...xs) - Math.min(...xs)) + R * 8) / r));
     const h0 = VUE.h, cx0 = VUE.x + vueW() / 2, cy0 = VUE.y + VUE.h / 2;
-    if (Math.abs(h1 - h0) < h0 * .05 && Math.abs(cx - cx0) < h0 * r * .2 && Math.abs(cy - cy0) < h0 * .2) return Promise.resolve(true);
-    return tween(700, t => { const k = doux(t); VUE.h = h0 + (h1 - h0) * k; const X = cx0 + (cx - cx0) * k, Y = cy0 + (cy - cy0) * k; VUE.x = X - vueW() / 2; VUE.y = Y - VUE.h / 2; appliquerVue(); });
+    // la vue reste sur le plateau (pas de bande vide au bord)
+    const w1 = h1 * r, cl = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(Math.max(v, lo), hi);
+    const cxT = cl(cx, w1 / 2, W - w1 / 2), cyT = cl(cy, h1 / 2, H - h1 / 2);
+    if (Math.abs(h1 - h0) < h0 * .05 && Math.abs(cxT - cx0) < h0 * r * .2 && Math.abs(cyT - cy0) < h0 * .2) return Promise.resolve(true);
+    return tween(700, t => { const k = doux(t); VUE.h = h0 + (h1 - h0) * k; const X = cx0 + (cxT - cx0) * k, Y = cy0 + (cyT - cy0) * k; VUE.x = X - vueW() / 2; VUE.y = Y - VUE.h / 2; appliquerVue(); });
   }
   function rendreVue() {
     if (!vueJoueur || typeof VUE === 'undefined') return; const v = vueJoueur; vueJoueur = null;
