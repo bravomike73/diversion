@@ -121,7 +121,7 @@
 <script src="plateaux.js?v=202612081457"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612090830" data-page="deploiement" data-plateau="azov"></script>
+<script src="div-reseau.js?v=202612090930" data-page="deploiement" data-plateau="azov"></script>
 
 <script>
 'use strict';
@@ -223,8 +223,8 @@ function unites(camp) {
   const d = etat[camp];
   const U = [];
   if (camp === 'bleu') {
-    U.push({ id: 'b-9BIMa', type: 'brigade', sigle: 'X', nom: '9e BIMa', long: "9e brigade d'infanterie de marine", genre: 'blindée' });
-    U.push({ id: 'b-7BB', type: 'brigade', sigle: 'X', nom: '7e BB', long: '7e brigade blindée', genre: 'blindée' });
+    U.push({ id: 'b-9BIMa', type: 'brigade', sigle: 'X', nom: '9e BIMa', long: "9e brigade d'infanterie de marine", genre: 'motorisée' });
+    U.push({ id: 'b-7BB', type: 'brigade', sigle: 'X', nom: '7e BB', long: '7e brigade blindée', genre: 'mécanisée' });
     U.push({ id: 'b-34BB', type: 'brigade', sigle: 'X', nom: '3-4 BB', long: '3-4 (US) brigade blindée « Iron Brigade »', genre: 'blindée' });
   } else {
     U.push({ id: 'r-311', type: 'brigade', sigle: 'X', nom: '311e BM', long: '311e brigade mécanisée', genre: 'mécanisée' });
@@ -456,6 +456,20 @@ const ABREV = { 'Reconnaissance offensive': 'RECO', 'Attaque': 'ATT', 'Raid': 'R
   'Défense ferme': 'DF', 'Défense de zone': 'DZ', "Défense d'usure": 'DU', 'Couverture': 'COUV', 'Mouvement': 'MVT', 'Réserve': 'RES', 'Reconnaissance': 'RECO', 'Défense': 'DEF' };
 /* Régiments (bleus) et bataillons (rouges) des brigades : [nom, symbole] ; art et gen se placent derrière */
 const INF_BLEU = { '2e REI': 'meca', '13e DBLE': 'moto', '21e RIMa': 'moto', '16e BCP': 'meca', '92e RI': 'meca', 'RMT': 'meca' };
+/* Défense ferme et Percée (9 déc.) : dans la brigade interarmes, l'infanterie tient la ligne de tête et les chars ou la cavalerie
+   (symboles blindé et blindé sur roues) se placent juste derrière ; ailleurs, toutes les unités de combat sont devant */
+function placerCombat(cb, hs, e, mission) {
+  const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), front = hs.slice(0, nF);
+  const base = cb.map((r, i) => [r, front[i % front.length]]);
+  if (mission !== 'Défense ferme' && mission !== 'Percée') return base;
+  const lourds = cb.filter(r => r[1] === 'blinde' || r[1] === 'roue'), legers = cb.filter(r => !lourds.includes(r));
+  const tete = (e.front || []).filter(h => h && hs.includes(h));
+  if (!lourds.length || !legers.length || !tete.length) return base;
+  const prof = h => Math.min(...tete.map(f => HEX.distance(h, f)));
+  const r0 = hs.filter(h => prof(h) === 0), r1 = hs.filter(h => prof(h) === 1);
+  if (!r0.length || !r1.length) return base;
+  return legers.map((r, i) => [r, r0[i % r0.length]]).concat(lourds.map((r, i) => [r, r1[i % r1.length]]));
+}
 function regiments(c, u) {
   const bat = (b, s4, s) => [[`${b}/1`, s], [`${b}/2`, s], [`${b}/3`, s], [`${b}/4`, s4], [`${b}/ART`, 'art'], [`${b}/GEN`, 'gen']];
   return {
@@ -469,6 +483,9 @@ function regiments(c, u) {
 const NUM_BRIG = { '9e BIMa': '9', '7e BB': '7', '3-4 BB': '3-4', '311e BM': '311', '312e BM': '312', '313e BM': '313', '314e BB': '314' };
 function symDe(u, c) {
   if (u.type !== 'brigade') return SYM_TYPE[u.type];
+  // Tokmak (9 déc.) : la 9e BIMa compte comme motorisée et la 7e BB comme mécanisée, mais gardent leurs symboles
+  if (c === 'bleu' && u.nom === '9e BIMa') return 'roue';
+  if (c === 'bleu' && u.nom === '7e BB') return 'blinde';
   if (u.genre === 'blindée') return c === 'bleu' && u.nom === '9e BIMa' ? 'roue' : 'blinde';
   return u.genre === 'mécanisée' ? 'meca' : u.genre === 'motorisée' ? 'moto' : 'inf';
 }
@@ -578,15 +595,17 @@ function dessinerJeu() {
         const R_ = regiments(c, u), cb = R_.filter(r => r[1] !== 'art' && r[1] !== 'gen'), ap = R_.filter(r => r[1] === 'art' || r[1] === 'gen');
         const nF = Math.max(1, Math.min(cb.length, hs.length - 2)), nA = ap.length ? Math.max(1, Math.min(ap.length, hs.length - 1 - nF)) : 0;
         const front = hs.slice(0, nF), rear = nA ? hs.slice(hs.length - 1 - nA, hs.length - 1) : [];
-        const place = (liste, hexes) => {
+        const place = (liste, hexes, paires) => {
           if (!hexes.length) return;
-          const par = hexes.map(() => []); liste.forEach((r, i) => par[i % hexes.length].push(r));
+          const par = hexes.map(() => []); liste.forEach((r, i) => par[paires ? hexes.indexOf(paires[i][1]) : i % hexes.length].push(r));
           par.forEach((rs, j) => { const [hx, hy] = ctr(hexes[j]); if (rs.length) hexReg.add(hexes[j]); rs.forEach((rg, m) => {
             const kk = rs.length > 1 ? .4 : .5, dy = (m - (rs.length - 1) / 2) * 26;
             regs += pion({ sym: rg[1], ech: 'II', c, x: hx, y: hy + dy - (hexAppui.has(hexes[j]) ? 12 : 3), k: kk, nom: rg[0], taille: 6.5 });
           }); });
         };
-        place(cb, front); place(ap, rear);
+        const paires = placerCombat(cb, hs, e, p.mission).concat(rear.length ? ap.map((r, i) => [r, rear[i % rear.length]]) : []);
+        const hexesP = [...new Set(paires.map(x => x[1]))];
+        place(paires.map(x => x[0]), hexesP, paires);
         const [bx, by] = ctr(hs[hs.length - 1]);
         brig += pion({ sym: symDe(u, c), ech: 'X', c, x: bx, y: by - 2, k: .72, sel, cap: 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 8.5 });
       } else {
