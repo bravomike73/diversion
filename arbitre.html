@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DIV.version : arbitre (plateau de Tokmak)</title>
-<script src="i18n-en.js?v=202612091600"></script>
+<script src="i18n-en.js?v=202612091700"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -252,7 +252,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="plateaux.js?v=202612081457"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="bot.js?v=202612081830"></script>
+<script src="bot.js?v=202612091700"></script>
 <script src="div-reseau.js?v=202612091600" data-page="arbitre" data-plateau="azov"></script>
 
 <script>
@@ -862,6 +862,7 @@ function tauxCarte(def, c, t) {
 function mepCarte(def, c, t, ordre) {
   if (def.id === 'frago') { if (!ordre) return null; const u = uniteDe(c, ordre.pion); return u && u.type === 'brigade' ? Math.max(DELAI_MISSION[ordre.mission] || 4, (ordre.debut || 0) - t) : 0; }
   if (def.id === 'mouvement' && ordre && ordre.pion && uniteDe(c, ordre.pion) && uniteDe(c, ordre.pion).type === 'bzarr') return 1;
+  if (def.id === 'mouvement' && ordre && ordre.pion && uniteDe(c, ordre.pion) && uniteDe(c, ordre.pion).type === 'gam') return 4;   // 9 déc. : Mouvement du GAM, 8 h de mise en place
   const m = parseInt(fiche(def.id, c).mep[1], 10) || 1;
   return def.genie && estNuit(t) && def.id !== 'creation-route' ? m * 2 : def.id === 'creation-route' && estNuit(t) ? 8 : m;
 }
@@ -897,6 +898,12 @@ function trajet(dep, arr, debut) {
   const ch = [arr]; while (ch[0] !== dep) ch.unshift(prec[ch[0]]);
   let a = debut; for (const h of ch.slice(1)) a += cout(h) * (nuitH(a) ? 2 : 1);
   return { chemin: ch, arrivee: a };
+}
+/* GAM (9 déc.) : son Mouvement (MEP 8 h) se cumule avec ses autres actions pendant la mise en place ; une fois parti, il ne fait plus rien d'autre */
+const cumulGAM = (c, id, c1, c2) => (uniteDe(c, id) || {}).type === 'gam' && (c1 === 'mouvement') !== (c2 === 'mouvement');
+function gamEnRoute(id, c = camp(), t = partie.tour) {
+  let m = null; for (const tt in partie[c].ordres) for (const o of partie[c].ordres[tt]) if (o.pion === id && o.carte === 'mouvement' && (!m || +tt >= m.tour)) m = { ...o, tour: +tt };
+  return !!m && m.tour + (m.mep || 0) <= t && heureEffet(m, c) > heureAbs(t);
 }
 /* Heure (absolue) où l'action se réalise ; pour un mouvement, l'heure d'arrivée */
 function heureEffet(o, c = camp()) {
@@ -1091,7 +1098,7 @@ function ajouterOrdre() {
   o.tour = partie.tour; o.mep = mepCarte(def, camp(), partie.tour, o); o.taux = tauxCarte(def, camp(), partie.tour + o.mep);   // jour ou nuit : à l'heure de l'effet
   if (def.vu === 'suit' || def.vu === 'repere') { const v = P_().connus.find(x => x.hex === o.cible); if (v) o.vise = v.nom || 'unité ennemie'; }
   if (o.carte === 'mouvement') { const tr = trajet(pions()[o.pion].hex, o.cible, heureAbs(o.tour + o.mep)); if (tr) { o.arrivee = tr.arrivee; o.chemin = tr.chemin; } }
-  const L = ordresTour(); if (o.pion) { const i = L.findIndex(x => x.pion === o.pion); if (i >= 0) L.splice(i, 1); }   // un pion, une action
+  const L = ordresTour(); if (o.pion) { const i = L.findIndex(x => x.pion === o.pion && !cumulGAM(camp(), o.pion, x.carte, o.carte)); if (i >= 0) L.splice(i, 1); }   // un pion, une action (sauf GAM : mouvement + autre action)
   L.push(o); sauverPartie(); uniteChoisie = null;
   carteChoisie = null; brouillon = null; mode = null; toutJoueur();
 }
@@ -1333,7 +1340,7 @@ function panneauOB() {
       if (ouvert && !st.mort) {
         s += `<div class="main">`;
         for (const def of actionsDe(u.type)) {
-          const dsp = disponible(def), f = fiche(def.id), ok = dsp.ok && !env;
+          const dsp = u.type === 'gam' && def.id !== 'mouvement' && gamEnRoute(u.id) ? { ok: false, txt: 'GAM en déplacement' } : disponible(def), f = fiche(def.id), ok = dsp.ok && !env;
           s += `<div class="carte ${ok ? '' : 'indispo'} ${carteChoisie === def.id && brouillon && brouillon.pion === (u.id === 'aae' ? null : u.id) ? 'choisie' : ''}" data-id="${def.id}" data-pion="${u.id}" title="${f.nom}${dsp.txt ? ' : ' + dsp.txt : ''}">
             <img src="${IMG(def.id + '-' + c)}" alt="${f.nom}"><span>${f.nom}</span><span class="mep">MEP ${duree(def.id === 'frago' ? 0 : mepCarte(def, c, partie.tour, { pion: u.id })).replace('0 h', 'mission')}</span>${dsp.ok ? '' : `<em>${dsp.txt}</em>`}</div>`;
         }
@@ -2101,7 +2108,7 @@ const AR = (() => {
       out.lignes.push(L);
     });
     // deux ordres au même pion : seul le dernier compte
-    const vu = {}; for (const L of out.lignes) if (L.statut === 'ok' && L.o.pion) { if (vu[L.o.pion]) { vu[L.o.pion].statut = 'remplace'; vu[L.o.pion].av.push('remplacé par un ordre suivant au même pion'); } vu[L.o.pion] = L; }
+    const vu = {}; for (const L of out.lignes) if (L.statut === 'ok' && L.o.pion) { const k = L.o.pion + ((uniteDe(c, L.o.pion) || {}).type === 'gam' ? (L.o.carte === 'mouvement' ? '|m' : '|a') : ''); if (vu[k]) { vu[k].statut = 'remplace'; vu[k].av.push('remplacé par un ordre suivant au même pion'); } vu[k] = L; }
     return out;
   }
 
@@ -2127,6 +2134,7 @@ const AR = (() => {
     const ARME = { 'frappe-en-profondeur': 'lru', 'contre-batterie': 'zone', 'frappe-drone': 'drone', 'reconnaissance-drone': 'drone-reco',
       'out-of-contact-attack': 'heli', 'raid-aero': 'heli', 'engagement-gam': 'heli', 'heliportage': 'heli', 'bombardement': 'avion', 'frappe-aae': 'avion', 'cas': 'avion', 'sead': 'avion',
       'renseignement-aerien': 'avion-reco', 'renseignement-sat': 'zone', 'rohum': 'zone', 'roem': 'zone', 'ecoute-ge': 'zone' };
+    const lruRevele = new Set();   // batteries LRU révélées par leur tir d'appui ce tour (compte rendu une seule fois)
     const tirsArt = [];  // { camp, hex } artillerie qui a tiré (contre-batterie)
     const contacts = { bleu: new Set(), rouge: new Set() };  // missions révélées
     const D = (cle, qui, taux, camp, regle) => {
@@ -2151,7 +2159,7 @@ const AR = (() => {
         let mep = o.carte === 'frago' ? mepCarte(def, c, T, o) : o.mep != null ? o.mep : mepCarte(def, c, T, o);
         const a = { ...clone(o), cle: `${T}|${c}|${L.n}`, camp: c, tour: T, mep, eff: T + mep, statut: 'attente', hex0: o.pion && Pn(S, c)[o.pion] ? Pn(S, c)[o.pion].hex : null };
         a.taux = tauxCarte(def, c, a.eff);
-        if (o.pion) for (const b of S.actions) if (b.camp === c && b.pion === o.pion && b.statut !== 'fini') { b.statut = 'fini'; b.remplace = true; J(`  ${CAMP[c]} : ${fiche(b.carte, c).nom} de ${nomU(c, b.pion)} remplacée par le nouvel ordre`); }
+        if (o.pion) for (const b of S.actions) if (b.camp === c && b.pion === o.pion && b.statut !== 'fini' && !cumulGAM(c, o.pion, b.carte, o.carte)) { b.statut = 'fini'; b.remplace = true; J(`  ${CAMP[c]} : ${fiche(b.carte, c).nom} de ${nomU(c, b.pion)} remplacée par le nouvel ordre`); }
         if (def.unique) S.uniques[c].push(def.id);
         S.actions.push(a);
       }
@@ -2311,6 +2319,7 @@ const AR = (() => {
       // mouvements en cours (ordre déjà parti) : pas de dé, on avance le pion
       if (['mouvement', 'bascule-de-pc', 'bascule-bsd'].includes(a.carte) && a.parti) { avancerPion(a); R0.issue = a.statut === 'fini' ? 'arrivé' : 'en route'; R0.mark = '→'; R0.suite = true; continue; }
       // impératifs au tour d'effet
+      if (a.pion && a.carte !== 'mouvement' && (uniteDe(c, a.pion) || {}).type === 'gam' && S.actions.some(b => b !== a && b.camp === c && b.pion === a.pion && b.carte === 'mouvement' && b.statut === 'attente' && b.parti)) { a.statut = 'fini'; J(`${tete} — non exécutée : GAM en déplacement`); R0.issue = 'non exécutée : GAM en déplacement'; R0.mark = '⊘'; cr(c, 'nos', `${F.nom} (${nomU(c, a.pion)}) : non exécutée, le GAM est en déplacement.`); continue; }
       if (a.pion && !apte(S, c, a.pion)) { a.statut = 'fini'; J(`${tete} — non exécutée : ${nomU(c, a.pion)} ${vivant(S, c, a.pion) ? 'neutralisé' : 'détruit'}`); R0.issue = 'non exécutée : pion hors de combat'; R0.mark = '⊘'; cr(c, 'nos', `${F.nom} (${nomU(c, a.pion)}) : non exécutée, le pion est hors de combat.`); continue; }
       if (def.jauge && S.camps[c].jauges[def.jauge[0]] <= 0) { a.statut = 'fini'; J(`${tete} — non exécutée : jauge ${NOMS_JAUGES[def.jauge[0]]} vide`); R0.issue = 'non exécutée : jauge vide'; R0.mark = '⊘'; cr(c, 'nos', `${F.nom} : non exécutée, jauge ${NOMS_JAUGES[def.jauge[0]]} vide.`); continue; }
       // point d'effet pour les dangers
@@ -2658,6 +2667,7 @@ const AR = (() => {
       for (const b of S.actions.filter(b => b.camp === c && b.carte === 'appui-lru' && b.statut === 'active' && b.cible === u.id && apte(S, c, b.pion))) {
         const lp = Pn(S, c)[b.pion], d = Math.min(...casesDe(S, c, u.id).map(h => HEX.distance(h, lp.hex))), pr = c === 'bleu' ? 8 : 12;
         if (d <= pr) { f += 2; det.push(`appui LRU ${nomU(c, b.pion)} +2`); reveler(c, b.pion); tirsArt.push({ camp: c, id: b.pion, hex: lp.hex });
+          if (!lruRevele.has(b.pion)) { lruRevele.add(b.pion); crb(c, u.id, 'cbt', `Appui LRU de ${nomU(c, b.pion)} (+2) : la batterie a tiré, sa position en ${lp.hex} est révélée à l'ennemi.`); cr(AUTRE(c), 'rens', `Une batterie LRU ennemie a tiré en appui d'une brigade : position repérée en ${lp.hex}.`); }
           if (ctx.terrain && !ANIM[c].some(x => x.appui === b.cle)) { const nm = fiche('appui-lru', c).nom; ANIM[c].push({ ph: 6, arme: 'lru', carte: nm, de: lp.hex, vers: ctx.terrain, ok: true, appui: b.cle }); ANIM[AUTRE(c)].push({ ph: 6, arme: 'lru', carte: nm, de: lp.hex, vers: ctx.terrain, ok: true, eni: true }); } }
       }
       if ((S.camps[c].moral || 0) >= T) { f += 2; det.push('moral (évasion chez l\'ennemi) +2'); }
@@ -2837,7 +2847,7 @@ const AR = (() => {
         if (B.length) { L.push('', 'Nos brigades');
           for (const u of B) { const p = X.pions[u.id];
             L.push(p && p.hex ? `▸ ${u.nom} · ${p.mission || '—'} · ${p.hex} · CAPOPS ${pc(p.cap ?? 100)}` : `▸ ${u.nom} · détruite`);
-            const ORD = ['Mouvement', 'Mêlée', 'Prisonniers', 'Artillerie', 'Sous le feu', 'Frappe', 'CAPOPS', 'Flux'], rg = x => { const i = ORD.findIndex(k => x.startsWith(k)); return i < 0 ? 99 : i; };
+            const ORD = ['Mouvement', 'Mêlée', 'Appui LRU', 'Prisonniers', 'Artillerie', 'Sous le feu', 'Frappe', 'CAPOPS', 'Flux'], rg = x => { const i = ORD.findIndex(k => x.startsWith(k)); return i < 0 ? 99 : i; };
             const A = (BR[c][u.id] || []).map((x, i) => [x, i]).sort((a, b) => rg(a[0]) - rg(b[0]) || a[1] - b[1]).map(a => a[0]); for (const x of (A.some(x => /^(Mêlée|Artillerie|Sous le feu|Frappe)/.test(x)) ? A : ['Pas de combat ce tour.'].concat(A))) L.push('• ' + x); } } }
       sec('Nos actions', C.nos); sec('Actions ennemies', C.eni); sec('Renseignement', C.rens.concat(neuf.length ? [`${neuf.length} position(s) ennemie(s) mise(s) à jour sur la carte.`] : []));
       sec('Mouvements', C.mvt); sec('Combats et tirs', C.cbt); sec('Pertes et événements', C.fin.filter(x => !/^FIN DE PARTIE/.test(x)));

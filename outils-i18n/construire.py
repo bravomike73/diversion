@@ -29,6 +29,7 @@ window.I18N_EN_REGLES = [
   [/\bMouvement : reste en (\d{4}), au contact\./g, 'Move: holding at $1, in contact.'],
   [/, au camp vers /g, ', at the camp around '],
   [/\bde pertes\)/g, 'losses)'],
+  [/\bAppui LRU de (.+?) \(\+2\) : /g, 'MLRS support from $1 (+2): '],
   [/\bil y a (\d+) h\b/g, '$1 h ago'],
   [/\b(\d+) h de route\)/g, '$1 h on the road)'],
 ];

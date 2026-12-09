@@ -118,3 +118,10 @@ Pertes ⇒ Losses
 tirs 2S19 ⇒ 2S19 fire
 tirs de mortier ⇒ mortar fire
 pas de recul ⇒ no retreat
+GAM en déplacement ⇒ AMG on the move
+Anciennes positions ENI ⇒ Old enemy positions
+non exécutée, le GAM est en déplacement. ⇒ not executed, the AMG is on the move.
+le drone se rapproche du front ⇒ the drone moves closer to the front
+la batterie a tiré, sa position en ⇒ the battery fired, its position at
+est révélée à l'ennemi. ⇒ is revealed to the enemy.
+Une batterie LRU ennemie a tiré en appui d'une brigade : position repérée en ⇒ An enemy MLRS battery fired in support of a brigade: position spotted at

@@ -75,7 +75,7 @@
   function capturer() {
     const pos = new Map();
     document.querySelectorAll('#jeu [data-u]').forEach(e => { const t = transf(e); if (!t) return; const cf = e.querySelector('.capf'); pos.set(e.dataset.u, { ...t, html: e.outerHTML, cap: cf ? +cf.dataset.cap : NaN }); });
-    const connus = new Set(((P_() || {}).connus || []).map(k => k.hex));
+    const connus = new Map(((P_() || {}).connus || []).map(k => [k.hex, k.nom || '']));
     return { pos, connus, c: camp() };
   }
 
@@ -267,7 +267,11 @@
     const bouges = [];
     for (const [id, n] of apres.pos) { const a = avant.pos.get(id); if (a && dist([a.x, a.y], [n.x, n.y]) > 1.5) bouges.push({ id, a, n }); }
     const pl = pertes(avant, apres), disparus = [...avant.pos.keys()].filter(id => !apres.pos.has(id) && (A.retirer || []).some(r => id === c + ':' + r || id.startsWith(c + ':' + r + '/')));
-    const neufs = [...apres.connus].filter(h => !avant.connus.has(h));
+    // 9 déc. : pas d'animation « repéré » pour une unité déjà repérée au tour d'avant, dans le même hexagone ou à côté
+    // (une brigade qui glisse d'un hexagone reste la même unité : on compare le type, sans la mission entre parenthèses)
+    const typeVu = n => String(n || '').replace(/\s*\(.*\)\s*$/, '').replace(/\s*\?$/, '');
+    const dejaVu = (h, n) => [...avant.connus].some(([h0, n0]) => typeVu(n0) === typeVu(n) && HEX.distance(h0, h) <= 1);
+    const neufs = [...apres.connus].filter(([h, n]) => !avant.connus.has(h) && !dejaVu(h, n)).map(([h]) => h);
     const actions = ev.filter(x => !x.combat), combats = ev.filter(x => x.combat);
     const P = [
       { nom: 'Renseignement', L: actions.filter(x => x.ph === 1), plus: neufs },
