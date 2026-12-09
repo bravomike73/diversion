@@ -213,7 +213,8 @@
   let el, corpsEl, teteEl;
   function bandeau() {
     if (el) return;
-    if (AUTO) { el = document.createElement('div'); el.innerHTML = '<div class="tete"><span class="l"></span><span class="t"></span></div><div class="corps"></div>'; corpsEl = el.querySelector('.corps'); teteEl = el.querySelector('.t'); return; }
+    // partie solo : pas d'encart (il cachait le plateau) ; les messages passent par une bulle éphémère, l'envoi du déploiement par la barre du haut
+    if (AUTO || SOLO) { el = document.createElement('div'); el.innerHTML = '<div class="tete"><span class="l"></span><span class="t"></span></div><div class="corps"></div>'; corpsEl = el.querySelector('.corps'); teteEl = el.querySelector('.t'); return; }
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'rn';
     el.innerHTML = '<div class="tete"><span class="l"></span><span class="t">En ligne</span></div><div class="corps"></div>';
@@ -223,7 +224,13 @@
   const voyant = () => { if (!el) return; const l = el.querySelector('.l'); l.className = 'l ' + (RN.connecte ? 'on' : 'off'); };
   function titre(t) { bandeau(); teteEl.textContent = t; }
   function corps(html) { bandeau(); corpsEl.innerHTML = html; return corpsEl; }
-  function message(t) { bandeau(); let m = corpsEl.querySelector('.msg'); if (!m) { m = document.createElement('div'); m.className = 'msg'; corpsEl.appendChild(m); } m.textContent = t; }
+  let bulleT = null;
+  function bulle(t) {
+    let b = document.getElementById('rn-bulle');
+    if (!b) { b = document.createElement('div'); b.id = 'rn-bulle'; b.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;max-width:520px;padding:9px 16px;border-radius:8px;background:rgba(20,24,20,.93);color:#f3d38a;font:13px/1.35 system-ui,Segoe UI,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;transition:opacity .4s'; document.body.appendChild(b); }
+    b.textContent = t; b.style.opacity = '1'; clearTimeout(bulleT); bulleT = setTimeout(() => { b.style.opacity = '0'; }, 5000);
+  }
+  function message(t) { if (SOLO && !AUTO && document.body) bulle(t); bandeau(); let m = corpsEl.querySelector('.msg'); if (!m) { m = document.createElement('div'); m.className = 'msg'; corpsEl.appendChild(m); } m.textContent = t; }
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   function formulaireConnexion(attendu) {
@@ -310,7 +317,16 @@
     const html = deja => `${code}<div>${deja ? 'Déploiement envoyé à l\'arbitre. Vous pouvez le corriger et le renvoyer tant que la partie n\'a pas commencé.' : 'Placez vos unités, puis envoyez votre déploiement à l\'arbitre.'}</div>
       <button class="fort" id="rn-dep">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button> <a href="${url('joueur')}">Page joueur →</a>`;
     let deja = false;
-    const peindre = () => { corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep; };
+    const peindre = () => {
+      corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep;
+      if (!SOLO) return;
+      // solo : le bouton d'envoi passe dans la barre du haut, suivi du lien vers la page joueur une fois envoyé
+      const barre = document.getElementById('barre'); if (!barre) return;
+      let b = document.getElementById('rn-dep-barre');
+      if (!b) { b = document.createElement('span'); b.id = 'rn-dep-barre'; b.style.cssText = 'margin-left:auto;display:flex;gap:8px;align-items:center;margin-right:44px'; barre.appendChild(b); }
+      b.innerHTML = `<button id="rn-dep" class="camp-btn" style="background:#c62828;border-color:#ffcdd2;color:#fff;font-weight:700">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button>${deja ? `<a href="${url('joueur')}" class="camp-btn" style="background:#2e7d32;color:#fff;text-decoration:none;font-weight:700;padding:4px 12px">Page joueur →</a>` : ''}`;
+      b.querySelector('#rn-dep').onclick = envoyerDep;
+    };
     const envoyerDep = async () => {
       const e = JSON.parse(localStorage.getItem(K.dep) || 'null');
       if (!e || !e[c] || !Object.values(e[c].pions || {}).some(p => p.hex)) return message('Aucune unité placée.');
@@ -333,7 +349,7 @@
     // autre appareil que celui de la mise en place : on reprend le déploiement envoyé
     if (!localStorage.getItem(K.jPlateau) && !localStorage.getItem(K.dep)) {
       B.get(sess() + 'boite/' + RN.role + '/T00').then(v => {
-        if (!v) return corps(`<div>Aucun déploiement envoyé : <a href="${url('deploiement')}">page de mise en place</a>.</div>`);
+        if (!v) { if (SOLO) message('Aucun déploiement envoyé : retournez à la page de mise en place.'); return corps(`<div>Aucun déploiement envoyé : <a href="${url('deploiement')}">page de mise en place</a>.</div>`); }
         const d = JSON.parse(v.texte); localStorage.setItem(K.dep, JSON.stringify({ camp: c, bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} }, ...d }));
         location.reload();
       });

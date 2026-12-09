@@ -1327,11 +1327,57 @@ Zone de regroupement ⇒ Assembly area
 =O ⇒ W
 =Objectif ⇒ Objective
 (hexagone du Prut interdit) ⇒ (Prut hex forbidden)
+Ajouter aux ordres ⇒ Add to orders
+③ Prêt ⇒ ③ Ready
+Envoyer le déploiement ⇒ Send deployment
+Renvoyer le déploiement ⇒ Resend deployment
+Page joueur → ⇒ Player page →
+Nos brigades ⇒ Our brigades
+Pas de combat ce tour. ⇒ No combat this turn.
+Artillerie ⇒ Artillery
+estimés ⇒ estimated
+Frappe subie ⇒ Strike suffered
+Flux logistique : en place ⇒ Logistic flow: in place
+Flux logistique : interrompu ⇒ Logistic flow: cut
+flux log trop long ⇒ log flow too long
+Prisonniers ⇒ Prisoners
+mais nous n'avons plus de camp pour les recevoir ⇒ but we no longer have a camp to hold them
+mais l'axe LOG est coupé : pas d'évacuation ⇒ but the LOG route is cut: no evacuation
+l'ennemi tient sur place ⇒ the enemy holds its ground
+notre attaque est repoussée ⇒ our attack is repulsed
+attaque stoppée, l'ennemi tient ⇒ attack stopped, the enemy holds
+attaque stoppée, nous tenons ⇒ attack stopped, we hold
+l'ennemi, acculé, ne peut pas reculer ⇒ the enemy, cornered, cannot fall back
+l'ennemi recule ⇒ the enemy falls back
+nous avançons ⇒ we advance
+pas d'avance ⇒ no advance
+recul forcé impossible, encerclée ⇒ forced back but unable to withdraw, encircled
+recul forcé ⇒ forced back
+nous tenons ⇒ we hold
+Pertes ⇒ Losses
+tirs 2S19 ⇒ 2S19 fire
+tirs de mortier ⇒ mortar fire
+pas de recul ⇒ no retreat
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
+  [/\bOrdres du tour (\d+) envoyés à l'arbitre\./g, 'Turn $1 orders sent to the umpire.'],
   [/\bOrdres du tour (\d+) envoyés/g, 'Turn $1 orders sent'],
   [/\bOrdres du tour (\d+) renvoyés/g, 'Turn $1 orders returned'],
+  [/ sous les tirs (CAESAR|2S19) ennemis/g, ' under enemy $1 fire'],
+  [/ sous les tirs de mortier ennemis/g, ' under enemy mortar fire'],
+  [/\bSous le feu : tirs (CAESAR|2S19) ennemis/g, 'Under fire: enemy $1 fire'],
+  [/\bSous le feu : tirs de mortier ennemis/g, 'Under fire: enemy mortar fire'],
+  [/\bSous le feu : contre-batterie ennemie/g, 'Under fire: enemy counter-battery fire'],
+  [/\bArtillerie : tirs (CAESAR|2S19) sur /g, 'Artillery: $1 fire on '],
+  [/ : tirs de mortier sur /g, ': mortar fire on '],
+  [/\bMêlée : attaquée en (\d{4}) par /g, 'Close combat: attacked at $1 by '],
+  [/\bMêlée : attaque /g, 'Close combat: we attack '],
+  [/\bMêlée : rencontre /g, 'Close combat: meeting engagement with '],
+  [/ \(avec /g, ' (with '],
+  [/\bMouvement : reste en (\d{4}), au contact\./g, 'Move: holding at $1, in contact.'],
+  [/, au camp vers /g, ', at the camp around '],
+  [/\bde pertes\)/g, 'losses)'],
   [/\bil y a (\d+) h\b/g, '$1 h ago'],
   [/\b(\d+) h de route\)/g, '$1 h on the road)'],
 ];

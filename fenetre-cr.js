@@ -13,6 +13,7 @@
   #cr-tete h2 { margin: 2px 0 0; font-size: 21px; letter-spacing: .02em; }
   #cr-corps { overflow: auto; padding: 4px 24px 12px; font-size: 14.5px; line-height: 1.55; color: #1d231d; }
   #cr-corps h3 { margin: 16px 0 6px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: #ef6c00; }
+  #cr-corps h4 { margin: 10px 0 2px; font-size: 14px; color: #33402f; background: #eef0e6; padding: 3px 8px; border-radius: 4px; }
   #cr-corps ul { margin: 0; padding-left: 20px; } #cr-corps li { margin: 4px 0; }
   #cr-corps li.alerte { list-style: none; margin-left: -20px; padding: 8px 12px; border-left: 4px solid #c62828; background: #fdecea; border-radius: 6px; }
   #cr-corps li.bon { list-style: none; margin-left: -20px; padding: 6px 12px; border-left: 4px solid #2e7d32; background: #edf7ee; border-radius: 6px; }
@@ -45,9 +46,10 @@
     for (const brut of L) {
       const x = brut.trim(); if (!x) { fermer(); continue; }
       if (/^Jauges\s*:/.test(x)) { fermer(); corps += '<h3>Jauges</h3><div class="gz">' + x.replace(/^Jauges\s*:\s*/, '').split(' · ').map(j => `<span>${gras(j)}</span>`).join('') + '</div>'; continue; }
+      if (/^▸/.test(x)) { fermer(); corps += `<h4>${gras(x.replace(/^▸\s*/, ''))}</h4>`; continue; }
       if (/^[•\-–]\s*/.test(x)) {
         if (!ul) { corps += '<ul>'; ul = true; }
-        const li = x.replace(/^[•\-–]\s*/, ''), cl = /^ALERTE|ÉVASION|détruit|capturé|neutralisé/i.test(li) ? 'alerte' : /victoire|repoussée|tient/i.test(li) ? 'bon' : '';
+        const li = x.replace(/^[•\-–]\s*/, ''), cl = /^ALERTE|ÉVASION|détruit|capturé|neutralisé|recul forcé|notre attaque est repoussée|Flux logistique : interrompu/i.test(li) ? 'alerte' : /victoire|repoussée|tient/i.test(li) ? 'bon' : '';
         corps += `<li class="${cl}">${gras(li)}</li>`; continue;
       }
       fermer();
