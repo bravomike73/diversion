@@ -1,0 +1,41 @@
+# ===== Compléments (exploration en anglais) =====
+Afficher ⇒ Display
+Ajuster ⇒ Fit
+=Annuler ⇒ Cancel
+Appliquer ⇒ Apply
+=Fermer ⇒ Close
+Plus tard ⇒ Later
+Tout retirer ⇒ Remove all
+Confirmer : tout retirer ? ⇒ Confirm: remove all?
+=‹ Retour ⇒ ‹ Back
+=Retour ⇒ Return
+Appuis ⇒ Support
+Axes LOG ⇒ LOG routes
+Composition fixe ⇒ Fixed composition
+Fortifications ⇒ Fortifications
+Grands pions ⇒ Large units
+Niveau bataillon ⇒ Battalion level
+objectif rouge ⇒ Red objective
+Appui AAE ⇒ AF support
+DSA ⇒ AD
+Défense sol-air ⇒ Air defense
+=Chars ⇒ Tanks
+Chars / 136e ⇒ Tanks / 136e
+Passer ⇒ Skip
+Ordres de tous les camps ⇒ Orders from all sides
+Confirmez : fin de tour ⇒ Confirm: end turn
+Ordres envoyés ⇒ Orders sent
+envoyés ⇒ sent
+=: notre ⇒ : our
+notre ⇒ our
+dispo. ⇒ avail.
+Partie solo ⇒ Solo game
+contre le général virtuel ⇒ against the virtual general
+Revoir le message ⇒ View the message again
+Journal ⇒ Log
+à l'instant ⇒ just now
+position douteuse ⇒ position uncertain
+occupé(s) ⇒ busy
+occupé par ⇒ occupied by
+Solo · Bleu ⇒ Solo · Blue
+Solo · Rouge ⇒ Solo · Red

@@ -1,0 +1,245 @@
+# ===== Liste 2 =====
+Ce fichier est une sauvegarde de page : ouvrez-le avec « Charger » depuis la page joueur. ⇒ This file is a page save: open it with “Load” from the player page.
+Ce fichier n'est pas une partie d'arbitre de Tokmak. ⇒ This file is not a Tokmak umpire game.
+Ce fichier n'est pas une partie d'arbitre du Prut. ⇒ This file is not a Prut umpire game.
+Ce fichier n'est pas une sauvegarde de duel. ⇒ This file is not a duel save.
+Ce fichier n'est pas une sauvegarde de partie (« Enregistrer la partie »). ⇒ This file is not a game save (“Save game”).
+Ce fichier n'est pas une sauvegarde de partie solo. ⇒ This file is not a solo game save.
+Ce fichier n'est pas une sauvegarde de partie. ⇒ This file is not a game save.
+Ce message est celui du camp ⇒ This message belongs to side
+Ce message est celui du tour ⇒ This message belongs to turn
+Ce pion a déjà un ordre ce tour : celui-ci le remplacera. ⇒ This unit already has an order this turn: this one will replace it.
+Ce pion est occupé : un nouvel ordre remplace son action en cours. ⇒ This unit is busy: a new order replaces its current action.
+Ce qui se passe ce tour ⇒ What happens this turn
+Cette page est celle de l'arbitre : identifiant ArbitreAlpha… ⇒ This is the umpire page: login ArbitreAlpha…
+Cette page est celle des joueurs : identifiant BleuAlpha ou RougeAlpha… ⇒ This is the players' page: login BleuAlpha or RougeAlpha…
+Changements du tour ⇒ Turn changes
+Changez de vue avec les boutons de la barre du haut. ⇒ Switch view with the buttons in the top bar.
+Charger des déploiements ⇒ Load deployments
+Chargez le fichier de déploiement de chaque camp (bouton « Enregistrer » de la page de déploiement). Un fichier qui contient les deux camps suffit. ⇒ Load each side's deployment file (“Save” button on the deployment page). One file holding both sides is enough.
+Chargé. ⇒ Loaded.
+Charger ⇒ Load
+Chercher (unité, hexagone, mot)… ⇒ Search (unit, hex, word)…
+Choisir sur la carte ⇒ Pick on the map
+Choisissez l'unité visée. ⇒ Choose the target unit.
+Choisissez la brigade. ⇒ Choose the brigade.
+Choisissez le SGRM transporté. ⇒ Choose the SRG to carry.
+Choisissez le pion qui agit. ⇒ Choose the acting unit.
+Choix de la division ⇒ Choice of division
+Choix du champ de bataille ⇒ Choice of battlefield
+Cible hors de portée ( ⇒ Target out of range (
+Cliquez l'hexagone : ⇒ Click the hex:
+Cliquez l'hexagone objectif. ⇒ Click the objective hex.
+Cliquez la cible sur la carte (zone jaune : portée). La flèche orange part du pion qui agit. ⇒ Click the target on the map (yellow area: range). The orange arrow starts from the acting unit.
+Cliquez la cible sur la carte. ⇒ Click the target on the map.
+Cliquez le SGRM transporté. ⇒ Click the SRG to carry.
+Cliquez le nouvel hexagone de tête de la brigade. ⇒ Click the brigade's new lead hex.
+Cliquez le pion à déplacer (il clignote en jaune), puis sa destination. Échap pour finir. ⇒ Click the unit to move (it flashes yellow), then its destination. Esc to finish.
+Cliquez les hexagones de l'axe, de la BSD à la brigade ; recliquez le dernier pour l'enlever. ⇒ Click the route hexes, from the DSB to the brigade; click the last one again to remove it.
+Cliquez sur le plateau l'unité visée : elle clignote en jaune. ⇒ Click the target unit on the board: it flashes yellow.
+Cliquez sur le plateau le pion qui agit : il clignote en jaune. Pour une brigade, cliquez n'importe quel hexagone de sa zone. ⇒ Click the acting unit on the board: it flashes yellow. For a brigade, click any hex of its area.
+Cliquez un hexagone de votre zone pour le placer ⇒ Click a hex in your zone to place it
+Cliquez un hexagone ou une unité sur la carte. ⇒ Click a hex or a unit on the map.
+Cliquez un pion dans la liste ou sur la carte. ⇒ Click a unit in the list or on the map.
+Cliquez un pion dans la liste ou sur la carte. Ensuite, chaque clic sur la carte le place ; Échap le lâche ; R tourne une brigade. ⇒ Click a unit in the list or on the map. Then each click on the map places it; Esc drops it; R rotates a brigade.
+Cliquez une unité dans l'ordre de bataille ci-dessous (ou votre pion sur le plateau), puis l'une de ses actions. ⇒ Click a unit in the order of battle below (or your counter on the board), then one of its actions.
+Cochez 4 régiments par brigade : 3 inf. + 1 cav. ou 2 + 2. Les régiments écartés donnent leur nom aux bataillons 1 et 2 de la B ZARR. ⇒ Tick 4 regiments per brigade: 3 inf. + 1 cav. or 2 + 2. The regiments left out give their names to RAB battalions 1 and 2.
+Code invalide : 6 lettres ou chiffres. ⇒ Invalid code: 6 letters or digits.
+Code à donner à votre adversaire : ⇒ Code to give your opponent:
+Coller ici le bloc « SYNCHRO » du compte rendu de l'arbitre ⇒ Paste the “SYNCHRO” block of the umpire's report here
+Coller le compte rendu ⇒ Paste the report
+Combats et tirs ⇒ Combat and fire
+Commencer la partie ⇒ Start the game
+Compte rendu Bleu (avec son bloc SYNCHRO) ⇒ Blue report (with its SYNCHRO block)
+Compte rendu Rouge (avec son bloc SYNCHRO) ⇒ Red report (with its SYNCHRO block)
+Compte rendu appliqué. ⇒ Report applied.
+Compte rendu de ⇒ Report from
+Compte rendu du tour ⇒ Report for turn
+Compte rendu lu : mettre le plateau à jour ⇒ Report read: update the board
+Comptes rendus du tour ⇒ Turn reports
+Comptes rendus non envoyés ( ⇒ Reports not sent (
+Confirmer : la partie en cours sera perdue (exportez-la avant) ? ⇒ Confirm: the current game will be lost (export it first)?
+Confirmer : les joueurs repartent de zéro ? ⇒ Confirm: players start again from scratch?
+Confirmer : repartir du tour 1 ? ⇒ Confirm: restart from turn 1?
+Confirmer et passer au tour ⇒ Confirm and go to turn
+Connecté. Vos ordres partent à l'arbitre avec « Fin de tour », en haut à gauche. ⇒ Connected. Your orders go to the umpire with “End turn”, top left.
+Connexion indisponible : le jeu en ligne n'est pas configuré. ⇒ Connection unavailable: online play is not configured.
+Constitution de la ⇒ Composition of the
+Constitution de la 1 ⇒ Composition of the 1
+Constitution de la 3 ⇒ Composition of the 3
+Constitution de la division ⇒ Composition of the division
+Contre-batterie de ⇒ Counter-battery by
+Copier avec le bloc SYNCHRO ⇒ Copy with the SYNCHRO block
+Copier ⇒ Copy
+Copié. ⇒ Copied.
+Correction de l'arbitre : ⇒ Umpire correction:
+Correction de l'arbitre : jauge ⇒ Umpire correction: gauge
+Correction de l'arbitre : marqueur ⇒ Umpire correction: marker
+Corrections sur le résultat du tour ⇒ Corrections to the turn result
+Création de la partie solo impossible : ⇒ Cannot create the solo game:
+Création du duel impossible ⇒ Cannot create the duel
+Création du duel… ⇒ Creating the duel…
+Créer une partie ⇒ Create a game
+DIV) et de sa BSD (BSD 1), d'un régiment d'infanterie divisionnaire (1er RI), d'un régiment blindé de reconnaissance (3e RH), d'un GAM (1er RHC), de trois SGRM (2e RH), de trois unités de drones (61e RA), de deux batteries LRU (1er RA), de trois compagnies de travaux du génie (19e RG), de trois batteries SATCP (54e RA), d'une batterie SAMP (1er RAA), de deux Cies de guerre électronique (54e RT), d'une brigade de zone arrière (B ZARR) à quatre bataillons et d'un camp de prisonniers. ⇒ DIV) and its DSB (BSD 1), a divisional infantry regiment (1er RI), an armored reconnaissance regiment (3e RH), an airmobile group, AMG (1er RHC), three special recon groups, SRG (2e RH), three drone units (61e RA), two MLRS batteries (1er RA), three engineer works companies (19e RG), three MANPADS batteries (54e RA), one SAM battery (1er RAA), two electronic warfare companies (54e RT), a rear area brigade (RAB) with four battalions and a prisoner camp.
+DIV) et de sa BSD (BSD 3), d'un régiment d'infanterie divisionnaire (2e REP), d'un régiment blindé de reconnaissance (5e RC), d'un GAM (3e RHC), de trois SGRM (2e RH), de trois unités de drones (61e RA), de deux batteries LRU (1er RA), de trois compagnies de travaux du génie (31e RG), de trois batteries SATCP (54e RA), d'une batterie SAMP (1er RAA), de deux Cies de guerre électronique (54e RT), d'une brigade de zone arrière (B ZARR) à quatre bataillons et d'un camp de prisonniers. ⇒ DIV) and its DSB (BSD 3), a divisional infantry regiment (2e REP), an armored reconnaissance regiment (5e RC), an airmobile group, AMG (3e RHC), three special recon groups, SRG (2e RH), three drone units (61e RA), two MLRS batteries (1er RA), three engineer works companies (31e RG), three MANPADS batteries (54e RA), one SAM battery (1er RAA), two electronic warfare companies (54e RT), a rear area brigade (RAB) with four battalions and a prisoner camp.
+DIV.version : arbitre (plateau de Tokmak) ⇒ DIV.version: umpire (Tokmak board)
+DIV.version : arbitre (plateau du Prut) ⇒ DIV.version: umpire (Prut board)
+DIV.version : déploiement du tour 0 (plateau de Tokmak) ⇒ DIV.version: turn 0 deployment (Tokmak board)
+DIV.version : déploiement du tour 0 (plateau du Prut) ⇒ DIV.version: turn 0 deployment (Prut board)
+DIV.version : interface joueur (plateau de Tokmak) ⇒ DIV.version: player interface (Tokmak board)
+DIV.version : interface joueur (plateau du Prut) ⇒ DIV.version: player interface (Prut board)
+Dans chaque brigade, cliquez sur le régiment que vous laissez en arrière : il rejoindra la B ZARR. ⇒ In each brigade, click the regiment you leave behind: it will join the RAB.
+De la BSD à l'hexagone arrière ⇒ From the DSB to the rear hex
+De nuit, le satellite ne voit rien. ⇒ At night, the satellite sees nothing.
+Des prisonniers arrivent au camp : + ⇒ Prisoners reach the camp: +
+Des prisonniers se sont évadés du camp ennemi : le moral de nos unités est au plus haut (+2 au combat jusqu'à ⇒ Prisoners escaped from the enemy camp: our units' morale is sky-high (+2 in combat until
+Destination : la flèche orange part du pion choisi (il clignote) jusqu'à votre curseur. Cliquez l'hexagone d'arrivée. Échap pour annuler. ⇒ Destination: the orange arrow runs from the selected unit (it flashes) to your cursor. Click the arrival hex. Esc to cancel.
+Destination sur la carte ⇒ Destination on the map
+Deux joueurs en ligne ⇒ Two players online
+Deux états-majors et un arbitre ⇒ Two staffs and an umpire
+Division dispose également de son PC (EM 1 ⇒ Division also has its CP (HQ 1
+Division dispose également de son PC (EM 3 ⇒ Division also has its CP (HQ 3
+=La 1 ⇒ The 1
+=La 3 ⇒ The 3
+=La ⇒ The
+=re ⇒ st
+=ème ⇒ rd
+=ère ⇒ st
+Drones : ⇒ Drones:
+Duel indisponible : le jeu en ligne n'est pas configuré. ⇒ Duel unavailable: online play is not configured.
+=DÉC. ⇒ DEC
+=Dé ⇒ Die
+Début de la future mission (EMD) : ⇒ Start of the next mission:
+Début du tour ⇒ Start of turn
+Délai de mise en place : ⇒ Preparation time:
+Déplacements : ⇒ Moves:
+Déplacer la tête ⇒ Move the head
+Déploiement complet et conforme. ⇒ Deployment complete and valid.
+Déploiement du tour 0 · plateau de Tokmak ⇒ Turn 0 deployment · Tokmak board
+Déploiement du tour 0 · plateau du Prut ⇒ Turn 0 deployment · Prut board
+Déploiement envoyé. ⇒ Deployment sent.
+Déploiements reçus : Bleu ⇒ Deployments received: Blue
+Dés du tour ⇒ Turn dice
+Dézoomer ⇒ Zoom out
+Zoomer ⇒ Zoom in
+EMD à partir de ⇒ Start from
+ENI repéré : ⇒ ENY spotted:
+En attente de l'arbitre : il n'a pas encore ouvert la partie. ⇒ Waiting for the umpire: the game is not open yet.
+En surveillance ⇒ On overwatch
+en surveillance ⇒ on overwatch
+Engagement GAM : au profit d'une brigade, du RID, du RBD ou d'un bataillon de B ZARR seulement. ⇒ AMG engagement: only for a brigade, the RID, the RBD or a RAB battalion.
+Enregistrer la partie ⇒ Save game
+Enregistrer (fichier) ⇒ Save (file)
+Enregistrer ⇒ Save
+Envoyer à l'arbitre ⇒ Send to the umpire
+Erreur de calcul : ⇒ Calculation error:
+Exporter la partie (fichier) ⇒ Export the game (file)
+FICHE DE DÉPLOIEMENT | Camp : ⇒ DEPLOYMENT SHEET | Side:
+FIN DE PARTIE : ⇒ GAME OVER:
+Fiche de déploiement ⇒ Deployment sheet
+Fin de tour ⇒ End turn
+Fin du tour ⇒ End of turn
+: les Rouges ne tiennent ⇒ : Red does not hold
+: les Rouges ont franchi le Siret en ⇒ : Red has crossed the Siret at
+les Rouges ne tiennent aucun franchissement du Siret : victoire bleue. ⇒ Red holds no Siret crossing: Blue victory.
+victoire bleue ⇒ Blue victory
+victoire rouge ⇒ Red victory
+Fixez l'horaire : l'heure où la brigade doit avoir atteint la ligne finale. ⇒ Set the time: when the brigade must have reached the final line.
+Flux log : axe LOG coupé ou non tracé (−3 au combat, pas de remontée) ⇒ Log flow: LOG route cut or not drawn (−3 in combat, no recovery)
+Fortification et obstacle posés au nom du camp affiché ( ⇒ Fortification and obstacle laid for the displayed side (
+Front du Prut ⇒ Prut Front
+Front d'Azov ⇒ Azov Front
+Fuseau : cliquez ou glissez sur les hexagones pour les ajouter ; recliquez pour en retirer. Échap pour terminer. ⇒ Sector: click or drag over hexes to add them; click again to remove. Esc to finish.
+Fuseaux des brigades ⇒ Brigade sectors
+Graine des dés : ⇒ Dice seed:
+Guerre électronique 2 ⇒ Electronic warfare 2
+Génie divisionnaire 2 ⇒ Divisional engineers 2
+Génie divisionnaire 3 ⇒ Divisional engineers 3
+Général virtuel : ⇒ Virtual general:
+Hors de portée ( ⇒ Out of range (
+Identifiant donné par l'arbitre (BleuAlpha, RougeAlpha, ArbitreAlpha…) et mot de passe. ⇒ Login given by the umpire (BleuAlpha, RougeAlpha, ArbitreAlpha…) and password.
+Identifiant ou mot de passe incorrect. ⇒ Wrong login or password.
+Identifiant ⇒ Login
+Il n'y a pas de pont en ⇒ There is no bridge at
+Importer une partie ⇒ Import a game
+Impossible de rejoindre : ⇒ Cannot join:
+Jauges : ⇒ Gauges:
+Jouer contre le général virtuel (bot), sans connexion ⇒ Play against the virtual general (bot), offline
+Journal de l'arbitre ⇒ Umpire log
+Journal détaillé (aperçu) ⇒ Detailed log (preview)
+Jusque-là, la brigade garde sa mission actuelle ( ⇒ Until then, the brigade keeps its current mission (
+L'emprise déborde du fuseau ( ⇒ The footprint goes beyond the sector (
+L'emprise sort du plateau : changez la direction. ⇒ The footprint leaves the board: change the direction.
+L'ennemi est averti que ses unités sont brouillées. ⇒ The enemy is warned that its units are jammed.
+L'hexagone de destination ⇒ The destination hex
+L'horaire doit être à ⇒ The time must be at
+La BSD-T de ⇒ The DSB-T at
+La batterie se met en batterie et défend sa bulle jusqu'à nouvel ordre : danger pour les moyens aériens ennemis qui y agissent. ⇒ The battery deploys and defends its bubble until further orders: danger for enemy air assets acting there.
+La brigade ne tient pas sur place : elle recule en combattant jusqu'à cette ligne, puis contre-attaque pour la tenir. ⇒ The brigade does not hold in place: it falls back fighting to this line, then counter-attacks to hold it.
+La brigade recule d'elle-même pour atteindre cette ligne à l'horaire fixé, puis se replie sur sa zone de regroupement. ⇒ The brigade falls back on its own to reach this line at the set time, then withdraws to its assembly area.
+La brigade recule d'elle-même pour atteindre cette ligne à l'horaire fixé, puis se replie sur son point de regroupement. ⇒ The brigade falls back on its own to reach this line at the set time, then withdraws to its assembly point.
+La connexion anonyme n'est pas activée dans Firebase. ⇒ Anonymous sign-in is not enabled in Firebase.
+La ligne finale doit être dans le fuseau. ⇒ The final line must be inside the sector.
+Le 17 décembre 20h00 est passé sans brigade rouge à l'ouest de PL2 : victoire bleue. ⇒ 17 December 20:00 has passed with no Red brigade west of PL2: Blue victory.
+Le couloir dont la brigade ne sort pas. Cliquez ou glissez sur les hexagones ; recliquez pour en retirer. ⇒ The corridor the brigade does not leave. Click or drag over hexes; click again to remove.
+Le dispositif suit la brigade quand elle bouge (rangs dans son emprise) et part chez le joueur avec le bloc SYNCHRO. ⇒ The layout follows the brigade when it moves (rows within its footprint) and goes to the player with the SYNCHRO block.
+Le défenseur recule d'un hexagone ⇒ The defender falls back one hex
+le défenseur recule d'un hexagone ⇒ the defender falls back one hex
+Le journal se remplit à chaque compte rendu collé (bouton « Coller le compte rendu »). ⇒ The log fills up with each pasted report (“Paste the report” button).
+Le pion est occupé jusqu'à son arrivée. Il peut être intercepté en route. SATCP et SAMP ne défendent pas pendant le mouvement. ⇒ The unit is busy until it arrives. It can be intercepted on the way. MANPADS and SAM do not defend while moving.
+Le pion part vers l'hexagone désigné à 20 km/h (moitié de nuit), modulés par le terrain : 1 h par hexagone de plaine, 2 h en colline, 4 h en montagne, 5 h en ville, 30 min sur route. ⇒ The unit heads for the chosen hex at 20 km/h (half at night), adjusted for terrain: 1 h per plain hex, 2 h in hills, 4 h in mountains, 5 h in towns, 30 min on roads.
+Le pont de ⇒ The bridge at
+Le recueil se fait entre deux brigades différentes. ⇒ A passage of lines needs two different brigades.
+Les dés de toute la partie en découlent : même graine, mêmes dés. ⇒ All the game's dice follow from it: same seed, same dice.
+Les ordres sont déjà envoyés. ⇒ Orders already sent.
+Ligne atteinte à : ⇒ Line reached at:
+Ligne finale : cliquez les hexagones dans l'ordre, d'un bout à l'autre ; recliquez pour en retirer. Échap pour terminer. ⇒ Final line: click the hexes in order, end to end; click again to remove. Esc to finish.
+Ligne finale de défense : ⇒ Final defense line:
+Limites et lignes PL ⇒ Boundaries and phase lines
+MEP mission ⇒ Mission PREP
+Message d'ordres renvoyé : ⇒ Order message returned:
+Message d'ordres à envoyer à l'arbitre (copiez-le dans le fil) ⇒ Order message to send to the umpire (copy it into the thread)
+Message renvoyé au camp ⇒ Message returned to side
+Mise en place (tour 0) ⇒ Setup (turn 0)
+Mot de passe ⇒ Password
+Nos actions ⇒ Our actions
+Actions ennemies ⇒ Enemy actions
+Pertes et événements ⇒ Losses and events
+Nos tirs d'artillerie neutralisent une batterie ennemie en ⇒ Our artillery fire neutralizes an enemy battery at
+Nos transmissions sont brouillées autour de ⇒ Our communications are jammed around
+Notre camp de prisonniers est pris : les prisonniers sont libérés. ⇒ Our prisoner camp is taken: the prisoners are freed.
+Nouvelle partie ⇒ New game
+Nuit : +20 % de CAPOPS ⇒ Night: +20% OPCAP
+Numéros des hexagones ⇒ Hex numbers
+N° ; carte ; pion ; cible ; précisions ; taux ; effet ⇒ No. ; card ; unit ; target ; details ; rate ; effect
+Objectif : ⇒ Objective:
+Objectif rouge : ⇒ Red objective:
+Occupé : ⇒ Busy:
+Ordre de bataille ⇒ Order of battle
+Ordres de ⇒ Orders for
+ordre(s) ⇒ order(s)
+Ordres du tour ⇒ Turn orders
+Ordres renvoyés par l'arbitre ⇒ Orders returned by the umpire
+Out of contact Attack : visez une unité ennemie vue. L'attaque la suit tant qu'elle reste vue, et s'annule si elle disparaît. ⇒ Out of contact Attack: target a seen enemy unit. The attack follows it while it stays seen, and is cancelled if it disappears.
+Ouverture de la mise en place… ⇒ Opening setup…
+Ouvrir une nouvelle partie en ligne ⇒ Open a new online game
+Ouvrir une sauvegarde ⇒ Open a save
+PC de brigade ⇒ Brigade CP
+PL0 (vide au départ) ⇒ PL0 (empty at start)
+Page arbitre ⇒ Umpire page
+Page joueur ⇒ Player page
+Partie commencée : tour 1. ⇒ Game started: turn 1.
+Partie en cours : tour ⇒ Game in progress: turn
+Partie importée. ⇒ Game imported.
+Partie solo : l'arbitre et le général virtuel jouent dans cette page. Gardez-la ouverte pendant les tours. ⇒ Solo game: the umpire and the virtual general play in this page. Keep it open during turns.
+Pas d'objectif pour la mission ⇒ No objective for the mission
+Pas d'objectif pour ⇒ No objective for
+Pas de chemin. ⇒ No path.
+Pas de fuseau : la brigade pourra aller où elle veut. ⇒ No sector: the brigade may go anywhere.
+Pas de réponse du serveur : vérifiez la connexion. ⇒ No answer from the server: check the connection.
+Pas de réponse du serveur. ⇒ No answer from the server.
+Pas de tracé possible : placez d'abord la BSD, ou aucun chemin valide n'existe. ⇒ No route possible: place the DSB first, or no valid path exists.
+Pas de tracé valide trouvé. ⇒ No valid route found.
+Pas de ⇒ No
+Peignez le fuseau : cliquez ou glissez sur les hexagones (en violet). Recliquez pour retirer. « Terminer » quand c'est fini. ⇒ Paint the sector: click or drag over hexes (in purple). Click again to remove. “Finish” when done.
+Pendant la résolution, sans nouvel ordre, ⇒ During resolution, without a new order,
