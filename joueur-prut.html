@@ -214,6 +214,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="odb-prut.js?v=202612082025"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
+<script src="animation-plateau.js?v=202612091100"></script>
 <script src="fenetre-cr.js?v=202612091000"></script>
 <script src="div-reseau.js?v=202612091000" data-page="joueur" data-plateau="prut"></script>
 
@@ -576,13 +577,13 @@ function symCat(sym, ech, c, dg) {
 }
 /* Un pion complet sur la carte : halo, symbole, CAPOPS, badge, nom. k : échelle. */
 function pion(o) {
-  const { sym, ech, c, x, y, k, sel, cap, ab, nom, dg, taille = 7.5 } = o, B = c === 'bleu', st = B ? '#0b3f8f' : '#7d0b0b';
-  let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">`;
+  const { sym, ech, c, x, y, k, sel, cap, ab, nom, dg, taille = 7.5, uid } = o, B = c === 'bleu', st = B ? '#0b3f8f' : '#7d0b0b';
+  let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"${uid ? ` data-u="${c}:${uid}"` : ''}>`;
   g += `<circle r="26" fill="${B ? '#2f86ff' : '#ff3b3b'}" opacity=".8" filter="url(#halo)"/>`;
   if (sel) g += `<circle r="27" fill="none" stroke="#ffd24a" stroke-width="3.5"/>`;
   g += symCat(sym, ech, c, dg);
   const yb = B ? 17 : 22;
-  if (cap != null) g += `<rect x="-17" y="${yb}" width="34" height="5" rx="2" fill="#0007"/><rect x="-17" y="${yb}" width="${f1(34 * cap / 100)}" height="5" rx="2" fill="${cap >= 60 ? '#45c445' : cap >= 30 ? '#f0b429' : '#e5484d'}"/>`;
+  if (cap != null) g += `<rect x="-17" y="${yb}" width="34" height="5" rx="2" fill="#0007"/><rect class="capf" data-cap="${cap}" x="-17" y="${yb}" width="${f1(34 * cap / 100)}" height="5" rx="2" fill="${cap >= 60 ? '#45c445' : cap >= 30 ? '#f0b429' : '#e5484d'}"/>`;
   if (ab) g += `<g transform="translate(19 -15)"><rect x="-1" y="-9" width="${ab.length * 7 + 8}" height="15" rx="3" fill="#1d2216"/><text x="3" y="2" font-size="11" font-weight="700" fill="#fff" font-family="Roboto Condensed, Arial Narrow, sans-serif">${ab}</text></g>`;
   if (nom) g += `<text y="${cap != null ? yb + 16 : yb + 10}" text-anchor="middle" font-size="${f1(taille / k)}" font-weight="700" fill="${st}" stroke="#f4efdc" stroke-width="${f1(2.2 / k)}" paint-order="stroke" font-family="Roboto Condensed, Arial Narrow, sans-serif">${nom}</text>`;
   return g + `</g>`;
@@ -591,7 +592,7 @@ function pion(o) {
 const ECH_K = { I: .42, II: .55, X: .62, XX: .62, '': .55 };
 function symbole(u, x, y, c, sel) {
   const p = pions(c)[u.id] || {};
-  return pion({ sym: symDe(u, c), ech: ECHELON[u.type], c, x, y, k: ECH_K[ECHELON[u.type]], sel, cap: p.cap ?? 100,
+  return pion({ uid: u.id, sym: symDe(u, c), ech: ECHELON[u.type], c, x, y, k: ECH_K[ECHELON[u.type]], sel, cap: p.cap ?? 100,
     ab: (u.type === 'rid' || u.type === 'rbd') && p.mission ? ABREV[p.mission] : '', nom: u.nom });
 }
 const miniSymbole = (u, c) => `<svg width="38" height="30" viewBox="-30 -25 60 50" style="vertical-align:middle">${symCat(symDe(u, c), ECHELON[u.type], c)}</svg>`;
@@ -656,13 +657,13 @@ function dessinerJeu() {
         for (const [rg, h] of DP.regs) (par[h] = par[h] || []).push(rg);
         for (const [h, rs] of Object.entries(par)) { const [hx, hy] = ctr(h); hexReg.add(h); rs.forEach((rg, m) => {
           const kk = rs.length > 1 ? .4 : .5, dy = (m - (rs.length - 1) / 2) * 26;
-          regs += pion({ sym: rg[1], ech: 'II', c, x: hx, y: hy + dy - (hexAppui.has(h) ? 12 : 3), k: kk, nom: rg[0], taille: 6.5 });
+          regs += pion({ uid: u.id + '/' + rg[0], sym: rg[1], ech: 'II', c, x: hx, y: hy + dy - (hexAppui.has(h) ? 12 : 3), k: kk, nom: rg[0], taille: 6.5 });
         }); }
         const [bx, by] = ctr(DP.pc);
-        brig += pion({ sym: symDe(u, c), ech: 'X', c, x: bx, y: by - 2, k: .72, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 8.5 });
+        brig += pion({ uid: u.id, sym: symDe(u, c), ech: 'X', c, x: bx, y: by - 2, k: .72, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 8.5 });
       } else {
         const mx = cs.reduce((t, h) => t + ctr(h)[0], 0) / cs.length, my = cs.reduce((t, h) => t + ctr(h)[1], 0) / cs.length;
-        brig += pion({ sym: symDe(u, c), ech: 'X', c, x: mx, y: my, k: 1, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 9 });
+        brig += pion({ uid: u.id, sym: symDe(u, c), ech: 'X', c, x: mx, y: my, k: 1, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 9 });
       }
 
     }
