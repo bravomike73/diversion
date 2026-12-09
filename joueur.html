@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DIV.version : interface joueur (plateau de Tokmak)</title>
-<script src="i18n-en.js?v=202612091700"></script>
+<script src="i18n-en.js?v=202612091630b"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -174,7 +174,7 @@
   <div id="aff-boite"><button id="b-aff" class="camp-btn" style="border-color:#c9d6b0">Afficher ▾</button><div id="menu-aff">
     <div class="titre">Plateau</div>
     <label><input type="checkbox" id="o-lim" checked> Limites et lignes PL</label>
-    <label><input type="checkbox" id="o-num"> Numéros des hexagones</label>
+    <label><input type="checkbox" id="o-num"> Coordonnées MGRS</label>
     <label><input type="checkbox" id="o-ter"> Terrains en couleur</label>
     <div class="titre">Unités</div>
     <label><input type="checkbox" id="o-fuseaux" checked> Fuseaux des brigades</label>
@@ -512,7 +512,7 @@ function dessinerFond() {
       s += `<rect x="${lx}" y="${ly}" width="${lib.length * 6.6 + 10}" height="17" rx="8" fill="#555" opacity=".85"/><text x="${lx + 5}" y="${ly + 12.5}" style="font-size:11px;font-weight:700;fill:#fff">${lib}</text>`;
     }
   }
-  if (num) for (const h of PL.hexagones) { const [x, y] = ctr(h); s += `<text class="num" x="${f1(x)}" y="${f1(y - R * .62)}" text-anchor="middle">${h}</text>`; }
+  if (num) for (const h of PL.hexagones) { const [x, y] = ctr(h); s += `<text class="num" x="${f1(x)}" y="${f1(y - R * .62)}" text-anchor="middle">${window.MGRS ? MGRS.court(h) : h}</text>`; }
   document.getElementById('fond').innerHTML = s;
   let c = ''; for (const h of PL.hexagones) c += `<polygon class="hexc" data-h="${h}" points="${pts(h)}"/>`;
   document.getElementById('cases').innerHTML = c;
@@ -1822,5 +1822,6 @@ dessinerFond(); majReg(); toutJoueur(); ajuster();
 window.JOUEUR = { dispositif, partie: () => partie, etat: () => etat, messageOrdres, CARTES, verifierBrouillon, commencer, choisirPion, brouillon: () => brouillon, ajouterOrdre };
 
 </script>
+<script src="mgrs.js?v=202612091630"></script>
 </body>
 </html>
