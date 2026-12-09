@@ -341,7 +341,7 @@
     }
     forcerCamp();
     const sb = document.getElementById('b-suivant'); if (sb) sb.style.display = 'none';
-    corps('<div class="etat">Connecté. Vos ordres partent à l\'arbitre avec « Envoyer à l\'arbitre ».</div><div class="petit">Secours : « Coller le compte rendu » reste disponible.</div>');
+    corps('<div class="etat">Connecté. Vos ordres partent à l\'arbitre avec « Fin de tour », en haut à gauche.</div><div class="petit">Secours : « Coller le compte rendu » reste disponible.</div>');
     // envoi des ordres
     const orig = window.envoyer;
     if (typeof orig === 'function') window.envoyer = function () {
@@ -356,18 +356,25 @@
     if (document.getElementById('m-envoyer')) { const b = document.getElementById('m-envoyer'); b.onclick = window.envoyer; }
     // réception des comptes rendus
     const faits = new Set(JSON.parse(localStorage.getItem('div-cr-appliques') || '[]'));
-    B.on(sess() + 'cr/' + RN.role, v => {
-      if (!v) return;
-      const cles = Object.keys(v).sort();
-      for (const k of cles) {
-        if (faits.has(k)) continue;
-        const ta = document.getElementById('m-texte'), ap = document.getElementById('m-appliquer');
-        const tx = v[k].texte, i = tx.indexOf('SYNCHRO'); ta.readOnly = false; ta.value = i >= 0 ? tx.slice(i) : tx; ap.click();
-        document.getElementById('modal').style.display = 'none';
-        faits.add(k); localStorage.setItem('div-cr-appliques', JSON.stringify([...faits]));
-        message(/r\d+$/.test(k) ? `Ordres du tour ${+k.slice(1, 3)} renvoyés par l'arbitre : corrigez-les et renvoyez-les.` : `Compte rendu du tour ${+k.slice(1, 3)} reçu.`);
-      }
-    });
+    // chaque compte rendu reçu s'ouvre en fenêtre ; le plateau se met à jour quand le joueur la ferme (dans l'ordre des tours)
+    let recu = {}, ouvert = false;
+    const appliquer = (k, tx) => {
+      const i = tx.indexOf('SYNCHRO');
+      if (typeof window.appliquerSynchro === 'function') window.appliquerSynchro(i >= 0 ? tx.slice(i) : tx);
+      else { const ta = document.getElementById('m-texte'); ta.readOnly = false; ta.value = i >= 0 ? tx.slice(i) : tx; document.getElementById('m-appliquer').click(); }
+      document.getElementById('modal').style.display = 'none';
+      faits.add(k); localStorage.setItem('div-cr-appliques', JSON.stringify([...faits]));
+      message(/r\d+$/.test(k) ? `Ordres du tour ${+k.slice(1, 3)} renvoyés par l'arbitre : corrigez-les et renvoyez-les.` : `Compte rendu du tour ${+k.slice(1, 3)} appliqué.`);
+    };
+    const suivant = () => {
+      if (ouvert) return;
+      const k = Object.keys(recu).sort().find(x => !faits.has(x)); if (!k) return;
+      const tx = recu[k].texte;
+      if (!window.afficherCR) { appliquer(k, tx); return suivant(); }
+      ouvert = true;
+      window.afficherCR(tx, () => appliquer(k, tx), { renvoi: /r\d+$/.test(k), plusTard: false, ensuite: () => { ouvert = false; setTimeout(suivant, 300); } });
+    };
+    B.on(sess() + 'cr/' + RN.role, v => { recu = v || {}; suivant(); });
   }
 
   /* ---------------- Page arbitre ---------------- */
