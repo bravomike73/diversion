@@ -1,0 +1,166 @@
+# ===== Liste 1 =====
+% ; départ ⇒ % ; departure
+% ; effet prévu ⇒ % ; expected effect
+% · sans jet → réussite ⇒ % · no roll → success
+% · échec certain ⇒ % · certain failure
+(+2) jusqu'à nouvel ordre ⇒ (+2) until further orders
+(arrivée ⇒ (arrival
+(au plus tôt) ⇒ (at the earliest)
+(changé, tiré ⇒ (changed, drawn
+(cliquez pour voir sur la carte) ⇒ (click to see on the map)
+(ni route, ni plaine non boisée). ⇒ (neither road nor open plain).
+(numéros orange sur la carte) ⇒ (orange numbers on the map)
+(repérée ⇒ (spotted
+(retour à son début, ordres et dés compris) ⇒ (back to its start, orders and dice included)
+(seuls les pions d'appui le peuvent). ⇒ (only support units may).
+(tiré) ⇒ (drawn)
+(tour ⇒ (turn
+(à 1 hex. près) ⇒ (within 1 hex)
+(écart ⇒ (gap
+(écarté) ⇒ (left out)
+(échec) ⇒ (failure)
+) : copiez le message et transmettez-le à l'arbitre. ⇒ ): copy the message and pass it to the umpire.
+) : copiez-le. ⇒ ): copy it.
+) : copiez-les depuis l'onglet Historique. ⇒ ): copy them from the History tab.
+) : front étiré ⇒ ): stretched front
+) : neutralisée ⇒ ): neutralized
+) : non exécutée, le pion est hors de combat. ⇒ ): not executed, the unit is out of action.
+) : non placée ⇒ ): not placed
+) : tête ⇒ ): head
+) est détruite en ⇒ ) is destroyed at
+) progresse de ⇒ ) advances from
+) tire sur ⇒ ) fires on
+), axe LOG coupé : pas d'évacuation ⇒ ), LOG route cut: no evacuation
+), mais nous n'avons plus de camp de prisonniers. ⇒ ), but we no longer have a prisoner camp.
+), mais plus de camp pour les recevoir ⇒ ), but no camp left to receive them
+), mais son axe LOG est coupé : ils ne peuvent pas être évacués. ⇒ ), but its LOG route is cut: they cannot be evacuated.
+). Ils arriveront au camp de prisonniers vers ⇒ ). They will reach the prisoner camp around
+). Le raid part même si la vue est perdue ; hexagone vide : rien de détruit ; autre unité sur place : −30 %. ⇒ ). The raid goes in even if sight is lost; empty hex: nothing destroyed; another unit there: −30%.
+). Si elle bouge en restant vue, l'attaque la suit ; si elle disparaît, l'attaque est annulée. ⇒ ). If it moves while still seen, the attack follows it; if it disappears, the attack is cancelled.
++2 s'il combat ce tour ⇒ +2 if it fights this turn
+s'il combat ce tour ⇒ if it fights this turn
+, 24e RI, 94e RI). Ouvrez la page qui vous concerne ⇒ , 24e RI, 94e RI). Open the page that concerns you
+, arrivée prévue ⇒ , expected arrival
+, capacité ⇒ , capacity
+, cliquez « Changer » puis recliquez ⇒ , click “Change” then click again
+, dans la barre du haut. ⇒ , in the top bar.
+, en Réserve. ⇒ , in Reserve.
+, par routes ou plaines non boisées. ⇒ , by roads or open plains.
+, pas de remontée de CAPOPS ⇒ , no CE recovery
+, pas du tour ⇒ , not from turn
+, remontée de CAPOPS divisée par deux ⇒ , CE recovery halved
+, risque d'évasion ⇒ , escape risk
+, écart ⇒ , gap
+- arrivée ⇒ - arrival
+. Cliquez un autre hexagone pour le déplacer, ou Échap pour lâcher le pion. ⇒ . Click another hex to move it, or Esc to drop the unit.
+. Cochez pour le jouer quand même. ⇒ . Tick to play it anyway.
+. Corrigez-les puis renvoyez-les. ⇒ . Fix them, then send them again.
+. Une sauvegarde de duel se rouvre sur l'appareil et le navigateur où elle a été jouée. ⇒ . A duel save reopens on the device and browser where it was played.
+. Utilisez « Enregistrer (fichier) » et transmettez le fichier à l'arbitre. ⇒ . Use “Save (file)” and send the file to the umpire.
+/100 (sans risque jusqu'à ⇒ /100 (safe up to
+/100, capacité ⇒ /100, capacity
+0/3 en cours ⇒ 0/3 in progress
+en cours ⇒ in progress
+1 tour ⇒ 1 turn
+: axe LOG non tracé. ⇒ : LOG route not drawn.
+axe LOG non tracé ⇒ LOG route not drawn
+pion(s) à placer : ⇒ unit(s) to place:
+hors de la zone à l'est de PL0 (PL0 vide au départ, hors fuseau ou mer interdits). ⇒ outside the zone east of PL0 (PL0 empty at start, outside sector or sea forbidden).
+7 hexagones (cible et sa couronne) ⇒ 7 hexes (target and its ring)
+19 hexagones (cible et 2 couronnes) ⇒ 19 hexes (target and 2 rings)
+: +2 au combat jusqu'au tour ⇒ : +2 in combat until turn
+: BSD-T fermée ⇒ : DSB-T closed
+: CAPOPS à 0 ⇒ : CE at 0
+: POW pris, prisonniers libérés ⇒ : POW camp taken, prisoners freed
+: aucune partie ouverte. ⇒ : no game open.
+: batterie ennemie neutralisée en ⇒ : enemy battery neutralized at
+: camp de prisonniers vide, personne ne s'évade ⇒ : prisoner camp empty, nobody escapes
+: ce navigateur n'est pas celui ⇒ : this browser is not the one
+: ce navigateur n'est plus relié à la partie. Revenez à l' ⇒ : this browser is no longer linked to the game. Go back to the
+: collez les nouveaux messages d'ordres. ⇒ : paste the new order messages.
+: composition invalide (il faut 3 + 1 ou 2 + 2 régiments). ⇒ : invalid composition (3 + 1 or 2 + 2 regiments needed).
+: deux pions de niveau bataillon ( ⇒ : two battalion-level units (
+: défense d'usure sans horaire pour atteindre la ligne finale. ⇒ : delaying defense without a time to reach the final line.
+: ennemi en ⇒ : enemy at
+: flux log +4 h jusqu'au tour ⇒ : log flow +4 h until turn
+: fortification de ⇒ : fortification of
+: fuseau hors du fuseau de la DIV ou en mer ( ⇒ : sector outside the DIV sector or at sea (
+: itinéraire ouvert en ⇒ : route opened at
+: l'emprise déborde du fuseau ( ⇒ : the footprint goes beyond the sector (
+: l'emprise sort du plateau. ⇒ : the footprint leaves the board.
+: la brigade ne saura pas où aller. ⇒ : the brigade will not know where to go.
+: la brigade tient sur place. ⇒ : the brigade holds in place.
+: la ligne finale doit être dans le fuseau. ⇒ : the final line must be inside the sector.
+: leurre électromagnétique en ⇒ : electromagnetic decoy at
+: ligne finale tenue à l'horaire, se replie sur ⇒ : final line held on time, falls back to
+: moral regonflé par l'évasion (+2) ? ⇒ : morale boosted by the escape (+2)?
+: non exécutée, jauge ⇒ : not executed, gauge
+: nouvel axe LOG de ⇒ : new LOG route for
+: nuit sans ravitaillement (axe coupé) ⇒ : night without resupply (route cut)
+: pas de chemin vers ⇒ : no path to
+: pas de fuseau, la brigade pourra aller où elle veut. ⇒ : no sector, the brigade may go anywhere.
+: prisonniers ? dé ⇒ : prisoners? roll
+: route créée en ⇒ : road built at
+: saisissez le code donné par celui qui a créé la partie. ⇒ : enter the code given by whoever created the game.
+: tirs d'artillerie sur une unité ennemie en ⇒ : artillery fire on an enemy unit at
+: valider quand même ? ⇒ : confirm anyway?
+: ÉVASION au camp de prisonniers ( ⇒ : ESCAPE at the prisoner camp (
+: à copier dans son fil ⇒ : to copy into their thread
+: évadés sur les axes LOG (+4 h) ? ⇒ : escapees on the LOG routes (+4 h)?
+: évasion au POW ( ⇒ : POW camp escape (
+: évasion au POW ? (jauge ⇒ : POW camp escape? (gauge
+: −10 % de CAPOPS (évadés) ⇒ : −10% CE (escapees)
+; sa position est ⇒ ; its position is
+cran(s) sur ⇒ step(s) out of
+cran(s) ⇒ step(s)
+crans ⇒ steps
+cran ⇒ step
+ALERTE : notre ⇒ ALERT: our
+ALERTE ⇒ ALERT
+Ajouter un pion (cliquer sur le plateau) ⇒ Add a unit (click on the board)
+Ajoutez au moins un pion et sa destination. ⇒ Add at least one unit and its destination.
+Annuler le tour ⇒ Undo the turn
+Appui du corps : déjà ⇒ Corps support: already
+Appuis et combats ⇒ Support and combat
+Après ce tour (aperçu) ⇒ After this turn (preview)
+Arrivée prévue : ⇒ Expected arrival:
+Attaque repoussée ⇒ Attack repulsed
+attaque repoussée ⇒ attack repulsed
+Attaque stoppée, pas de recul ⇒ Attack stopped, no retreat
+attaque stoppée, pas de recul ⇒ attack stopped, no retreat
+Aucun combat. ⇒ No combat.
+Aucun duel avec ce code. ⇒ No duel with this code.
+Aucun déploiement enregistré sur cet ordinateur. ⇒ No deployment saved on this computer.
+Aucun déploiement envoyé : ⇒ No deployment sent:
+Aucun ordre ⇒ No orders
+Aucun ordre pour l'instant. ⇒ No orders yet.
+Aucun ordre. ⇒ No orders.
+Aucun pion de ce type sur le plateau. ⇒ No unit of this type on the board.
+Aucun pion utilisable en ⇒ No usable unit at
+Aucun tour joué. ⇒ No turn played.
+Aucune action ne tombe ce tour. ⇒ No action falls due this turn.
+Aucune infraction aux règles. ⇒ No rule breaches.
+Aucune partie. Chargez les déploiements des deux camps, puis commencez. ⇒ No game. Load both sides' deployments, then start.
+Aucune unité ennemie identifiée sur cet hexagone : pas de tir à l'aveugle, la frappe sera perdue si rien n'y est. ⇒ No identified enemy unit on this hex: no blind fire, the strike will be wasted if nothing is there.
+Aucune unité placée. ⇒ No unit placed.
+Autre tour ⇒ Another turn
+Axe invalide : il doit partir de la BSD, arriver à l'hexagone arrière de la brigade, passer par des routes ou des plaines non boisées, sans ennemi connu ni franchissement sans pont. ⇒ Invalid route: it must start at the DSB, reach the brigade's rear hex, use roads or open plains, with no known enemy and no crossing without a bridge.
+BSD en bascule : axe coupé −3 ⇒ DSB relocating: route cut −3
+Bataillon de la B ZARR ⇒ RAB battalion
+Bloc ORDRES-JSON illisible : recopiez-le en entier, accolades comprises. ⇒ Unreadable ORDRES-JSON block: copy it again in full, braces included.
+Bloc ORDRES-JSON introuvable : collez tout le message d'ordres de la page joueur (version du 8 déc. ou plus récente). ⇒ ORDRES-JSON block not found: paste the whole order message from the player page (version of 8 Dec or later).
+Bloc illisible : copiez tout le bloc SYNCHRO, accolades comprises. ⇒ Unreadable block: copy the whole SYNCHRO block, braces included.
+Bombardement sur ⇒ Bombing on
+Brigade traversée ⇒ Brigade passed through
+Brigades : ⇒ Brigades:
+(dont ⇒ (including
+en renfort ⇒ as reinforcement
+Brouille les transmissions dans la zone jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie. ⇒ Jams communications in the zone until further orders: −1 strength for any brigade fighting with a hex in the zone, friend or foe.
+C'est l'état normal d'une batterie arrêtée. En mouvement, elle ne défend pas. ⇒ This is the normal state of a halted battery. While moving, it does not defend.
+CONTRÔLES : ⇒ CHECKS:
+Camp de prisonniers : ⇒ Prisoner camp:
+Sans risque jusqu'à ⇒ Safe up to
+(+40 par bataillon de B ZARR sur le POW) ; au-delà, 2 % d'évasion par cran au début de chaque tour. ⇒ (+40 per RAB battalion on the POW camp); beyond that, 2% escape per step at the start of each turn.
+Camp dessiné au-dessus ⇒ Side drawn on top
+Carte de l'Europe : choisissez le champ de bataille ⇒ Map of Europe: choose the battlefield
+Ce duel a déjà ses deux joueurs. ⇒ This duel already has its two players.

@@ -1,0 +1,223 @@
+# ===== Liste 3 =====
+Placez d'abord la brigade. ⇒ Place the brigade first.
+Placé en ⇒ Placed at
+Plateau de Tokmak : divisions et brigades imposées. 1re Division : 9e BIMa, 7e BB et 3-4 (US) BB. ⇒ Tokmak board: divisions and brigades are fixed. 1st Division: 9th Marine Bde, 7th Armd Bde and 3-4 (US) Armd Bde.
+Plateau de Tokmak : divisions et brigades imposées. 31e division mécanisée : 311e, 312e et 313e BM, 314e BB. ⇒ Tokmak board: divisions and brigades are fixed. 31st Mechanized Division: 311th, 312th and 313th Mech Bdes, 314th Armd Bde.
+Plateau en pleine hauteur ⇒ Full-height board
+Pont détruit en ⇒ Bridge destroyed at
+Ponts du Siret tenus par les Rouges : ⇒ Siret bridges held by Red:
+Portées : ⇒ Ranges:
+Pour envoyer vos ordres : ⇒ To send your orders:
+Prendre le déploiement de cet ordinateur ⇒ Take this computer's deployment
+Produire le renvoi ⇒ Produce the return
+Prut (les ponts du Siret) ⇒ Prut (the Siret bridges)
+Précisions : ⇒ Details:
+RID et RBD adoptent leur mission sans délai. ⇒ RID and RBD adopt their mission at once.
+ROEM sur ⇒ SIGINT on
+ROHUM sur ⇒ HUMINT on
+Raid aéro : il faut une unité ennemie repérée sur l'hexagone. ⇒ Air assault raid: a spotted enemy unit is needed on the hex.
+Raid héliporté ennemi sur notre camp de prisonniers. ⇒ Enemy heliborne raid on our prisoner camp.
+Raid héliporté ennemi sur ⇒ Enemy heliborne raid on
+Recherche du duel… ⇒ Looking for the duel…
+Refusé : ⇒ Refused:
+Rejoindre une partie ⇒ Join a game
+Rejoindre ⇒ Join
+Remplacée ⇒ Replaced
+Renvoyer ce message avec un motif ⇒ Return this message with a reason
+Reprendre une partie depuis un fichier de sauvegarde ⇒ Resume a game from a save file
+Reprendre une partie solo ou un duel enregistré (fichier de sauvegarde) ⇒ Resume a saved solo game or duel (save file)
+Reprise de la partie… ⇒ Resuming the game…
+Retirer du plateau (détruit) ⇒ Remove from the board (destroyed)
+Retirer du plateau ⇒ Remove from the board
+Retour au début du tour ⇒ Back to the start of the turn
+Revenir à l'écran 1 ⇒ Back to screen 1
+Revoir en fenêtre ⇒ View again in a window
+Règle ⇒ Rule
+Réessayer ⇒ Try again
+Régiments : affichés ⇒ Regiments: shown
+Régiments : masqués ⇒ Regiments: hidden
+Régiments : ⇒ Regiments:
+Résolution automatique impossible : ⇒ Automatic resolution impossible:
+SATCP de la ⇒ MANPADS of the
+SGRM transporté absent ⇒ Carried SRG missing
+SGRM transporté ⇒ Carried SRG
+SYNCHRO des deux camps (une seule page joueur pour les deux camps) ⇒ SYNCHRO for both sides (a single player page for both sides)
+Sa bulle de défense ⇒ Its defense bubble
+Saisissez le code donné par celui qui a créé la partie. ⇒ Enter the code given by whoever created the game.
+Sans connexion, la page fonctionne en copier-coller. ⇒ Without a connection, the page works by copy and paste.
+Sauvegarde locale impossible (mémoire pleine) : exportez la partie en fichier. ⇒ Local save impossible (storage full): export the game to a file.
+Se connecter ⇒ Sign in
+Secours : « Coller le compte rendu » reste disponible. ⇒ Fallback: “Paste the report” is still available.
+Survolez un hexagone ⇒ Hover over a hex
+Sébastopol ⇒ Sevastopol
+Taux à l'effet ( ⇒ Rate at effect (
+Terrains en couleur ⇒ Colored terrain
+cliquez pour terminer le tour et envoyer vos ordres ⇒ click to end the turn and send your orders
+nuit ⇒ night
+🌙 nuit ⇒ 🌙 night
+(nuit) ⇒ (night)
+Tour suivant ⇒ Next turn
+Tour validé : revenez aux ordres pour corriger le plateau. ⇒ Turn validated: go back to the orders to correct the board.
+Tout le plateau ⇒ Whole board
+Tout pion réduit (B ZARR : MEP 2 h) ⇒ Any small unit (RAB: PREP 2 h)
+Tracez la ligne finale de défense (en rouge) : cliquez les hexagones dans l'ordre. ⇒ Draw the final defense line (in red): click the hexes in order.
+Tracez la ligne finale de défense. ⇒ Draw the final defense line.
+Tracé automatique ⇒ Automatic route
+Tracé de l'axe LOG : cliquez les hexagones de la BSD jusqu'à la brigade. ⇒ LOG route plotting: click the hexes from the DSB to the brigade.
+Transfert au corps : jauge POW ramenée à ⇒ Transfer to corps: POW gauge brought back to
+Télécharger (.txt) ⇒ Download (.txt)
+Télécharger un fichier de sauvegarde de toute la partie solo ⇒ Download a save file of the whole solo game
+Télécharger un fichier pour reprendre ce duel plus tard ⇒ Download a file to resume this duel later
+Tête : ⇒ Head:
+Un SGRM ennemi a été repéré en ⇒ An enemy SRG was spotted at
+Un obstacle bloque ⇒ An obstacle blocks
+Une déception GE ennemie a été déjouée près de ⇒ An enemy EW deception was foiled near
+Une unité ennemie ( ⇒ An enemy unit (
+Unité hors de portée ( ⇒ Unit out of range (
+Unité visée ⇒ Target unit
+Valider la division ⇒ Confirm the division
+Visée : ⇒ Target:
+Voir l'autre camp (arbitre) ⇒ See the other side (umpire)
+Voir l'autre camp ⇒ See the other side
+Vous avez créé ce duel : votre page arbitre la partie. Gardez-la ouverte pendant les tours. ⇒ You created this duel: your page umpires the game. Keep it open during turns.
+Zone de regroupement ⇒ Assembly area
+Zones de déploiement ⇒ Deployment zones
+a fait des prisonniers ( ⇒ took prisoners (
+a tiré sur un moyen aérien ennemi près de ⇒ fired on an enemy air asset near
+a été détruit. ⇒ has been destroyed.
+actions du corps en cours ⇒ corps actions in progress
+affaibli par les évadés ? ⇒ weakened by the escapees?
+affichés ⇒ shown
+appliqué. ⇒ applied.
+appui du corps : déjà ⇒ corps support: already
+arrivé en ⇒ arrived at
+arrivé ⇒ arrived
+arrivée ⇒ arrival
+arrêté en ⇒ halted at
+attaqué : recul forcé ⇒ attacked: forced retreat
+attaqué par une brigade ennemie : recul forcé. ⇒ attacked by an enemy brigade: forced retreat.
+attaqué par ⇒ attacked by
+attaqué, recule ⇒ attacked, falls back
+attaquée en ⇒ attacked at
+au plus tôt (fin du délai de mise en place). ⇒ at the earliest (end of the preparation time).
+au plus tôt ⇒ at the earliest
+aucun chemin ⇒ no path
+aucun ennemi identifié sur l'hexagone : la frappe tombera sur ce qui s'y trouvera ⇒ no identified enemy on the hex: the strike will hit whatever is there
+aucun ennemi vu ici ⇒ no enemy seen here
+aucun émetteur ⇒ no emitter
+aucune action en attente ⇒ no pending action
+aucune défense sol-air dans la zone ⇒ no air defense in the zone
+aucune erreur ⇒ no errors
+aucune unité ennemie repérée sur l'hexagone ⇒ no enemy unit spotted on the hex
+aucune unité vue ⇒ no unit seen
+autour du pion ⇒ around the unit
+autre unité sur l'hexagone ⇒ other unit on the hex
+axe LOG coupé −3 ⇒ LOG route cut −3
+axe LOG coupé ⇒ LOG route cut
+axe coupé : pas de remontée ⇒ route cut: no recovery
+axe coupé : sans effet ⇒ route cut: no effect
+axe coupé ⇒ route cut
+axe de ⇒ route of
+axe proposé invalide : ancien axe gardé ⇒ proposed route invalid: old route kept
+nouvel axe LOG ⇒ new LOG route
+blindé à roues ⇒ wheeled armor
+blindé ⇒ armored
+blindée ⇒ armored
+boisé ⇒ wooded
+brigade motorisée ⇒ motorized brigade
+c'est sa zone de regroupement : arrivée en limite de zone, la brigade passe en Mouvement jusqu'à cet hexagone, puis en Réserve. ⇒ this is its assembly area: on reaching the zone limit, the brigade switches to Move up to this hex, then to Reserve.
+camp pris par ⇒ camp taken by
+camp surpeuplé ⇒ overcrowded camp
+=carte ⇒ card
+carte inconnue ( ⇒ unknown card (
+=ce tour ⇒ this turn
+ce tour ⇒ this turn
+changé(s)) ⇒ changed)
+choisie (brigades à composition fixe). Ouvrez la page qui vous concerne ⇒ chosen (brigades with fixed composition). Open the page that concerns you
+cible absente ou hors du plateau ⇒ target missing or off the board
+cliquez l'hexagone de tête ⇒ click the lead hex
+cliquez l'objectif ⇒ click the objective
+cliquez l'unité visée (elle clignote) ⇒ click the target unit (it flashes)
+cliquez la cible sur le plateau ⇒ click the target on the board
+cliquez le SGRM transporté ⇒ click the SRG to carry
+cliquez le pion qui agit (il clignote) ⇒ click the acting unit (it flashes)
+cliquez les hexagones de l'axe, de la BSD à la brigade ⇒ click the route hexes, from the DSB to the brigade
+cliquez sa destination ⇒ click its destination
+cliquez un pion à déplacer ⇒ click a unit to move
+contrôle impossible : ⇒ check impossible:
+correction(s) de l'arbitre appliquée(s) après la résolution (onglet Plateau). ⇒ umpire correction(s) applied after resolution (Board tab).
+coupé entre ⇒ cut between
+cran(s) au POW à l'arrivée, ⇒ step(s) at the POW camp on arrival,
+cran(s) de prisonniers arrivent au POW (jauge ⇒ step(s) of prisoners reach the POW camp (gauge
+cran(s) de prisonniers perdus (plus de camp) ⇒ step(s) of prisoners lost (no camp left)
+cran(s) de prisonniers évadés ⇒ step(s) of prisoners escaped
+cran(s) évadés, chaque effet à ⇒ step(s) escaped, each effect at
+cran(s). Coût : ⇒ step(s). Cost:
+de CAPOPS (Effort LOG) ⇒ CE (LOG surge)
+de CAPOPS. ⇒ CE.
+de CAPOPS ⇒ CE
+de l'ennemi. ⇒ to the enemy.
+de nouveau apte ⇒ fit again
+destination hors du fuseau de la DIV ou en mer ⇒ destination outside the DIV sector or at sea
+début de l'EMD trop tôt : ⇒ mission start too early:
+découvert ? ⇒ discovered?
+découvert et détruit si dé ≥ 6 ou 0 (50 %) ⇒ discovered and destroyed if roll ≥ 6 or 0 (50%)
+découvert par un pion ennemi ⇒ discovered by an enemy unit
+découvert par ⇒ discovered by
+défense ferme : pas de recul, +3 % de pertes ⇒ positional defense: no retreat, +3% losses
+déjà jouée (une fois par partie) ⇒ already played (once per game)
+déjà neutralisé ⇒ already neutralized
+déjà ⇒ already
+délai dépassé ⇒ deadline passed
+départ manqué ⇒ failed departure
+déposé en ⇒ dropped at
+détruit ⇒ destroyed
+détruite ⇒ destroyed
+détruit ( ⇒ destroyed (
+ennemi +2 au combat jusqu'au tour ⇒ enemy +2 in combat until turn
+enregistré. Tour ⇒ saved. Turn
+envoyés à l'arbitre. ⇒ sent to the umpire.
+=envoyés. ⇒ sent.
+est détruit ⇒ is destroyed
+est entièrement à l'ouest de PL2 : victoire rouge ( ⇒ is entirely west of PL2: Red victory (
+est fermée. ⇒ is closed.
+est neutralisé ⇒ is neutralized
+estimés). ⇒ estimated).
+et rejoignez-la avec son code, ou ouvrez sa sauvegarde. ⇒ and join it with its code, or open its save.
+et sa couronne jusqu'à nouvel ordre ⇒ and its ring until further orders
+et sa couronne ⇒ and its ring
+fait des prisonniers ? ⇒ takes prisoners?
+flanc ou revers +2 ⇒ flank or rear +2
+flux log +4 h jusqu'au tour ⇒ log flow +4 h until turn
+flux log trop long : pas de remontée ⇒ log flow too long: no recovery
+flux log ⇒ log flow
+forêt ⇒ forest
+franchit le ⇒ crosses the
+génie ⇒ engineers
+h de route) ⇒ h on the road)
+hex. du pion ⇒ hexes from the unit
+hexagone(s) de PL0, il en faut ⇒ hex(es) of PL0, needed:
+hexagone(s) du Prut, il en faut ⇒ Prut hex(es), needed:
+hors de la zone ⇒ outside the zone
+hors de portée ( ⇒ out of range (
+hors du fuseau. ⇒ outside the sector.
+héliportage manqué ⇒ failed heliborne insertion
+héliporté de ⇒ heliborne from
+impossible pendant la Bascule BSD ⇒ impossible during DSB relocation
+intercepté devant ⇒ intercepted in front of
+introuvable ou inaccessible. ⇒ not found or unreachable.
+itinéraire rétabli en ⇒ route restored at
+jusqu'au tour ⇒ until turn
+la brigade a déjà employé son temps de progression ce tour ⇒ the brigade has already used its advance time this turn
+la brigade attend en place un nouvel ordre. ⇒ the brigade waits in place for a new order.
+la brigade avance jusqu'à cet hexagone et attaque toute unité ennemie rencontrée en chemin. ⇒ the brigade advances to this hex and attacks any enemy unit met on the way.
+la brigade avance jusqu'à cet hexagone et s'arrête devant toute unité ennemie en défense, en mouvement ou en attaque. Elle n'attaque jamais : elle révèle. ⇒ the brigade advances to this hex and stops in front of any enemy unit defending, moving or attacking. It never attacks: it reveals.
+la brigade avance jusqu'à cet hexagone, attaque et cherche à contourner les unités rencontrées. ⇒ the brigade advances to this hex, attacks and tries to bypass the units it meets.
+la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. ⇒ the brigade advances slowly to this hex, with a bonus against positional defense.
+la brigade avance vite jusqu'à cet hexagone et attaque tout ce qu'elle trouve sur son chemin ou à côté. ⇒ the brigade advances fast to this hex and attacks everything it finds on or next to its path.
+la brigade fonce jusqu'à cet hexagone et n'y attaque que ce qui s'y trouve. En route, elle ne combat que si on l'attaque. ⇒ the brigade dashes to this hex and attacks only what is there. On the way, it fights only if attacked.
+la brigade roule jusqu'à cet hexagone. Elle contourne ou s'arrête devant une unité ennemie immobile. ⇒ the brigade drives to this hex. It bypasses or stops in front of a stationary enemy unit.
+la brigade surveille et freine sur place. ⇒ the brigade watches and delays in place.
+la brigade tient sur place. ⇒ the brigade holds in place.
+la connexion anonyme n'est pas activée dans Firebase (Authentication > Sign-in method > Anonyme). ⇒ anonymous sign-in is not enabled in Firebase (Authentication > Sign-in method > Anonymous).
+la progression est lente, le terrain est ⇒ progress is slow, the terrain is

@@ -1,0 +1,230 @@
+# ===== Liste 4 =====
+lecture refusée ⇒ read refused
+leurre posé en ⇒ decoy laid at
+leurre éventé ⇒ decoy exposed
+ligne atteinte à ⇒ line reached at
+masqués ⇒ hidden
+mission Défense ferme depuis ⇒ Positional defense mission since
+moral (évasion chez l'ennemi) +2 ⇒ morale (escape on the enemy side) +2
+motorisé ⇒ motorized
+mécanisé ⇒ mechanized
+n'arrive pas à l'hexagone arrière de la brigade ( ⇒ does not reach the brigade's rear hex (
+n'est pas neutralisé : le REMEC ne servira à rien ⇒ is not neutralized: the refit will be useless
+n'est pas traversé par un cours d'eau. ⇒ is not crossed by a river.
+ne part pas d'un hexagone de la BSD. ⇒ does not start from a DSB hex.
+ne peut pas jouer cette carte ⇒ cannot play this card
+ne peut pas reculer : −3 % de plus ⇒ cannot fall back: −3% more
+neutralisé ( ⇒ neutralized (
+neutralisé en ⇒ neutralized at
+neutralisé par les évadés ? ⇒ neutralized by the escapees?
+neutralisé ⇒ neutralized
+neutralisée ⇒ neutralized
+non envoyés : confirmer ? ⇒ not sent: confirm?
+non exécutée : jauge vide ⇒ not executed: empty gauge
+non exécutée : pion hors de combat ⇒ not executed: unit out of action
+non exécutée ⇒ not executed
+non placé ⇒ not placed
+non tracé. ⇒ not drawn.
+objectif hors du fuseau ⇒ objective outside the sector
+obstacle levé en ⇒ obstacle cleared at
+ordres à revoir ⇒ orders to review
+ouvrir la page arbitre ⇒ open the umpire page
+ouvrir la page joueur ⇒ open the player page
+page de mise en place ⇒ setup page
+pas d'objectif ⇒ no objective
+pas de code libre ⇒ no free code
+pas de cours d'eau en ⇒ no river at
+pas de pont en ⇒ no bridge at
+peignez le fuseau ⇒ paint the sector
+pion fortifié touché si dé ≥ 6 ou 0 (50 %) ⇒ fortified unit hit if roll ≥ 6 or 0 (50%)
+pion non neutralisé ⇒ unit not neutralized
+pont de Pașcani ⇒ Pașcani bridge
+pont de Roman ⇒ Roman bridge
+pont nord de Roman ⇒ Roman north bridge
+pont de ⇒ bridge at
+pont détruit ⇒ bridge destroyed
+position(s) ennemie(s) mise(s) à jour sur la carte. ⇒ enemy position(s) updated on the map.
+prisonniers transférés au corps : jauge POW ⇒ prisoners transferred to corps: POW gauge
+prisonniers évadés ⇒ escaped prisoners
+prisonniers en route ⇒ prisoners en route
+protégé par la fortification (dé ⇒ protected by the fortification (roll
+raid aéro ennemi ⇒ enemy air assault raid
+rayon de ⇒ radius of
+regroupée en ⇒ regrouped at
+remontée divisée par deux ⇒ recovery halved
+remplacé par un ordre suivant au même pion ⇒ replaced by a later order to the same unit
+remplacée par le nouvel ordre ⇒ replaced by the new order
+renvoyés par l'arbitre : corrigez-les et renvoyez-les. ⇒ returned by the umpire: fix them and send them again.
+renvoyés par l'arbitre : ⇒ returned by the umpire:
+repéré ⇒ spotted
+=reçus. ⇒ received.
+rien dans la zone ⇒ nothing in the zone
+rien à détruire en ⇒ nothing to destroy at
+réussite ⇒ success
+révélé ⇒ revealed
+sans ligne finale de défense. ⇒ without a final defense line.
+sans objet ⇒ not applicable
+sans pont en ⇒ without a bridge at
+se chevauchent (−2 % de CAPOPS par tour sans Recueil). ⇒ overlap (−2% CE per turn without Passage of lines).
+se chevauchent sans Recueil : −2 % chacune. ⇒ overlap without Passage of lines: −2% each.
+si réussite, ⇒ if success,
+si échec. ⇒ if failure.
+si échec ⇒ if failure
+Si échec ⇒ If failure
+sous les tirs d'artillerie ennemie : − ⇒ under enemy artillery fire: −
+sous les tirs d'artillerie ennemie ⇒ under enemy artillery fire
+subit une contre-batterie ennemie : −5 %. ⇒ suffers enemy counter-battery fire: −5%.
+sur un hexagone occupé par ⇒ on a hex occupied by
+sur une artillerie ennemie en ⇒ on an enemy artillery unit at
+taux 0 % ou moins : échec certain ⇒ rate 0% or less: certain failure
+taux 100 % : sans jet ⇒ rate 100%: no roll
+tir de ⇒ fire from
+tirs CAESAR ⇒ CAESAR fire
+tire sur ⇒ fires on
+touché (sans effet chiffré) ⇒ hit (no quantified effect)
+touché ⇒ hit
+tour(s) joué(s). Graine des dés : ⇒ turn(s) played. Dice seed:
+tracez la ligne finale ⇒ draw the final line
+=tête ⇒ head
+une unité ennemie en ⇒ an enemy unit at
+=unité ennemie ⇒ enemy unit
+unité hors de portée ( ⇒ unit out of range (
+unité visée : ⇒ target unit:
+unité visée absente ⇒ target unit missing
+unité(s) vue(s) ⇒ unit(s) seen
+unité(s) ⇒ unit(s)
+usée (< 30 %) : plus de mission offensive ⇒ worn out (< 30%): no more offensive missions
+vallonné ⇒ hilly
+=visée : ⇒ target:
+| Plateau de Tokmak | Tour 0 ⇒ | Tokmak board | Turn 0
+| Plateau du Prut | Tour 0 ⇒ | Prut board | Turn 0
+· 2 + 2 = blindée ⇒ · 2 + 2 = armored
+· PL0 à ⇒ · PL0 at
+· Prut à ⇒ · Prut at
+· déploiement conforme ⇒ · valid deployment
+· ordres envoyés (cliquez pour revoir le message) ⇒ · orders sent (click to see the message again)
+· zone grisée hors d'atteinte ⇒ · greyed area out of reach
+· aucune partie ⇒ · no game
+». En attente du message corrigé. ⇒ ”. Waiting for the corrected message.
+À corriger et renvoyer ⇒ To fix and send again
+=Éc. ⇒ L.O.
+Écartée ⇒ Left out
+=État ⇒ Status
+État-major ⇒ Staff
+Écoute GE autour de ⇒ EW intercept around
+Évasion au camp de prisonniers ( ⇒ Escape at the prisoner camp (
+à corriger. Motif : ⇒ to fix. Reason:
+à l'est de PL0 ⇒ east of PL0
+à l'est du Prut ⇒ east of the Prut
+à l'ouest de PL0 ⇒ west of PL0
+à l'ouest du Prut ⇒ west of the Prut
+échec ⇒ failure
+échec certain ⇒ certain failure
+émetteur(s) localisé(s) ⇒ emitter(s) located
+émetteur(s) ⇒ emitter(s)
+évasion de tout le camp ( ⇒ the whole camp escapes (
+— Camp de prisonniers — ⇒ — Prisoner camp —
+— Manœuvre des brigades — ⇒ — Brigade maneuver —
+— non exécutée : jauge ⇒ — not executed: gauge
+— non exécutée : ⇒ — not executed:
+↺ Rétablir les dés tirés ( ⇒ ↺ Restore the rolled dice (
+② Action : choisissez une carte dans la liste à gauche ⇒ ② Action: choose a card from the list on the left
+③ Prêt : « Ajouter l'ordre » à gauche ⇒ ③ Ready: “Add the order” on the left
+③ À compléter à gauche : ⇒ ③ To complete on the left:
+③ Cible ⇒ ③ Target
+Ajouter l'ordre ⇒ Add the order
+# ===== Comptes rendus =====
+COMPTE RENDU BLEU ⇒ BLUE REPORT
+COMPTE RENDU ROUGE ⇒ RED REPORT
+COMPTE RENDU ⇒ REPORT
+Action ennemie : ⇒ Enemy action:
+Action ennemie ⇒ Enemy action
+Combats et tirs ⇒ Combat and fire
+Jauges ⇒ Gauges
+=Mouvements ⇒ Movements
+dé ⇒ roll
+réussie ⇒ succeeded
+échouée ⇒ failed
+réussite ⇒ success
+échec ⇒ failure
+sur ⇒ on
+reste ⇒ left
+jauge ⇒ gauge
+vide ⇒ empty
+rien vu ⇒ nothing seen
+rien entendu ⇒ nothing heard
+rien de visible (forêt, fortifications ou zone vide) ⇒ nothing visible (forest, fortifications or empty zone)
+unité(s) suspecte(s) ⇒ suspect unit(s)
+rien en ⇒ nothing at
+frappe perdue ⇒ strike wasted
+rien ⇒ nothing
+appuie ⇒ supports
+jusqu'à nouvel ordre ⇒ until further orders
+et prend le contact ⇒ and makes contact
+: objectif atteint ⇒ : objective reached
+objectif atteint ⇒ objective reached
+progresse de ⇒ advances from
+en route ⇒ en route
+route ⇒ road
+itinéraire ⇒ route
+pont ⇒ bridge
+au combat ⇒ in combat
+tirs d'artillerie sur une unité ennemie en ⇒ artillery fire on an enemy unit at
+combat victorieux ⇒ victorious combat
+combat victorieux, mais ⇒ victorious combat, but
+Ils arriveront au camp de prisonniers vers ⇒ They will reach the prisoner camp around
+attaque une unité ennemie en ⇒ attacks an enemy unit at
+rencontre une unité ennemie en ⇒ meets an enemy unit at
+Pertes : ⇒ Losses:
+peuvent se traverser ⇒ may pass through each other
+nouvel axe LOG ⇒ new LOG route
+PC ou unité(s) localisé(s) ⇒ CP(s) or unit(s) located
+sa position est révélée de l'ennemi ⇒ its position is revealed to the enemy
+sa position est approximativement connue de l'ennemi ⇒ its position is roughly known to the enemy
+révélée de l'ennemi ⇒ revealed to the enemy
+approximativement connue de l'ennemi ⇒ roughly known to the enemy
+se replie vers ⇒ falls back toward
+, en Réserve ⇒ , in Reserve
+BSD en bascule, pas de ravitaillement. ⇒ DSB relocating, no resupply.
+BSD en bascule ⇒ DSB relocating
+pas de ravitaillement ⇒ no resupply
+de nouveau apte ⇒ fit again
+déposé en ⇒ dropped at
+le moral de nos unités est au plus haut ⇒ our units' morale is sky-high
+prisonniers transférés au corps ⇒ prisoners transferred to corps
+Des prisonniers arrivent au camp ⇒ Prisoners reach the camp
+capacité ⇒ capacity
+sans risque jusqu'à ⇒ safe up to
+Évasion au camp de prisonniers ⇒ Escape at the prisoner camp
+FIN DE PARTIE ⇒ GAME OVER
+la progression est lente, le terrain est vallonné ⇒ progress is slow, the terrain is hilly
+la progression est lente, le terrain est boisé ⇒ progress is slow, the terrain is wooded
+la progression est lente, le terrain est montagneux ⇒ progress is slow, the terrain is mountainous
+la progression est lente, le terrain est urbain ⇒ progress is slow, the terrain is urban
+en Réserve ⇒ in Reserve
+en Attaque ⇒ in Attack
+en Défense ferme ⇒ in Positional defense
+en Défense d'usure ⇒ in Delaying defense
+en Défense de zone ⇒ in Area defense
+en Percée ⇒ in Breakthrough
+en Conquête de zone ⇒ in Area seizure
+en Contrôle de zone ⇒ in Area control
+en Mouvement ⇒ in Move
+en Surveillance ⇒ in Overwatch
+leurre posé ⇒ decoy laid
+# ===== Terrain (infobulles d'hexagones) =====
+plaine boisée ⇒ wooded plain
+colline boisée ⇒ wooded hill
+montagne boisée ⇒ wooded mountain
+plaine ⇒ plain
+colline ⇒ hill
+montagne ⇒ mountain
+ville ⇒ town
+=mer ⇒ sea
+fleuve ⇒ river
+rivière ⇒ river
+cours d'eau ⇒ river
+aucun franchissement du Siret ⇒ no Siret crossing
+remontée ⇒ recovery
+aucun ⇒ no
+aucune ⇒ no

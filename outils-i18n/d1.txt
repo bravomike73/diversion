@@ -1,0 +1,220 @@
+# ===== Glossaire : sigles et mots isolés =====
+GE ⇒ EW
+PC ⇒ CP
+LRU ⇒ MLRS
+SATCP ⇒ MANPADS
+SAMP ⇒ SAM
+ROEM ⇒ SIGINT
+ROHUM ⇒ HUMINT
+AAE ⇒ AF
+ALAT ⇒ AVN
+BSD ⇒ DSB
+BSD-T ⇒ DSB-T
+B ZARR ⇒ RAB
+MEP ⇒ PREP
+EMD ⇒ start
+ENI ⇒ ENY
+ODB ⇒ ORBAT
+EODIV ⇒ DIV assets
+GAM ⇒ AMG
+CAPOPS ⇒ CE
+DF ⇒ PD
+EM ⇒ HQ
+SGRM ⇒ SRG
+=DU ⇒ FROM
+=Bleu ⇒ Blue
+=Rouge ⇒ Red
+=Bleus ⇒ Blue
+=Rouges ⇒ Red
+=Arbitre ⇒ Umpire
+=Carte ⇒ Card
+Tour ⇒ Turn
+=Duel ⇒ Duel
+=Solo ⇒ Solo
+=Division ⇒ Division
+=Division : ⇒ Division:
+=Plateau ⇒ Board
+=Partie ⇒ Game
+=Unités ⇒ Units
+=Ordres ⇒ Orders
+=Journal ⇒ Log
+=Historique ⇒ History
+=Zones ⇒ Zones
+=Brigades ⇒ Brigades
+Disponible ⇒ Available
+Détruit ⇒ Destroyed
+Neutralisé ⇒ Neutralized
+Écarté ⇒ Left out
+=version ⇒ version
+=ici commence l'écran 2 (choix du camp) ⇒ screen 2 starts here (side selection)
+=ème ⇒ th
+=ère ⇒ st
+=Wargame ⇒ Wargame
+=X ⇒ X
+=I ⇒ I
+=II ⇒ II
+=XX ⇒ XX
+=XXX ⇒ XXX
+=Contrôles ⇒ Checks
+Réserve ⇒ Reserve
+=Aucune ⇒ None
+=Portée ⇒ Range
+Génie ⇒ Engineers
+=Brigade ⇒ Brigade
+Blindée ⇒ Armored
+Motorisée ⇒ Motorized
+Mécanisée ⇒ Mechanized
+motorisée ⇒ motorized
+mécanisée ⇒ mechanized
+=non chargé ⇒ not loaded
+=à placer ⇒ to place
+=Action : ⇒ Action:
+=Mission : ⇒ Mission:
+Défense ⇒ Defense
+Percée ⇒ Breakthrough
+=DEF ⇒ DEF
+=FORT ⇒ FORT
+=Pion choisi ⇒ Selected unit
+Réussite ⇒ Success
+=Ordre en préparation ⇒ Order in preparation
+=Tour en cours ⇒ Current turn
+=Ennemis repérés ⇒ Spotted enemies
+=Effet de la carte ⇒ Card effect
+=Contre le général virtuel ⇒ Against the virtual general
+# ===== Unités : mots des noms =====
+(infanterie) ⇒ (infantry)
+(cavalerie) ⇒ (cavalry)
+(chars) ⇒ (tanks)
+(artillerie) ⇒ (artillery)
+(génie) ⇒ (engineers)
+(blindée) ⇒ (armored)
+(motorisée) ⇒ (motorized)
+(mécanisée) ⇒ (mechanized)
+(Motorisée ou blindée) : ⇒ (Motorized or armored):
+(Mécanisée ou blindée) : ⇒ (Mechanized or armored):
+Motorisée ou blindée ⇒ Motorized or armored
+Mécanisée ou blindée ⇒ Mechanized or armored
+(renfort) ⇒ (reinforcement)
+1re Division ⇒ 1st Division
+1ère Division ⇒ 1st Division
+3e Division ⇒ 3rd Division
+3ème Division ⇒ 3rd Division
+EM 1re DIV ⇒ HQ 1st DIV
+EM 3e DIV ⇒ HQ 3rd DIV
+EM 2e DIV G ⇒ HQ 2nd G DIV
+EM 31e DIV ⇒ HQ 31st DIV
+2e Division de la Garde « Tamanskaïa » ⇒ 2nd Guards Division “Tamanskaya”
+2e DIV de la Garde « Tamanskaïa » ⇒ 2nd Guards DIV “Tamanskaya”
+42e Division de la Garde « Evpatoria » ⇒ 42nd Guards Division “Evpatoria”
+42e DIV de la Garde « Evpatoria » ⇒ 42nd Guards DIV “Evpatoria”
+Division de la Garde ⇒ Guards Division
+Insigne de la 1re Division ⇒ 1st Division insignia
+Insigne de la 2e Division de la Garde ⇒ 2nd Guards Division insignia
+Insigne de la 3e Division ⇒ 3rd Division insignia
+Insigne de la 42e Division de la Garde ⇒ 42nd Guards Division insignia
+« Tamanskaïa » ⇒ “Tamanskaya”
+« Evpatoria » ⇒ “Evpatoria”
+1er RFMG « Sébastopol » ⇒ 1st GMRR “Sevastopol”
+15e RFMG « Chavlinski » ⇒ 15th GMRR “Shavlinsky”
+136e brigade de fusiliers motorisés de la Garde « Ouman-Berlin » (renfort) ⇒ 136th Guards Motor Rifle Brigade “Uman-Berlin” (reinforcement)
+1er régiment de chars de la Garde ⇒ 1st Guards Tank Regiment
+27e brigade d'infanterie de montagne ⇒ 27th Mountain Infantry Brigade
+291e régiment de fusiliers motorisés de la Garde ⇒ 291st Guards Motor Rifle Regiment
+70e régiment de fusiliers motorisés de la Garde ⇒ 70th Guards Motor Rifle Regiment
+71e régiment de fusiliers motorisés de la Garde ⇒ 71st Guards Motor Rifle Regiment
+régiment de fusiliers motorisés de la Garde ⇒ Guards Motor Rifle Regiment
+brigade de fusiliers motorisés de la Garde ⇒ Guards Motor Rifle Brigade
+2e brigade blindée ⇒ 2nd Armored Brigade
+7e brigade blindée ⇒ 7th Armored Brigade
+314e brigade blindée ⇒ 314th Armored Brigade
+311e brigade mécanisée ⇒ 311th Mechanized Brigade
+312e brigade mécanisée ⇒ 312th Mechanized Brigade
+313e brigade mécanisée ⇒ 313th Mechanized Brigade
+6e brigade légère blindée ⇒ 6th Light Armored Brigade
+9e brigade d'infanterie de marine ⇒ 9th Marine Infantry Brigade
+11e brigade parachutiste ⇒ 11th Parachute Brigade
+3-4 (US) brigade blindée « Iron Brigade » ⇒ 3-4 (US) Armored Brigade “Iron Brigade”
+brigade blindée ⇒ armored brigade
+brigade mécanisée ⇒ mechanized brigade
+brigade motorisée ⇒ motorized brigade
+Brigade motorisée ⇒ Motorized brigade
+Brigade mécanisée ⇒ Mechanized brigade
+Brigade blindée ⇒ Armored brigade
+31e division mécanisée : 311e, 312e et 313e BM, 314e BB. ⇒ 31st Mechanized Division: 311th, 312th and 313th Mech Bdes, 314th Armd Bde.
+31e division mécanisée baïkolandaise : 311e, 312e, 313e BM et 314e BB. ⇒ 31st Baikolandian Mechanized Division: 311th, 312th, 313th Mech Bdes and 314th Armd Bde.
+1re Division : 9e BIMa, 7e BB et 3-4 (US) BB, toutes blindées. ODB figé (exercice Achille). ⇒ 1st Division: 9th Marine Bde, 7th Armd Bde and 3-4 (US) Armd Bde, all armored. Fixed ORBAT (exercise Achilles).
+1re Division : 9e BIMa, 7e BB et 3-4 (US) BB. ⇒ 1st Division: 9th Marine Bde, 7th Armd Bde and 3-4 (US) Armd Bde.
+Plateau de Tokmak : divisions et brigades imposées. ⇒ Tokmak board: divisions and brigades are fixed.
+Appuis organiques : ⇒ Organic support:
+Bataillon de B ZARR ⇒ RAB battalion
+Bataillon de la B ZARR ⇒ RAB battalion
+Bataillon de chars autonome (RBD) ⇒ Independent tank battalion (RBD)
+Batterie SATCP ou SAMP ⇒ MANPADS or SAM battery
+Batterie LRU ⇒ MLRS battery
+Batterie SATCP ⇒ MANPADS battery
+Guerre électronique ⇒ Electronic warfare
+Génie divisionnaire ⇒ Divisional engineers
+Unité drone ⇒ Drone unit
+Camp de prisonniers ⇒ Prisoner camp
+PC de division ⇒ Division CP
+Régiment blindé de reconnaissance ⇒ Armored reconnaissance regiment
+Régiment d'infanterie divisionnaire ⇒ Divisional infantry regiment
+Armée de terre française ⇒ French Army
+Armée de Terre ⇒ French Army
+Armée de terre ⇒ French Army
+Forces terrestres russes ⇒ Russian Ground Forces
+Forces Armées Russes ⇒ Russian Armed Forces
+3 inf. + 1 cav. = motorisée · 2 + 2 = blindée ⇒ 3 inf. + 1 cav. = motorized · 2 + 2 = armored
+3 inf. + 1 chars = mécanisée · 2 + 2 = blindée ⇒ 3 inf. + 1 tank = mechanized · 2 + 2 = armored
+# ===== Missions =====
+Défense ferme ⇒ Positional defense
+Défense d'usure ⇒ Delaying defense
+Défense de zone ⇒ Area defense
+Conquête de zone ⇒ Area seizure
+Contrôle de zone ⇒ Area control
+Attaque ⇒ Attack
+défense ferme ⇒ positional defense
+défense d'usure ⇒ delaying defense
+# ===== Cartes =====
+Appui LRU ⇒ MLRS support
+Appui Tornado-S ⇒ Tornado-S support
+Bascule BSD ⇒ DSB relocation
+Bascule de PC ⇒ CP relocation
+Bombardement ⇒ Bombing
+Brouillage GE ⇒ EW jamming
+Construction de pont ⇒ Bridge building
+Contre-batterie ⇒ Counter-battery
+Création de route ⇒ Road building
+Déception GE ⇒ EW deception
+Destruction de pont ⇒ Bridge demolition
+Écoute GE ⇒ EW intercept
+Effort LOG ⇒ LOG surge
+Engagement GAM ⇒ AMG engagement
+Fortification ⇒ Fortification
+Franchissement ⇒ River crossing
+Frappe AAE ⇒ Air strike
+Frappe drone ⇒ Drone strike
+Frappe en profondeur ⇒ Deep strike
+Héliportage ⇒ Heliborne insertion
+Obstacle ⇒ Obstacle
+Ordre à la B ZARR ⇒ RAB order
+Ordre aux EODIV ⇒ DIV assets order
+Ouverture d'itinéraire ⇒ Route clearance
+Raid aéro ⇒ Air assault raid
+Reconnaissance drone ⇒ Drone recon
+Recueil ⇒ Passage of lines
+Renseignement aérien ⇒ Air reconnaissance
+Renseignement SAT ⇒ Satellite imagery
+Tracé d'axe logistique ⇒ Supply route plotting
+Transfert au corps ⇒ Transfer to corps
+Mouvement ⇒ Move
+Surveillance ⇒ Overwatch
+# ===== Familles et jauges =====
+Mouvements ⇒ Movement
+Frappes ⇒ Strikes
+Renseignement ⇒ Intelligence
+Logistique ⇒ Logistics
+Combat ⇒ Combat
+Appui du corps ⇒ Corps support
+Appui du corps (AAE, satellite) ⇒ Corps support (AF, satellite)
+Drones ⇒ Drones
