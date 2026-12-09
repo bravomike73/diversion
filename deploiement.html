@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DIV.version : déploiement du tour 0 (plateau de Tokmak)</title>
-<script src="i18n-en.js?v=202612091600"></script>
+<script src="i18n-en.js?v=202612091700"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -15,6 +15,7 @@
   .camp-btn { padding: 3px 12px; border: 2px solid #fff; border-radius: 4px; background: transparent; color: #fff; cursor: pointer; font-weight: 700; }
   .camp-btn.actif.bleu { background: #2a5db0; }
   .camp-btn.actif.rouge { background: #c62828; }
+  .camp-btn[data-camp] { display: none; }   /* 9 déc. : un joueur ne change pas de camp (div-reseau.js choisit le camp) */
   #corps { display: flex; height: calc(100vh - 38px); }
   #panneau { width: 340px; min-width: 340px; overflow-y: auto; background: #f7f7f3; border-right: 1px solid #bbb; padding: 8px; }
   #cartecadre { flex: 1; overflow: auto; position: relative; }
@@ -89,7 +90,7 @@
     <div class="titre">Unités</div>
     <label><input type="checkbox" id="o-fuseaux" checked> Fuseaux des brigades</label>
     <label><input type="checkbox" id="o-axes" checked> Axes LOG</label>
-    <label><input type="checkbox" id="o-autre"> Voir l'autre camp</label>
+    <label style="display:none"><input type="checkbox" id="o-autre"> Voir l'autre camp</label>
   </div></div>
   <span class="zoom-btns"><button id="z-moins" title="Dézoomer">−</button><button id="z-plus" title="Zoomer">+</button><button id="z-ajuster" title="Plateau en pleine hauteur">Ajuster</button></span>
   <span id="info">Survolez un hexagone</span>
@@ -675,7 +676,8 @@ function panneauListe() {
     }
   }
   const el = document.getElementById('liste'); el.innerHTML = s;
-  el.querySelectorAll('.ligne').forEach(d => d.onclick = () => { choisi = { camp: camp(), id: d.dataset.id }; mode = null; tout(); });
+  el.querySelectorAll('.ligne').forEach(d => d.onclick = () => { choisi = { camp: camp(), id: d.dataset.id }; mode = null; tout();
+    const p = etat[camp()].pions[d.dataset.id]; if (p && p.hex) { const [x, y] = ctr(p.hex); VUE.x = x - vueW() / 2; VUE.y = y - VUE.h / 2; appliquerVue(); } });   // 9 déc. : la vue se centre sur le pion
 }
 
 function panneauPion() {
@@ -920,6 +922,7 @@ document.querySelectorAll('.camp-btn').forEach(b => b.onclick = () => { etat.cam
 /* Menu « Afficher » : réglages gardés d'une séance à l'autre */
 const CLE_AFF = 'aigles-affichage-deploiement-tokmak-v1', AFF_IDS = ['o-lim', 'o-zone', 'o-num', 'o-ter', 'o-fuseaux', 'o-axes', 'o-autre'];
 { const a = JSON.parse(localStorage.getItem(CLE_AFF) || '{}'); for (const id of AFF_IDS) if (id in a) document.getElementById(id).checked = a[id]; }
+document.getElementById('o-autre').checked = false;
 const sauverAff = () => localStorage.setItem(CLE_AFF, JSON.stringify(Object.fromEntries(AFF_IDS.map(id => [id, document.getElementById(id).checked]))));
 document.getElementById('b-aff').onclick = e => { e.stopPropagation(); document.getElementById('menu-aff').classList.toggle('ouvert'); };
 document.getElementById('menu-aff').onclick = e => e.stopPropagation();

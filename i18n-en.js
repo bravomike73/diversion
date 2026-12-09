@@ -1358,6 +1358,13 @@ Pertes ⇒ Losses
 tirs 2S19 ⇒ 2S19 fire
 tirs de mortier ⇒ mortar fire
 pas de recul ⇒ no retreat
+GAM en déplacement ⇒ AMG on the move
+Anciennes positions ENI ⇒ Old enemy positions
+non exécutée, le GAM est en déplacement. ⇒ not executed, the AMG is on the move.
+le drone se rapproche du front ⇒ the drone moves closer to the front
+la batterie a tiré, sa position en ⇒ the battery fired, its position at
+est révélée à l'ennemi. ⇒ is revealed to the enemy.
+Une batterie LRU ennemie a tiré en appui d'une brigade : position repérée en ⇒ An enemy MLRS battery fired in support of a brigade: position spotted at
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
@@ -1378,6 +1385,7 @@ window.I18N_EN_REGLES = [
   [/\bMouvement : reste en (\d{4}), au contact\./g, 'Move: holding at $1, in contact.'],
   [/, au camp vers /g, ', at the camp around '],
   [/\bde pertes\)/g, 'losses)'],
+  [/\bAppui LRU de (.+?) \(\+2\) : /g, 'MLRS support from $1 (+2): '],
   [/\bil y a (\d+) h\b/g, '$1 h ago'],
   [/\b(\d+) h de route\)/g, '$1 h on the road)'],
 ];

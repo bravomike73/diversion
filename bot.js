@@ -160,6 +160,36 @@
       const usee = mesBrig.slice().sort((a, b2) => (S.camps[c].pions[a].cap ?? 100) - (S.camps[c].pions[b2].cap ?? 100))[0];
       const POI = vus.length ? vus.map(k => k.hex) : c === 'rouge' ? BUTS.map(b2 => b2.hex) : (typeof PRUT !== 'undefined' ? PRUT : BUTS.map(b2 => b2.hex));
       const versPOI = (depuis, pr) => PL.hexagones.filter(h => PL.dans(h) && !horsJeu(h) && dist(h, depuis) <= pr).sort((a, b2) => Math.min(...POI.map(x => dist(a, x))) - Math.min(...POI.map(x => dist(b2, x))))[0];
+      // reconnaissance drone (9 déc.) : devant notre brigade la plus avancée (vers la zone ennemie), jamais deux fois
+      // de suite au même endroit ; près des ennemis vus récemment, sinon 2 à 4 hexagones devant nous
+      const recoMem = memo.reco || (memo.reco = {});
+      const mesPos = (mesBrig.length ? mesBrig : unites(c).filter(u => ['rid', 'rbd'].includes(u.type)).map(u => u.id)).flatMap(id => cs(S, c, id));   // notre ligne de front : les brigades
+      const ZE = PL.hexagones.filter(h => PL.dans(h) && typeof zoneDe === 'function' && zoneDe(h) === e);
+      const versE = h => ZE.length ? Math.min(...ZE.map(z => dist(z, h))) : 0;
+      const frontE = mesPos.length && ZE.length ? Math.min(...mesPos.map(versE)) : 0;
+      const cibleReco = (depuis, pr) => {
+        const recents = (recoMem[c] || []).filter(x => x.t >= T - 3);
+        const note = h => {
+          const dOwn = mesPos.length ? Math.min(...mesPos.map(m => dist(m, h))) : 9;
+          if (dOwn < 1) return null;
+          if (mesPos.length && ZE.length && versE(h) > frontE) return null;           // derrière notre brigade la plus avancée
+          if (recents.some(x => x.t === T && dist(x.hex, h) <= 1)) return null;     // un autre drone y va déjà ce tour
+          let n = vus.length ? Math.min(...vus.map(k => dist(k.hex, h))) * 2 : Math.abs(dOwn - 3);
+          if (recents.some(x => dist(x.hex, h) <= 1)) n += 8;                         // déjà vu il y a peu
+          return n + ((parseInt(h, 10) * 7 + T * 13) % 10) / 20;                     // départage qui change à chaque tour
+        };
+        let best = null, bn = Infinity;
+        for (const h of PL.hexagones) { if (!PL.dans(h) || horsJeu(h) || dist(h, depuis) > pr) continue; const n = note(h); if (n != null && n < bn) { bn = n; best = h; } }
+        return best;
+      };
+      // drone trop loin du front pour reconnaître devant nous : il se rapproche (2 à 3 hexagones derrière notre brigade la plus avancée)
+      const rapprocher = depuis => {
+        if (!mesPos.length || !ZE.length) return null;
+        const f = mesPos.reduce((a, m) => versE(m) < versE(a) ? m : a);
+        const cand = PL.hexagones.filter(h => PL.dans(h) && !horsJeu(h) && !PL.eau(h) && dist(h, f) >= 2 && dist(h, f) <= 3 && versE(h) > versE(f));
+        cand.sort((a, b2) => dist(a, depuis) - dist(b2, depuis));
+        return cand[0] && dist(cand[0], depuis) >= 2 ? cand[0] : null;
+      };
       const pris = new Set(dejaPions);
       const jouer = (o, pourquoi) => { if (o.pion) { if (pris.has(o.pion)) return; pris.add(o.pion); } O.push(o); out.cartesJouees.push({ tour: T, camp: c, carte: o.carte, pourquoi, cle: `${T}|${c}|` }); };
       let corps = S.actions.filter(a => a.camp === c && !a.pion && a.statut === 'attente').length;
@@ -168,7 +198,8 @@
       for (const d of ids(c, 'drone')) { if (occupe(c, d)) continue; const h = S.camps[c].pions[d].hex;
         const cib = vusBrig.find(k => dist(k.hex, h) <= 6);
         if (cib && J.drone >= 2 && !nuit) jouer({ carte: 'frappe-drone', pion: d, cible: cib.hex }, `brigade repérée en ${cib.hex}`);
-        else if (J.drone >= 1) { const x = versPOI(h, 6); if (x) jouer({ carte: 'reconnaissance-drone', pion: d, cible: x }, 'reconnaissance vers l\'ennemi'); } }
+        else if (J.drone >= 1) { const x = cibleReco(h, portee('reconnaissance-drone', c)); if (x) { jouer({ carte: 'reconnaissance-drone', pion: d, cible: x }, 'reconnaissance vers l\'ennemi'); (recoMem[c] = recoMem[c] || []).push({ hex: x, t: T }); }
+          else { const v = rapprocher(h); if (v) jouer({ carte: 'mouvement', pion: d, cible: v }, 'le drone se rapproche du front'); } } }
       // LRU : frappe en profondeur, appui d'une brigade au contact, contre-batterie
       for (const l of ids(c, 'lru')) { if (occupe(c, l)) continue; const h = S.camps[c].pions[l].hex, pr = portee('frappe-en-profondeur', c);
         const art = vusArt.find(k => dist(k.hex, h) <= pr), br = vusBrig.find(k => dist(k.hex, h) <= pr), ap = contact.find(id => dist(S.camps[c].pions[id].hex, h) <= pr);
