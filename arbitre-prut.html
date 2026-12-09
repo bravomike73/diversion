@@ -251,7 +251,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
 <script src="bot.js?v=202612081830"></script>
-<script src="div-reseau.js?v=202612090930" data-page="arbitre" data-plateau="prut"></script>
+<script src="div-reseau.js?v=202612091000" data-page="arbitre" data-plateau="prut"></script>
 
 <script>
 'use strict';
@@ -2098,6 +2098,11 @@ const AR = (() => {
     const CHG = (txt, hexes, camp) => chg.push({ txt, hexes: (hexes || []).filter(Boolean), camp });
     const obs = { bleu: [], rouge: [] }, oublis = { bleu: new Set(), rouge: new Set() };   // ce que chaque camp découvre ce tour
     const appuis = [];   // { camp, id, bonus, src, lru }
+    // animation du plateau chez les joueurs (9 déc.) : ce que chaque camp voit se passer, phase par phase
+    const ANIM = { bleu: [], rouge: [] };
+    const ARME = { 'frappe-en-profondeur': 'lru', 'contre-batterie': 'lru', 'appui-lru': 'lru', 'frappe-drone': 'drone', 'reconnaissance-drone': 'drone-reco',
+      'out-of-contact-attack': 'heli', 'raid-aero': 'heli', 'engagement-gam': 'heli', 'heliportage': 'heli', 'bombardement': 'avion', 'frappe-aae': 'avion', 'cas': 'avion', 'sead': 'avion',
+      'renseignement-aerien': 'avion-reco', 'renseignement-sat': 'zone', 'rohum': 'zone', 'roem': 'zone', 'ecoute-ge': 'zone' };
     const tirsArt = [];  // { camp, hex } artillerie qui a tiré (contre-batterie)
     const contacts = { bleu: new Set(), rouge: new Set() };  // missions révélées
     const D = (cle, qui, taux, camp, regle) => {
@@ -2301,6 +2306,10 @@ const AR = (() => {
       if (!r.ok) for (const x of dg.filter(x => x.dsa)) { const u = uniteDe(e, x.dsa); reveler(e, x.dsa, u.type === 'samp' ? 'exact' : 'approx'); cr(e, 'nos', `ALERTE : notre ${u.nom} a tiré sur un moyen aérien ennemi près de ${hD} ; sa position est ${u.type === 'samp' ? 'révélée' : 'approximativement connue'} de l'ennemi.`); }
       const revelee = /révélée à l'ennemi/.test(F.pied || '') && !/non révélée/.test(F.pied || '');
       if (revelee) cr(e, 'eni', `Action ennemie : ${F.nom}${hD ? ' sur ' + hD : ''} (${r.ok ? 'réussie' : 'échouée'}).`);
+      if (ARME[a.carte]) {
+        const deP = a.pion && Pn(S, c)[a.pion] ? Pn(S, c)[a.pion].hex : null, vers = hD || deP;
+        if (vers) { ANIM[c].push({ ph, arme: ARME[a.carte], carte: F.nom, de: deP, vers, ok: r.ok }); if (revelee) ANIM[e].push({ ph, arme: ARME[a.carte], carte: F.nom, de: null, vers, ok: r.ok, eni: true }); }
+      }
       const nos = t => cr(c, 'nos', `${F.nom}${a.pion ? ' (' + nomU(c, a.pion) + ')' : ''}${hD && !/^\d{4}$/.test(a.cible || '') ? '' : hD ? ' sur ' + hD : ''} : ${r.sans ? '' : 'dé ' + deTxt(r.d) + ', '}${r.ok ? 'réussite' : 'échec'}${t ? ' — ' + t : ''}${jg ? ' (' + jg.slice(3) + ')' : ''}.`);
       a.ok = r.ok;
       if (def.continu && a.carte !== 'frago') a.statut = r.ok ? 'active' : 'fini'; else if (a.carte === 'frago') a.statut = 'fini'; else if (!['mouvement', 'bascule-de-pc', 'bascule-bsd'].includes(a.carte)) a.statut = 'fini';
@@ -2605,9 +2614,11 @@ const AR = (() => {
       const p = Pn(S, c)[u.id], mis = missionDe(S, c, u.id), g = genre(u), det = [];
       const base = u.type === 'brigade' ? FORCE[u.genre] : 4, cap = (p.cap ?? 100) / 100;
       let f = base * cap; det.push(`${base} × ${pc(cap * 100)} = ${vf(f)}`);
-      const bm = bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T); if (bm) { f += bm; det.push(`mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
-      // Défense ferme (9 déc.) : bonus d'ancienneté, total selon le nombre de tours depuis lequel la mission est active (2e tour +1, 6e +2, 12e +3, 20e +4)
-      if (u.type === 'brigade' && mis === 'Défense ferme' && role === 'def' && !ctx.rencontre) { const n = T - (p.dfDepuis ?? T) + 1, b = bonusDF(n); if (b) { f += b; det.push(`défense ferme depuis ${n} tours +${b}`); } }
+      // Défense ferme en défense (9 déc.) : le bonus de mission est celui de l'ancienneté, total selon le nombre de tours depuis lequel
+      // la mission est active (1er tour +0, 2e +1, 6e +2, 12e +3, 20e +4, jamais plus)
+      const dfAnc = u.type === 'brigade' && mis === 'Défense ferme' && role === 'def' && !ctx.rencontre, nDF = dfAnc ? T - (p.dfDepuis ?? T) + 1 : 0;
+      const bm = dfAnc ? bonusDF(nDF) : bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T);
+      if (bm) { f += bm; det.push(dfAnc ? `mission Défense ferme depuis ${nDF} tours +${bm}` : `mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
       if (u.type === 'brigade') { const tm = (TYPE_MISSION[missionBrig(mis)] || [0, 0, 0])[IDX_GENRE[g]]; if (tm) { f += tm; det.push(`${g} × mission ${tm > 0 ? '+' : ''}${tm}`); } }
       const mt = modTerrain(g, ctx.terrain); if (mt.m) { f += mt.m; } det.push(`terrain (${mt.det})`);
       if (role === 'def' && !ctx.rencontre) {
@@ -2692,6 +2703,7 @@ const AR = (() => {
       for (const [cg, ug, n] of gagnants) { const r = D(`${T}|prisonniers|${ug.id}|${cle}`, `${CAMP[cg]} : ${ug.nom} fait des prisonniers ?`, 50, cg); lignes.push(`    ${ug.nom} : prisonniers ? dé ${deTxt(r.d)} → ${r.ok ? 'oui' : 'non'}`); if (r.ok) envoyerPrisonniers(cg, ug.id, n, 'combat victorieux'); }
       for (const l of lignes) J('  ' + l);
       combats.push({ ac, dc, att: att.map(a => a.nom), def: def.nom, A: vf(A), D: vf(Dd), ecart: (ecart >= 0 ? '+' : '') + vf(ecart), res, lignes });
+      { const pa = Pn(S, ac)[att[0].id]; ANIM[ac].push({ combat: 1, hex: tr.hex, de: pa && pa.hex, att: 1, res }); ANIM[dc].push({ combat: 1, hex: tr.hex, att: 0, res }); }
       const nomsA = att.map(a => a.nom).join(' et ');
       cr(ac, 'cbt', `${nomsA} ${g.rencontre ? 'rencontre' : 'attaque'} une unité ennemie en ${tr.hex} : ${res.toLowerCase()}. Pertes : ${FA.map(x => `${x.u.nom} −${pc(FA.length > 1 ? pertesA * (A > 0 ? x.total / A : 1 / FA.length) : pertesA)}`).join(', ')}.`);
       cr(dc, 'cbt', `${def.nom} attaquée en ${tr.hex} : ${res.toLowerCase()}${txtRecul ? ' (' + txtRecul + ')' : ''}. Pertes : −${pc(pd_ + extraD)}.`);
@@ -2799,7 +2811,7 @@ const AR = (() => {
       if (S.fin) L.push('', 'FIN DE PARTIE : ' + S.fin.txt);
       textes[c] = L.join('\n');
       const pions = {}; for (const [id, p] of Object.entries(X.pions)) pions[id] = { hex: p.hex, k: p.k, mission: p.mission, cap: p.cap ?? 100, objectif: p.objectif || null, fuseau: p.fuseau || [], ligne: p.ligne || [], horaire: p.horaire || null, axe: p.axe || [], dispo: p.dispo || null, etire: p.etire || null };
-      synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c] };
+      synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c] };
     }
     S.tour = T + 1;
     for (const c of ['bleu', 'rouge']) for (const p of Object.values(S.camps[c].pions)) delete p.raidSurObjectif;

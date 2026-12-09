@@ -43,6 +43,16 @@
   .pion-txt { font-size: 7.5px; font-weight: 700; fill: #fff; }
   .pion-nom { font-size: 7px; font-weight: 700; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 2px; }
   #jeu { pointer-events: none; }
+  /* fin de tour (9 déc.) : le tour en cours, et dessous « Fin de tour » ; un clic arme 5 s « Confirmez : fin de tour », un second envoie */
+  #tourinfo.fin-tour { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 4px 16px; border-radius: 6px; cursor: pointer;
+    font: inherit; color: #fff; background: #4b5a32; border: 2px solid #c9d6b0; box-shadow: 0 0 0 0 rgba(239,108,0,.0); transition: background .2s, border-color .2s; }
+  #tourinfo.fin-tour .ft1 { font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  #tourinfo.fin-tour .ft2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; opacity: .95; }
+  #tourinfo.fin-tour:hover { background: #5d6e3e; border-color: #fff; }
+  #tourinfo.fin-tour.arme { background: #ef6c00; border-color: #fff; animation: finPulse .6s ease-in-out infinite alternate; }
+  #tourinfo.fin-tour.envoye { background: #2d3a2e; border-color: #6d7a5c; cursor: default; }
+  #tourinfo.fin-tour.envoye .ft2 { opacity: .7; }
+  @keyframes finPulse { to { box-shadow: 0 0 0 6px rgba(239,108,0,.35); } }
   #modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
   #modal > div { background: #fff; padding: 12px; border-radius: 6px; width: min(900px, 94vw); }
   #modal textarea { width: 100%; height: 60vh; font-family: Consolas, monospace; font-size: 12px; }
@@ -151,7 +161,7 @@
 <div id="barre">
   <button class="camp-btn bleu" data-camp="bleu">Bleus</button>
   <button class="camp-btn rouge" data-camp="rouge">Rouges</button>
-  <span id="tourinfo"></span>
+  <button id="tourinfo" class="fin-tour"></button>
   <span id="jauges"></span>
   <button id="b-reg" class="camp-btn" style="border-color:#c9d6b0">Régiments : affichés</button>
   <div id="aff-boite"><button id="b-aff" class="camp-btn" style="border-color:#c9d6b0">Afficher ▾</button><div id="menu-aff">
@@ -203,7 +213,9 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="plateaux.js?v=202612081457"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612090930" data-page="joueur" data-plateau="azov"></script>
+<script src="animation-plateau.js?v=202612091100"></script>
+<script src="fenetre-cr.js?v=202612091000"></script>
+<script src="div-reseau.js?v=202612091000" data-page="joueur" data-plateau="azov"></script>
 
 <script>
 'use strict';
@@ -580,13 +592,13 @@ function symCat(sym, ech, c, dg) {
 }
 /* Un pion complet sur la carte : halo, symbole, CAPOPS, badge, nom. k : échelle. */
 function pion(o) {
-  const { sym, ech, c, x, y, k, sel, cap, ab, nom, dg, taille = 7.5 } = o, B = c === 'bleu', st = B ? '#0b3f8f' : '#7d0b0b';
-  let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">`;
+  const { sym, ech, c, x, y, k, sel, cap, ab, nom, dg, taille = 7.5, uid } = o, B = c === 'bleu', st = B ? '#0b3f8f' : '#7d0b0b';
+  let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"${uid ? ` data-u="${c}:${uid}"` : ''}>`;
   g += `<circle r="26" fill="${B ? '#2f86ff' : '#ff3b3b'}" opacity=".8" filter="url(#halo)"/>`;
   if (sel) g += `<circle r="27" fill="none" stroke="#ffd24a" stroke-width="3.5"/>`;
   g += symCat(sym, ech, c, dg);
   const yb = B ? 17 : 22;
-  if (cap != null) g += `<rect x="-17" y="${yb}" width="34" height="5" rx="2" fill="#0007"/><rect x="-17" y="${yb}" width="${f1(34 * cap / 100)}" height="5" rx="2" fill="${cap >= 60 ? '#45c445' : cap >= 30 ? '#f0b429' : '#e5484d'}"/>`;
+  if (cap != null) g += `<rect x="-17" y="${yb}" width="34" height="5" rx="2" fill="#0007"/><rect class="capf" data-cap="${cap}" x="-17" y="${yb}" width="${f1(34 * cap / 100)}" height="5" rx="2" fill="${cap >= 60 ? '#45c445' : cap >= 30 ? '#f0b429' : '#e5484d'}"/>`;
   if (ab) g += `<g transform="translate(19 -15)"><rect x="-1" y="-9" width="${ab.length * 7 + 8}" height="15" rx="3" fill="#1d2216"/><text x="3" y="2" font-size="11" font-weight="700" fill="#fff" font-family="Roboto Condensed, Arial Narrow, sans-serif">${ab}</text></g>`;
   if (nom) g += `<text y="${cap != null ? yb + 16 : yb + 10}" text-anchor="middle" font-size="${f1(taille / k)}" font-weight="700" fill="${st}" stroke="#f4efdc" stroke-width="${f1(2.2 / k)}" paint-order="stroke" font-family="Roboto Condensed, Arial Narrow, sans-serif">${nom}</text>`;
   return g + `</g>`;
@@ -595,7 +607,7 @@ function pion(o) {
 const ECH_K = { I: .42, II: .55, X: .62, XX: .62, '': .55 };
 function symbole(u, x, y, c, sel) {
   const p = pions(c)[u.id] || {};
-  return pion({ sym: symDe(u, c), ech: ECHELON[u.type], c, x, y, k: ECH_K[ECHELON[u.type]], sel, cap: p.cap ?? 100,
+  return pion({ uid: u.id, sym: symDe(u, c), ech: ECHELON[u.type], c, x, y, k: ECH_K[ECHELON[u.type]], sel, cap: p.cap ?? 100,
     ab: (u.type === 'rid' || u.type === 'rbd') && p.mission ? ABREV[p.mission] : '', nom: u.nom });
 }
 const miniSymbole = (u, c) => `<svg width="38" height="30" viewBox="-30 -25 60 50" style="vertical-align:middle">${symCat(symDe(u, c), ECHELON[u.type], c)}</svg>`;
@@ -660,13 +672,13 @@ function dessinerJeu() {
         for (const [rg, h] of DP.regs) (par[h] = par[h] || []).push(rg);
         for (const [h, rs] of Object.entries(par)) { const [hx, hy] = ctr(h); hexReg.add(h); rs.forEach((rg, m) => {
           const kk = rs.length > 1 ? .4 : .5, dy = (m - (rs.length - 1) / 2) * 26;
-          regs += pion({ sym: rg[1], ech: 'II', c, x: hx, y: hy + dy - (hexAppui.has(h) ? 12 : 3), k: kk, nom: rg[0], taille: 6.5 });
+          regs += pion({ uid: u.id + '/' + rg[0], sym: rg[1], ech: 'II', c, x: hx, y: hy + dy - (hexAppui.has(h) ? 12 : 3), k: kk, nom: rg[0], taille: 6.5 });
         }); }
         const [bx, by] = ctr(DP.pc);
-        brig += pion({ sym: symDe(u, c), ech: 'X', c, x: bx, y: by - 2, k: .72, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 8.5 });
+        brig += pion({ uid: u.id, sym: symDe(u, c), ech: 'X', c, x: bx, y: by - 2, k: .72, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 8.5 });
       } else {
         const mx = cs.reduce((t, h) => t + ctr(h)[0], 0) / cs.length, my = cs.reduce((t, h) => t + ctr(h)[1], 0) / cs.length;
-        brig += pion({ sym: symDe(u, c), ech: 'X', c, x: mx, y: my, k: 1, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 9 });
+        brig += pion({ uid: u.id, sym: symDe(u, c), ech: 'X', c, x: mx, y: my, k: 1, sel, cap: p.cap ?? 100, ab: ABREV[p.mission], nom: u.nom, dg: NUM_BRIG[u.nom], taille: 9 });
       }
 
     }
@@ -1252,9 +1264,23 @@ function dessinerEtapes() {
   el.innerHTML = s;
 }
 
+/* Fin de tour (9 déc.) : bouton de la barre du haut ; un clic l'arme 5 secondes (« Confirmez : fin de tour »), un second envoie les ordres à l'arbitre */
+let finArmee = null;
+function majFinTour() {
+  const b = document.getElementById('tourinfo'); if (!b) return;
+  const t = partie.tour, env = envoye(), fin = t > NB_TOURS;
+  b.classList.toggle('envoye', env); b.classList.toggle('arme', !env && !!finArmee);
+  b.title = `Tour ${t} / ${NB_TOURS} · ${jourDe(t)} déc. ${hh(heureDebut(t))}–${hh(heureDebut(t) + 2)}${heureDebut(t) === 18 ? ' (nuit ensuite : +20 % CAPOPS)' : ''}` + (env ? ' · ordres envoyés (cliquez pour revoir le message)' : ' · cliquez pour terminer le tour et envoyer vos ordres');
+  b.innerHTML = `<span class="ft1">${`Tour ${t} · ${jourDe(t)} déc. ${hh(heureDebut(t))}`}</span><span class="ft2">${env ? 'Ordres envoyés' : finArmee ? 'Confirmez : fin de tour' : 'Fin de tour'}</span>`;
+}
+document.getElementById('tourinfo').onclick = () => {
+  if (envoye()) { montrer(messageOrdres()); return; }
+  if (!finArmee) { finArmee = setTimeout(() => { finArmee = null; majFinTour(); }, 5000); majFinTour(); return; }
+  clearTimeout(finArmee); finArmee = null; window.envoyer(); majFinTour();
+};
 function panneauEntete() {
   const t = partie.tour, J = P_().jauges;
-  document.getElementById('tourinfo').innerHTML = `Tour <b>${t}</b> / ${NB_TOURS} · ${jourDe(t)} déc. ${hh(heureDebut(t))}–${hh(heureDebut(t) + 2)}${heureDebut(t) === 18 ? ' (nuit ensuite : +20 % CAPOPS)' : ''}`;
+  majFinTour();
   document.getElementById('jauges').innerHTML =
     [['Appui du corps', J.corps, 10], ['ALAT', J.alat, 8], ['Drones', J.drone, 12]].map(([nom, n, max]) =>
       `<span class="jg ${n <= max / 4 ? 'bas' : ''} ${n <= 0 ? 'vide' : ''}" title="${nom} : ${n} cran(s) sur ${max}">${nom} <span class="bar">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? '' : 'v'}"></i>`).join('')}</span><b>${n}/${max}</b></span>`).join('')
@@ -1389,12 +1415,13 @@ function panneauMessage() {
   const L = ordresTour(), env = envoye();
   let s = `<h3>Ordres de ${quand(partie.tour)} · ${L.length} ordre(s)${env ? ' · envoyés' : ''}</h3>`;
   s += L.length ? L.map((o, i) => `<div class="ordre"><b>${i + 1}.</b> ${texteOrdre(o)} ${env ? '' : `<button data-retirer="${i}">✕</button>`}</div>`).join('') : `<i>Aucun ordre pour l'instant.</i>`;
-  s += `<div style="margin-top:6px">${env ? `<button id="m-revoir">Revoir le message</button>` : `<button id="m-envoyer"><b>Envoyer à l'arbitre</b></button>`}</div>`;
+  s += `<div style="margin-top:6px">${env ? `<button id="m-revoir">Revoir le message</button>` : `<span class="aide">Pour envoyer vos ordres : <b>Fin de tour</b>, dans la barre du haut.</span>`}</div>`;
   const cr = P_().cr[partie.tour - 1];
-  if (cr) s += `<h3>Compte rendu de ${quand(partie.tour - 1)}</h3><div class="cr">${cr.replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>`;
+  if (cr) s += `<h3>Compte rendu de ${quand(partie.tour - 1)} <button id="m-revoir-cr" style="font-size:11px">Revoir en fenêtre</button></h3><div class="cr">${cr.replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>`;
   const el = document.getElementById('message'); el.innerHTML = s;
   el.querySelectorAll('[data-retirer]').forEach(b => b.onclick = () => { L.splice(+b.dataset.retirer, 1); sauverPartie(); toutJoueur(); });
   const be = el.querySelector('#m-envoyer'); if (be) be.onclick = envoyer;
+  const bc = el.querySelector('#m-revoir-cr'); if (bc && window.afficherCR) bc.onclick = () => afficherCR(cr, null);
   const br = el.querySelector('#m-revoir'); if (br) br.onclick = () => montrer(messageOrdres());
 }
 function messageOrdres(c = camp(), t = partie.tour) {
@@ -1715,8 +1742,8 @@ document.getElementById('b-cr').onclick = () => {
 };
 /* Bloc de synchronisation envoyé par l'arbitre :
    SYNCHRO {"tour":2,"camps":{"bleu":{"pions":{"b-11BP":{"hex":"1511","k":1,"mission":"..."}},"retirer":["b-grm1"],"jauges":{"pc":100,"corps":10},"connus":[{"hex":"1303","sym":"moto","ech":"X","nom":"brigade motorisée"}],"retours":{"frago":0},"pcEnMouvement":false,"cr":"texte"}}} */
-document.getElementById('m-appliquer').onclick = () => {
-  const t = document.getElementById('m-texte').value, i = t.indexOf('{');
+function appliquerSynchro(t0) {
+  const t = t0.indexOf('SYNCHRO') >= 0 ? t0.slice(t0.indexOf('SYNCHRO')) : t0, i = t.indexOf('{');
   try {
     const d = JSON.parse(t.slice(i, t.lastIndexOf('}') + 1)), renvois = [];
     for (const c of ['bleu', 'rouge']) {
@@ -1737,6 +1764,12 @@ document.getElementById('m-appliquer').onclick = () => {
     const n = retracerAxes();
     sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte('Compte rendu appliqué.' + (n.length ? ' ' + n.join(' · ') : ''));
   } catch (err) { alerte('Bloc illisible : copiez tout le bloc SYNCHRO, accolades comprises.'); }
+}
+// compte rendu collé en entier : on le lit d'abord dans sa fenêtre, le plateau se met à jour à sa fermeture
+document.getElementById('m-appliquer').onclick = () => {
+  const t = document.getElementById('m-texte').value, k = t.indexOf('SYNCHRO');
+  if (k > 0 && t.slice(0, k).trim() && window.afficherCR) { document.getElementById('modal').style.display = 'none'; afficherCR(t, () => appliquerSynchro(t)); return; }
+  appliquerSynchro(t);
 };
 const telecharger = (nom, texte, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type })); a.download = nom; a.click(); };
 document.getElementById('b-sauver').onclick = () => telecharger(`partie-tokmak-tour${partie.tour}.json`, JSON.stringify({ plateau: etat, partie }, null, 1), 'application/json');
