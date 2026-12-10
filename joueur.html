@@ -1571,10 +1571,10 @@ function tempsDepuis(dep, but) {   // temps de jour le plus court (règle de l'a
   }
   return null;
 }
-/* Flux log : temps de trajet de jour de la BSD à l'unité (axe LOG pour une brigade), seuil 7 h ; +15 min par 5 % de fonctionnement perdu de la BSD */
+/* Flux log : temps de trajet de jour de la BSD à l'unité (axe LOG pour une brigade), seuil 7 h ; +30 min par 5 % de fonctionnement perdu de la BSD */
 function fluxLog(c, u, p) {
   const b = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (!b || !b[1].hex) return null;
-  const dep = empriseBSD(b[1].hex, b[1].perdus), fo = capaciteBSD(b[1]), sup = (100 - fo) / 20;
+  const dep = empriseBSD(b[1].hex, b[1].perdus), fo = capaciteBSD(b[1]), sup = (100 - fo) / 10;
   const ajBSD = y => ({ h: y + sup, bsd: sup, fo });
   if (u.type === 'brigade') {
     const a = p.axe || []; if (a.length < 2 || !axeValideJeu(c, p)) return { coupe: true };

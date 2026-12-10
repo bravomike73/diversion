@@ -1558,10 +1558,10 @@ function tempsDepuis(dep, but) {   // temps de jour le plus court (règle de l'a
   }
   return null;
 }
-/* Flux log : temps de trajet de jour de la BSD à l'unité (axe LOG pour une brigade), seuil 7 h ; +15 min par 5 % de fonctionnement perdu de la BSD */
+/* Flux log : temps de trajet de jour de la BSD à l'unité (axe LOG pour une brigade), seuil 7 h ; +30 min par 5 % de fonctionnement perdu de la BSD */
 function fluxLog(c, u, p) {
   const b = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (!b || !b[1].hex) return null;
-  const dep = empriseBSD(b[1].hex, b[1].perdus), fo = capaciteBSD(b[1]), sup = (100 - fo) / 20;
+  const dep = empriseBSD(b[1].hex, b[1].perdus), fo = capaciteBSD(b[1]), sup = (100 - fo) / 10;
   const ajBSD = y => ({ h: y + sup, bsd: sup, fo });
   if (u.type === 'brigade') {
     const a = p.axe || []; if (a.length < 2 || !axeValideJeu(c, p)) return { coupe: true };
@@ -1978,7 +1978,7 @@ const AR = (() => {
       if (y == null) return { coupe: true };
     }
     const evasion = (X.evasionLog || 0) >= S.tour; if (evasion) y += 4;   // prisonniers évadés sur nos arrières : +4 h (règle POW du 8 déc.)
-    const fo = capaciteBSD(pionBSD(S, c)), bsd = (100 - fo) / 20; y += bsd;   // +15 min de trajet par tranche de 5 % de fonctionnement perdu (10 déc.)
+    const fo = capaciteBSD(pionBSD(S, c)), bsd = (100 - fo) / 10; y += bsd;   // +30 min de trajet par tranche de 5 % de fonctionnement perdu (10 déc.)
     const z = Math.max(0, (y - 7) / .5);   // seuil 7 h, −2 % par demi-heure au-delà, 40 % au plus (10 déc.)
     return { h: y, z, malus: Math.min(40, 2 * z), evasion, fo, bsd };
   }
