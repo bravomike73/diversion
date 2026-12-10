@@ -2309,6 +2309,13 @@ const AR = (() => {
       for (const h of zone) if (!vus.some(u => !u.leurre && casesDe(S, e, u.id).includes(h))) oublis[c].add(h);
       return vus;
     };
+    /* Dégâts causés à l'ennemi, estimés par la brigade en sections, compagnies, bataillons (Ben, 10 déc.) : 1 % = une section, 5 % = une compagnie, 20 % = un bataillon */
+    const degats = x => {
+      const n = Math.round(x); if (n < 1) return 'dégâts sans doute légers, difficiles à estimer';
+      const bn = Math.floor(n / 20), cie = Math.floor((n % 20) / 5), sec = n % 5, P = [];
+      if (bn) P.push(bn === 1 ? 'un bataillon' : `${bn} bataillons`); if (cie) P.push(cie === 1 ? 'une compagnie' : `${cie} compagnies`); if (sec) P.push(sec === 1 ? 'une section' : `${sec} sections`);
+      return 'nous estimons avoir détruit ' + (P.length > 1 ? P.slice(0, -1).join(', ') + ' et ' + P[P.length - 1] : P[0]);
+    };
     const perteCap = (c, id, x, motif) => {
       const p = Pn(S, c)[id]; if (!p || !p.hex) return 0;
       const avant = p.cap ?? 100; p.cap = Math.max(0, arr1(avant - x)); if (x > 0) p.eprouve = S.tour;   // combat ou frappe ce tour : pas de remontée (Ben, 10 déc.)
@@ -2779,7 +2786,7 @@ const AR = (() => {
           perteCap(e, x.id, perte, `tirs ${u.type === 'brigade' ? ARTI(c) : 'mortier'}`);
           J(`  ${CAMP[c]} ${u.nom} (${u.type === 'brigade' ? ARTI(c) : 'mortier'}) tire sur ${x.nom} (${hs[0]}) : −${pc(perte)}`);
           const arme = u.type === 'brigade' ? ARTI(c) : 'de mortier', cv = nomVu(c, hs[0]);
-          crb(c, u.id, 'cbt', `Artillerie : tirs ${arme} sur ${cv} en ${hs[0]} : −${pc(perte)} estimés.`, `${u.nom} : tirs ${arme} sur ${cv} en ${hs[0]} (−${pc(perte)} estimés).`);
+          crb(c, u.id, 'cbt', `Artillerie : tirs ${arme} sur ${cv} en ${hs[0]} : ${degats(perte)}.`, `${u.nom} : tirs ${arme} sur ${cv} en ${hs[0]} (${degats(perte)}).`);
           crb(e, x.id, 'cbt', `Sous le feu : tirs ${arme} ennemis, −${pc(perte)}.`, `${x.nom} sous les tirs ${arme} ennemis : −${pc(perte)}.`);
         }
         if (u.type === 'brigade') {
@@ -2909,16 +2916,16 @@ const AR = (() => {
       const lignes = [`${att.map(a => a.nom).join(' + ')} (${CAMP[ac]}) ${g.rencontre ? (att.length > 1 ? 'rencontrent' : 'rencontre') : (att.length > 1 ? 'attaquent' : 'attaque')} ${def.nom} (${CAMP[dc]}) en ${tr.hex} (${PL.terrain(tr.hex)}${PL.foret(tr.hex) ? ' boisé' : ''})`];
       for (const x of FA) lignes.push(`    ${x.u.nom} : ${x.det.join(' ; ')} → ${vf(x.total)}`);
       lignes.push(`    ${def.nom} : ${FD.det.join(' ; ')} → ${vf(Dd)}`);
+      let extraA = 0, extraD = 0, txtRecul = '', reculFait = '', avanceFaite = '', victoireSansAvance = '';
+      const misDB = missionBrig(misD);
+      if (recul && (misDB === 'Défense ferme' && def.type === 'brigade')) {
+        if ((Pn(S, dc)[def.id].cap ?? 100) > SEUIL_RECUL_DF) { extraD = 3; recul = false; txtRecul = 'défense ferme : pas de recul, +3 % de pertes'; res = "Le défenseur s'accroche à ses positions et subit des pertes"; }   // Ben, 10 déc.
+        else txtRecul = `défense ferme à ${SEUIL_RECUL_DF} % ou moins : la brigade cède le terrain`;   // Ben, 10 déc.
+      }
       lignes.push(`    Attaque ${vf(A)} contre ${vf(Dd)}, écart ${ecart >= 0 ? '+' : ''}${vf(ecart)} : ${res}`);
       // révélations au contact : hexagones touchés et missions
       for (const a of att) { for (const h of casesDe(S, ac, a.id).filter(h => tr.contact.some(x => HEX.distance(x, h) <= 1))) ajouterObs(dc, ident(dc, a, h, { mission: true })); }
       for (const h of tr.contact) ajouterObs(ac, ident(ac, def, h, { mission: true }));
-      let extraA = 0, extraD = 0, txtRecul = '', reculFait = '', avanceFaite = '', victoireSansAvance = '';
-      const misDB = missionBrig(misD);
-      if (recul && (misDB === 'Défense ferme' && def.type === 'brigade')) {
-        if ((Pn(S, dc)[def.id].cap ?? 100) > SEUIL_RECUL_DF) { extraD = 3; recul = false; txtRecul = 'défense ferme : pas de recul, +3 % de pertes'; }
-        else txtRecul = `défense ferme à ${SEUIL_RECUL_DF} % ou moins : la brigade cède le terrain`;   // Ben, 10 déc.
-      }
       if (recul && RECULENT.has(misDB)) extraA = 2;
       // pertes de l'attaquant réparties selon la force
       const pertesA = pa + extraA;
@@ -2957,13 +2964,14 @@ const AR = (() => {
       const perteDe = x => pc(FA.length > 1 ? pertesA * (A > 0 ? x.total / A : 1 / FA.length) : pertesA);
       const brigA = FA.filter(x => x.u.type === 'brigade'), autresA = FA.filter(x => x.u.type !== 'brigade');
       if (autresA.length) cr(ac, 'cbt', `${autresA.map(x => x.u.nom).join(' et ')} ${g.rencontre ? 'rencontre' : 'attaque'} une unité ennemie en ${tr.hex} : ${res.toLowerCase()}. Pertes : ${autresA.map(x => `${x.u.nom} −${perteDe(x)}`).join(', ')}.`);
-      { const vu = ident(ac, def, tr.hex, { mission: true }).nom, issue = ecart <= -3 ? 'notre attaque est repoussée' : ecart <= 0 ? 'attaque stoppée, l\'ennemi tient' : reculFait === 'impossible' ? 'l\'ennemi, acculé, ne peut pas reculer' : reculFait ? 'l\'ennemi recule' : 'l\'ennemi tient sur place (' + (txtRecul || 'pas de recul') + ')';
+      { const vu = ident(ac, def, tr.hex, { mission: true }).nom, issue = ecart <= -3 ? 'notre attaque est repoussée' : ecart <= 0 ? 'attaque stoppée, l\'ennemi tient' : reculFait === 'impossible' ? 'l\'ennemi, acculé, ne peut pas reculer' : reculFait ? 'l\'ennemi recule' : extraD ? 'l\'ennemi s\'accroche à ses positions et subit des pertes' : 'l\'ennemi tient sur place (' + (txtRecul || 'pas de recul') + ')';
+        const partD = x => (pd_ + extraD) * (FA.length > 1 && A > 0 ? x.total / A : 1);
         for (const x of brigA) { const av = x.u.id === att[0].id && avanceFaite ? `, nous avançons (${avanceFaite})` : x.u.id === att[0].id && victoireSansAvance ? `, pas d'avance : ${victoireSansAvance}` : '';
-          crb(ac, x.u.id, 'cbt', `Mêlée : ${g.rencontre ? 'rencontre' : 'attaque'} ${vu} en ${tr.hex}${att.length > 1 ? ' (avec ' + att.filter(a => a.id !== x.u.id).map(a => a.nom).join(', ') + ')' : ''} : ${issue}${av}. Pertes −${perteDe(x)}.`); } }
+          crb(ac, x.u.id, 'cbt', `Mêlée : ${g.rencontre ? 'rencontre' : 'attaque'} ${vu} en ${tr.hex}${att.length > 1 ? ' (avec ' + att.filter(a => a.id !== x.u.id).map(a => a.nom).join(', ') + ')' : ''} : ${issue}${av}. Pertes −${perteDe(x)}. Chez l'ennemi : ${degats(partD(x))}.`); } }
       { const nb = {}; for (const a of att) { const n = ident(dc, a, Pn(S, ac)[a.id] ? Pn(S, ac)[a.id].hex : tr.hex, { mission: true }).nom; nb[n] = (nb[n] || 0) + 1; }
         const vus = Object.entries(nb).map(([n, k]) => k > 1 ? `${k} × ${n}` : n).join(' et ');
-        const issue = ecart <= -3 ? 'attaque repoussée' : ecart <= 0 ? 'attaque stoppée, nous tenons' : reculFait === 'impossible' ? 'recul forcé impossible, encerclée' : reculFait ? `recul forcé (${reculFait})` : `nous tenons (${txtRecul || 'pas de recul'})`;
-        crb(dc, def.id, 'cbt', `Mêlée : attaquée en ${tr.hex} par ${vus} : ${issue}. Pertes −${pc(pd_ + extraD)}.`, `${def.nom} attaquée en ${tr.hex} : ${res.toLowerCase()}${txtRecul ? ' (' + txtRecul + ')' : ''}. Pertes : −${pc(pd_ + extraD)}.`); }
+        const issue = ecart <= -3 ? 'attaque repoussée' : ecart <= 0 ? 'attaque stoppée, nous tenons' : reculFait === 'impossible' ? 'recul forcé impossible, encerclée' : reculFait ? `recul forcé (${reculFait})` : extraD ? 'nous nous accrochons à nos positions et subissons des pertes' : `nous tenons (${txtRecul || 'pas de recul'})`;
+        crb(dc, def.id, 'cbt', `Mêlée : attaquée en ${tr.hex} par ${vus} : ${issue}. Pertes −${pc(pd_ + extraD)}. Chez l'ennemi : ${degats(pertesA)}.`, `${def.nom} attaquée en ${tr.hex} : ${res.toLowerCase()}${txtRecul ? ' (' + txtRecul + ')' : ''}. Pertes : −${pc(pd_ + extraD)}.`); }
     }
     if (!combats.length) J('  Aucun combat.');
     // Défense ferme réduite à 30 % ou moins au contact de l'ennemi : recul forcé d'un hexagone, une fois (Ben, 10 déc.)

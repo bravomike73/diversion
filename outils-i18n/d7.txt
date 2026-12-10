@@ -247,3 +247,17 @@ Mouvement : avance vers ⇒ Movement: advancing towards
 l'objectif n'est pas joignable sans sortir du fuseau ⇒ the objective cannot be reached without leaving the sector
 aucun passage : cours d'eau sans pont, obstacle ou zone interdite sur la route ⇒ no passage: river without a bridge, obstacle or forbidden area on the way
 un obstacle en ⇒ an obstacle at
+# 10 déc. : défense ferme qui s'accroche, dégâts estimés
+Le défenseur s'accroche à ses positions et subit des pertes ⇒ The defender clings to its positions and takes losses
+le défenseur s'accroche à ses positions et subit des pertes ⇒ the defender clings to its positions and takes losses
+l'ennemi s'accroche à ses positions et subit des pertes ⇒ the enemy clings to its positions and takes losses
+nous nous accrochons à nos positions et subissons des pertes ⇒ we cling to our positions and take losses
+Chez l'ennemi : ⇒ Enemy side:
+nous estimons avoir détruit ⇒ we estimate we destroyed
+dégâts sans doute légers, difficiles à estimer ⇒ probably light damage, hard to assess
+un bataillon ⇒ one battalion
+une compagnie ⇒ one company
+une section ⇒ one platoon
+ bataillons ⇒  battalions
+ compagnies ⇒  companies
+ sections ⇒  platoons
