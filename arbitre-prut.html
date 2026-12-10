@@ -809,7 +809,7 @@ window.FICHES_CARTES.surveillance = { id: 'surveillance', fam: 'Combat', nom: 'S
 { const F = window.FICHES_CARTES['brouillage-ge'];
   const zl = l => l.map(([k, v]) => k === 'Cible' ? ['Zone', '7 hexagones (cible et sa couronne)'] : [k, v]);
   F.lignes = zl(F.lignes); if (F.R && F.R.lignes) F.R.lignes = zl(F.R.lignes);
-  F.effet = ["Brouille les transmissions dans la zone jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie.", "L'ennemi est averti que ses unités sont brouillées."]; }
+  F.effet = ["Brouille les transmissions dans la zone jusqu'à la fin choisie par le joueur ou jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie.", "Le joueur peut l'interrompre à tout moment par un nouvel ordre au pion GE. L'ennemi est averti que ses unités sont brouillées."]; }
 /* Pions de la DIV dans l'ordre du panneau (ordre de Ben, 6 déc.) ; l'Appui AAE regroupe les moyens du corps */
 const GROUPES_OB = [['pc', 'PC'], ['brigade', 'Brigades'], ['rbd', 'RBD'], ['rid', 'RID'], ['bzarr', 'B ZARR'], ['grm', 'SGRM'], ['drone', 'Drones'], ['gen', 'Génie'],
   ['lru', 'LRU'], ['gam', 'GAM'], ['satcp samp', 'DSA'], ['ge', 'GE'], ['bsd', 'BSD'], ['pow', 'POW'], ['aae', 'Appui AAE']];
@@ -2261,7 +2261,8 @@ const AR = (() => {
     const perteCap = (c, id, x, motif) => {
       const p = Pn(S, c)[id]; if (!p || !p.hex) return 0;
       const avant = p.cap ?? 100; p.cap = Math.max(0, arr1(avant - x)); if (x > 0) p.eprouve = S.tour;   // combat ou frappe ce tour : pas de remontée (Ben, 10 déc.)
-      if (p.cap < SEUIL_BATAILLON && uniteDe(c, id).type === 'brigade') reconstituer(c, id, motif);
+      if (p.cap < SEUIL_BATAILLON && p.bataillon) detruire(c, id, motif + ' : bataillon sous 10 %');   // Ben, 10 déc. : le bataillon issu d'une brigade disparaît sous 10 %
+      else if (p.cap < SEUIL_BATAILLON && uniteDe(c, id).type === 'brigade') reconstituer(c, id, motif);
       else if (p.cap <= 0) { detruire(c, id, motif + ' : CAPOPS à 0'); }
       return x;
     };
@@ -2597,10 +2598,11 @@ const AR = (() => {
       const F = u.type === 'brigade' && p.fuseau && p.fuseau.length ? new Set(p.fuseau) : null, arr = HEX.voisin(p.hex, ((p.k ?? 0) + 3) % 6);
       const dE = h => E.size ? Math.min(...[...E].map(x => HEX.distance(x, h))) : 99;
       const cand = HEX.voisins(p.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v) && !E.has(v) && (!F || F.has(v)));
-      if (!cand.length) return null;
+      const d0 = dE(p.hex), sur = cand.filter(v => dE(v) >= d0); if (!sur.length) return null;   // jamais plus près de l'ennemi
       const amis = new Set(); for (const x of U(S, c).filter(x => x.id !== id && COMBAT.has(x.type) && vivant(S, c, x.id))) for (const h of casesDe(S, c, x.id)) amis.add(h);
-      cand.sort((a, b) => amis.has(a) - amis.has(b) || dE(b) - dE(a) || (arr ? HEX.distance(a, arr) - HEX.distance(b, arr) : 0));   // d'abord hors des unités amies
-      if (dE(cand[0]) < dE(p.hex)) return null;
+      const bsd = bsdHex(S, c), dir = bsd || arr;   // Ben, 10 déc. : repli en direction de la BSD
+      sur.sort((a, b) => amis.has(a) - amis.has(b) || (dir ? HEX.distance(a, dir) - HEX.distance(b, dir) : 0) || dE(b) - dE(a));   // d'abord hors des unités amies
+      cand.splice(0, cand.length, ...sur);
       p.hex = cand[0]; if (u.type === 'brigade') majAxe(c, id);
       return p.hex;
     }
@@ -2919,7 +2921,7 @@ const AR = (() => {
           if (d > 0 && fl.fo < 100) { d = d * fl.fo / 100; note += `${note ? ', ' : ''}BSD à ${fl.fo} %`; } }
         if (d) { p.cap = Math.min(100, Math.max(0, arr1((p.cap ?? 100) + d))); J(`  ${CAMP[c]} ${u.nom} (${mis}) : ${d > 0 ? '+' : ''}${pc(d)}${note ? ' (' + note + ')' : ''}`); crb(c, u.id, 'log', `CAPOPS : ${d > 0 ? '+' : ''}${pc(d)} (${mis})${note ? ', ' + note : ''}.`); }
         else if (note) { J(`  ${CAMP[c]} ${u.nom} : ${note}`); crb(c, u.id, 'log', `CAPOPS : ${note.replace(/^(.*) : pas de remontée$/, 'pas de remontée ($1)')}.`); }
-        if ((p.cap ?? 100) < SEUIL_BATAILLON) reconstituer(c, u.id, 'usure');
+        if ((p.cap ?? 100) < SEUIL_BATAILLON) { if (p.bataillon) detruire(c, u.id, 'usure : bataillon sous 10 %'); else reconstituer(c, u.id, 'usure'); }
       }
       // chevauchement de deux brigades amies sans Recueil : −2 % chacune
       const B = U(S, c).filter(u => u.type === 'brigade' && vivant(S, c, u.id));

@@ -1472,6 +1472,10 @@ Fin du brouillage : ⇒ End of jamming:
 Interrompre ce brouillage (sans nouvelle cible) ⇒ Stop this jamming (no new target)
 Vous pourrez l'interrompre plus tôt par un nouvel ordre de brouillage à ce pion. ⇒ You can stop it earlier with a new jamming order to this unit.
 Sans objectif, il reste sur place. ⇒ Without an objective, it stays in place.
+Brouille les transmissions dans la zone jusqu'à la fin choisie par le joueur ou jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie. ⇒ Jams communications in the zone until the end chosen by the player or further orders: −1 strength for any brigade fighting with a hex in the zone, friend or foe.
+Le joueur peut l'interrompre à tout moment par un nouvel ordre au pion GE. L'ennemi est averti que ses unités sont brouillées. ⇒ The player can stop it at any time with a new order to the EW unit. The enemy is warned that its units are jammed.
+ : bataillon sous 10 % ⇒  : battalion below 10%
+usure : bataillon sous 10 % ⇒ attrition: battalion below 10%
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [

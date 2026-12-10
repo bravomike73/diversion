@@ -779,7 +779,7 @@ window.FICHES_CARTES.surveillance = { id: 'surveillance', fam: 'Combat', nom: 'S
 { const F = window.FICHES_CARTES['brouillage-ge'];
   const zl = l => l.map(([k, v]) => k === 'Cible' ? ['Zone', '7 hexagones (cible et sa couronne)'] : [k, v]);
   F.lignes = zl(F.lignes); if (F.R && F.R.lignes) F.R.lignes = zl(F.R.lignes);
-  F.effet = ["Brouille les transmissions dans la zone jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie.", "L'ennemi est averti que ses unités sont brouillées."]; }
+  F.effet = ["Brouille les transmissions dans la zone jusqu'à la fin choisie par le joueur ou jusqu'à nouvel ordre : −1 en force pour toute brigade qui combat avec un hexagone dans la zone, amie comme ennemie.", "Le joueur peut l'interrompre à tout moment par un nouvel ordre au pion GE. L'ennemi est averti que ses unités sont brouillées."]; }
 /* Pions de la DIV dans l'ordre du panneau (ordre de Ben, 6 déc.) ; l'Appui AAE regroupe les moyens du corps */
 const GROUPES_OB = [['pc', 'PC'], ['brigade', 'Brigades'], ['rbd', 'RBD'], ['rid', 'RID'], ['bzarr', 'B ZARR'], ['grm', 'SGRM'], ['drone', 'Drones'], ['gen', 'Génie'],
   ['lru', 'LRU'], ['gam', 'GAM'], ['satcp samp', 'DSA'], ['ge', 'GE'], ['bsd', 'BSD'], ['pow', 'POW'], ['aae', 'Appui AAE']];
