@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : arbitre (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101100"></script>
+<script src="i18n-en.js?v=202612101200"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -850,7 +850,7 @@ function tauxCarte(def, c, t) {
   return x;
 }
 function mepCarte(def, c, t, ordre) {
-  if (def.id === 'frago') { if (!ordre) return null; const u = uniteDe(c, ordre.pion); return u && u.type === 'brigade' ? Math.max(DELAI_MISSION[ordre.mission] || 4, (ordre.debut || 0) - t) : 0; }
+  if (def.id === 'frago') { if (!ordre) return null; const u = uniteDe(c, ordre.pion); return u && u.type === 'brigade' ? Math.max(DELAI_MISSION[ordre.mission] || 4, (ordre.debut || 0) - t) : 1; }   // RID, RBD : 2 h (Ben, 10 déc.)
   if (def.id === 'mouvement' && ordre && ordre.pion && uniteDe(c, ordre.pion) && uniteDe(c, ordre.pion).type === 'bzarr') return 1;
   if (def.id === 'mouvement' && ordre && ordre.pion && uniteDe(c, ordre.pion) && uniteDe(c, ordre.pion).type === 'gam') return 4;   // 9 déc. : Mouvement du GAM, 8 h de mise en place
   const m = parseInt(fiche(def.id, c).mep[1], 10) || 1;
@@ -1839,12 +1839,13 @@ const AR = (() => {
     'Défense ferme': 0, 'Défense de zone': 5, "Défense d'usure": 5, 'Couverture': 5, 'Mouvement': 30, 'Réserve': 0,
     'Reconnaissance': 20, 'Défense': 0 };
   const VULN = { 'Reconnaissance offensive': 1, 'Attaque': 1.2, 'Raid': 1.5, 'Conquête de zone': 1.2, 'Percée': 1, 'Exploitation': 1.2,
-    'Défense ferme': .6, 'Défense de zone': .8, "Défense d'usure": .8, 'Couverture': .8, 'Mouvement': 1.5, 'Réserve': 1.2 };
+    'Défense ferme': .6, 'Défense de zone': .8, "Défense d'usure": .8, 'Couverture': .8, 'Mouvement': 1.5, 'Réserve': 1.2, 'Reconnaissance': 1, 'Défense': .8 };
   const CAP_TOUR = { 'Attaque': -.5, 'Raid': -.5, 'Conquête de zone': -.5, 'Percée': -1, 'Exploitation': -.5,
     'Défense ferme': 1, 'Défense de zone': .5, "Défense d'usure": .5, 'Couverture': 1, 'Réserve': 2 };
   const bonusDF = n => n >= 20 ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0;
   const OFFENSIVES = new Set(['Attaque', 'Raid', 'Conquête de zone', 'Percée', 'Exploitation']);
   const RECULENT = new Set(['Défense de zone', "Défense d'usure", 'Couverture']);
+  const CONTOURNENT = new Set(['Conquête de zone', 'Raid', 'Mouvement', "Défense d'usure"]);   // les autres vont droit et combattent ce qu'elles trouvent (Ben, 10 déc.)
   const DEFENSIVES = new Set(['Défense ferme', 'Défense de zone', "Défense d'usure", 'Couverture']);   // Exploitation −2 contre elles (Ben, 10 déc.)
   const TYPE_MISSION = { // blindée, mécanisée, motorisée
     'Reconnaissance offensive': [1, 0, -1], 'Attaque': [0, 1, 0], 'Raid': [2, 1, -1], 'Conquête de zone': [2, 1, 0], 'Percée': [-1, 2, 0], 'Exploitation': [2, 1, 0],
@@ -1895,6 +1896,9 @@ const AR = (() => {
   }
   const genre = u => u.type === 'brigade' ? u.genre : u.type === 'rbd' ? 'blindée' : 'motorisée';
   const missionDe = (S, c, id) => (Pn(S, c)[id] || {}).mission || (uniteDe(c, id).type === 'brigade' ? 'Défense de zone' : 'Défense');
+  /* Raid arrivé sur son objectif : il se défend à −1 et ×1,2, comme une Attaque (Ben, 10 déc.) */
+  const raidSurObj = (S, c, id) => { const p = Pn(S, c)[id]; return !!p && p.mission === 'Raid' && !!p.objectif && p.hex === p.objectif; };
+  const vulnDe = (S, c, u) => { if (!['brigade', 'rid', 'rbd'].includes(u.type)) return 1; const m = missionDe(S, c, u.id); return m === 'Raid' && raidSurObj(S, c, u.id) ? 1.2 : VULN[m] || 1; };
   const missionBrig = m => ({ 'Reconnaissance': 'Reconnaissance offensive', 'Défense': 'Défense de zone' }[m] || m);
   const zarrZone = (S, c) => { const Z = new Set(); for (const u of U(S, c)) if (u.type === 'bzarr' && apte(S, c, u.id)) for (const h of HEX.zone(Pn(S, c)[u.id].hex, 1)) Z.add(h); return Z; };
   const forts = S => S.marqueurs.forts.map(f => f.hex).concat(['bleu', 'rouge'].flatMap(c => unites(c).filter(u => u.type === 'fort').map(u => (S.camps[c].pions[u.id] || {}).hex).filter(Boolean)));
@@ -2212,8 +2216,8 @@ const AR = (() => {
       const fort = forts(S).includes(cible);
       for (const u of touches) {
         const p = Pn(S, e)[u.id], mis = missionDe(S, e, u.id);
-        if (u.type === 'brigade') { const x = (u.genre === 'motorisée' ? T_[1] : T_[0]) * (VULN[mis] || 1); perteCap(e, u.id, x, motif); eff.push(`${u.nom} −${pc(x)}`); crb(e, u.id, 'eni', `Frappe subie : ${motif}, −${pc(x)}.`, `${motif} sur ${u.nom} : −${pc(x)} de CAPOPS.`); }
-        else if (u.type === 'rid' || u.type === 'bzarr' || u.type === 'rbd') { const x = u.type === 'rbd' ? T_[3] : T_[2]; perteCap(e, u.id, x, motif); eff.push(`${u.nom} −${pc(x)}`); cr(e, 'eni', `${motif} sur ${u.nom} : −${pc(x)} de CAPOPS.`); }
+        if (u.type === 'brigade') { const x = (u.genre === 'motorisée' ? T_[1] : T_[0]) * vulnDe(S, e, u); perteCap(e, u.id, x, motif); eff.push(`${u.nom} −${pc(x)}`); crb(e, u.id, 'eni', `Frappe subie : ${motif}, −${pc(x)}.`, `${motif} sur ${u.nom} : −${pc(x)} de CAPOPS.`); }
+        else if (u.type === 'rid' || u.type === 'bzarr' || u.type === 'rbd') { const x = (u.type === 'rbd' ? T_[3] : T_[2]) * vulnDe(S, e, u); perteCap(e, u.id, x, motif); eff.push(`${u.nom} −${pc(x)}`); cr(e, 'eni', `${motif} sur ${u.nom} : −${pc(x)} de CAPOPS.`); }
         else if (u.type === 'pc' || u.type === 'bsd' || u.type === 'pow') { eff.push(`${u.nom} touché (sans effet chiffré)`); cr(e, 'eni', `${motif} sur ${u.nom}.`); }
         else if (p.cap === 0) eff.push(`${u.nom} déjà neutralisé`);
         else {
@@ -2389,7 +2393,7 @@ const AR = (() => {
           if (!ok) break;
           const Z = zoneDeCarte(), x0 = c === 'bleu' ? 5 : 8;
           for (const u of occupants(S, e, Z)) {
-            if (u.type === 'brigade') { const x = (u.genre === 'motorisée' ? x0 / 2 : x0) * (VULN[missionDe(S, e, u.id)] || 1); perteCap(e, u.id, x, 'Bombardement'); eff.push(`${u.nom} −${pc(x)}`); crb(e, u.id, 'eni', `Frappe subie : bombardement, −${pc(x)}.`, `Bombardement sur ${u.nom} : −${pc(x)}.`); }
+            if (u.type === 'brigade') { const x = (u.genre === 'motorisée' ? x0 / 2 : x0) * vulnDe(S, e, u); perteCap(e, u.id, x, 'Bombardement'); eff.push(`${u.nom} −${pc(x)}`); crb(e, u.id, 'eni', `Frappe subie : bombardement, −${pc(x)}.`, `Bombardement sur ${u.nom} : −${pc(x)}.`); }
             else if (u.type === 'rid' || u.type === 'rbd' || u.type === 'bzarr') { perteCap(e, u.id, x0, 'Bombardement'); eff.push(`${u.nom} −${pc(x0)}`); cr(e, 'eni', `Bombardement sur ${u.nom} : −${pc(x0)}.`); }
             else if (!['pc', 'bsd', 'pow'].includes(u.type)) { detruire(e, u.id, 'Bombardement'); eff.push(`${u.nom} détruit`); }
           }
@@ -2492,7 +2496,7 @@ const AR = (() => {
       if (!but || !(VITESSE[mis] > 0) || mis === 'Défense ferme' || mis === 'Réserve' || mis === 'Défense de zone' || mis === 'Couverture' || mis === 'Défense') continue;
       if (p.hex === but) continue;
       const E = hexEnnemisReels(S, c);
-      const ch = chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, E) || chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, null);
+      const ch = (CONTOURNENT.has(mis) ? chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, E) : null) || chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, null);
       if (!ch) { J(`  ${CAMP[c]} ${u.nom} : pas de chemin vers ${but}`); continue; }
       const brig = u.type === 'brigade', F0 = brig ? filesDe(p) : null;
       let budget = 2 + (p.avance || 0), pos = p.hex, arret = '', o = brig ? F0.o : null, bancs = brig ? F0.b.map(x => x + 2) : null;
@@ -2502,7 +2506,7 @@ const AR = (() => {
         const nx = ch[i];
         let r = null;
         if (brig) { r = pasBrigade(S, c, p, pos, nx, mis, o, bancs); if (!r.ok) { arret = 'temps'; teteLente = !!r.teteLente; break; } }
-        else { const cout = coutHex(S, c, nx, pos, mis); if (cout > budget + 1e-9) { arret = 'temps'; break; } r = { cout }; }
+        else { const cout = coutHex(S, c, nx, pos, mis, u.type === 'rbd' && mis === 'Attaque' ? 20 : 0); if (cout > budget + 1e-9) { arret = 'temps'; break; } r = { cout }; }
         const em = brig ? empriseBrigade(nx, p.k ?? 0, p.mission, p.fuseau, r.o).cases : [nx];
         const eniDedans = occupants(S, AUTRE(c), em).filter(x => x.type !== 'grm' || enMouvement(AUTRE(c), x.id));
         const combattants = eniDedans.filter(x => COMBAT.has(x.type));
@@ -2567,7 +2571,7 @@ const AR = (() => {
         if (x.type === 'lru') {
           if (Pn(S, e)[x.id].cap !== 0) { neutraliser(e, x.id, `tir de ${u.type === 'brigade' ? ARTI(c) : 'mortier'} (${u.nom})`); J(`  ${CAMP[c]} ${u.nom} tire sur ${x.nom} (${hs[0]}) : neutralisée`); crb(c, u.id, 'cbt', `Artillerie : tirs ${ARTI(c)} sur ${nomVu(c, hs[0], 'une batterie ennemie')} en ${hs[0]} : neutralisée.`, `Nos tirs d'artillerie neutralisent une batterie ennemie en ${hs[0]}.`); }
         } else {
-          const base = u.type === 'brigade' ? 3 : 1, perte = base * cap * (x.type === 'brigade' ? (VULN[missionDe(S, e, x.id)] || 1) : 1);
+          const base = u.type === 'brigade' ? 3 : 1, perte = base * cap * vulnDe(S, e, x);
           perteCap(e, x.id, perte, `tirs ${u.type === 'brigade' ? ARTI(c) : 'mortier'}`);
           J(`  ${CAMP[c]} ${u.nom} (${u.type === 'brigade' ? ARTI(c) : 'mortier'}) tire sur ${x.nom} (${hs[0]}) : −${pc(perte)}`);
           const arme = u.type === 'brigade' ? ARTI(c) : 'de mortier', cv = nomVu(c, hs[0]);
@@ -2644,9 +2648,9 @@ const AR = (() => {
       let f = base * cap; det.push(`${base} × ${pc(cap * 100)} = ${vf(f)}`);
       // Défense ferme en défense (9 déc.) : le bonus de mission est celui de l'ancienneté, total selon le nombre de tours depuis lequel
       // la mission est active (1er tour +0, 2e +1, 6e +2, 12e +3, 20e +4, jamais plus)
-      const dfAnc = u.type === 'brigade' && mis === 'Défense ferme' && role === 'def' && !ctx.rencontre, nDF = dfAnc ? T - (p.dfDepuis ?? T) + 1 : 0;
-      const bm = dfAnc ? bonusDF(nDF) : bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T);
-      if (bm) { f += bm; det.push(dfAnc ? `mission Défense ferme depuis ${nDF} tours +${bm}` : `mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
+      const dfAnc = (u.type === 'brigade' && mis === 'Défense ferme' || u.type === 'rid' && mis === 'Défense') && role === 'def' && !ctx.rencontre, nDF = dfAnc ? T - (p.dfDepuis ?? T) + 1 : 0;
+      const bm = dfAnc ? bonusDF(nDF) : role === 'def' && !ctx.rencontre && mis === 'Raid' && raidSurObj(S, c, u.id) ? -1 : bonusMission(role, mis, ctx.misAdv, u, ctx.rencontre, u.contre, p.raidSurObjectif === T);
+      if (bm) { f += bm; det.push(dfAnc ? `mission ${mis} depuis ${nDF} tours +${bm}` : `mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
       if (u.type === 'brigade') { const tm = (TYPE_MISSION[missionBrig(mis)] || [0, 0, 0])[IDX_GENRE[g]]; if (tm) { f += tm; det.push(`${g} × mission ${tm > 0 ? '+' : ''}${tm}`); } }
       const mt = modTerrain(g, ctx.terrain); if (mt.m) { f += mt.m; } det.push(`terrain (${mt.det})`);
       if (role === 'def' && !ctx.rencontre) {
@@ -2705,7 +2709,7 @@ const AR = (() => {
       const pertesA = pa + extraA;
       for (const x of FA) { const part = A > 0 ? x.total / A : 1 / FA.length; const l = arr1(pertesA * part * (FA.length > 1 ? FA.length : 1) / (FA.length > 1 ? FA.length : 1)); perteCap(ac, x.u.id, FA.length > 1 ? arr1(pertesA * part) : pertesA, 'combat'); }
       perteCap(dc, def.id, pd_ + extraD, 'combat');
-      lignes.push(`    Pertes : ${FA.map(x => `${x.u.nom} −${pc(FA.length > 1 ? pertesA * (A > 0 ? x.total / A : 1 / FA.length) : pertesA)}`).join(', ')} ; ${def.nom} −${pc(pd_ + extraD)}${extraA ? ' (dont +2 % : recul d\'une défense qui cède le terrain)' : ''}`);
+      lignes.push(`    Pertes : ${FA.map(x => `${x.u.nom} −${pc(FA.length > 1 ? pertesA * (A > 0 ? x.total / A : 1 / FA.length) : pertesA)}`).join(', ')}${extraA ? ' (dont +2 % : la défense cède le terrain)' : ''} ; ${def.nom} −${pc(pd_ + extraD)}`);
       if (txtRecul) lignes.push('    ' + txtRecul);
       // recul du défenseur d'un hexagone, avance de l'attaquant
       if (recul && vivant(S, dc, def.id)) {
@@ -2829,7 +2833,7 @@ const AR = (() => {
     // Défense ferme : on note le tour où la mission devient active (bonus d'ancienneté), on l'oublie quand la brigade en change
     for (const c of ['bleu', 'rouge']) for (const u of U(S, c).filter(u => u.type === 'brigade')) {
       const p = Pn(S, c)[u.id]; if (!p) continue;
-      if (missionDe(S, c, u.id) === 'Défense ferme') { if (p.dfDepuis == null) p.dfDepuis = T; } else delete p.dfDepuis;
+      if (missionDe(S, c, u.id) === 'Défense ferme' || u.type === 'rid' && missionDe(S, c, u.id) === 'Défense') { if (p.dfDepuis == null) p.dfDepuis = T; } else delete p.dfDepuis;
     }
 
     /* --- 8. Connus mis à jour, comptes rendus, blocs SYNCHRO --- */

@@ -1387,6 +1387,12 @@ Une fois par partie ⇒ Once per game
 portée ⇒ range
 CLIC : choisir ⇒ CLICK: choose
 se chevauchent sans ⇒ overlap without
+# 10 déc. : règles des missions (blocs A et B)
+combat ou frappe ce tour : pas de remontée ⇒ combat or strike this turn: no recovery
+combat ou frappe ce tour ⇒ combat or strike this turn
+pas de remontée ⇒ no recovery
+mission Défense depuis ⇒ Defense mission since
+la défense cède le terrain ⇒ the defender gives ground
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
