@@ -1442,6 +1442,26 @@ placé(s) ⇒ placed
 (facultatif) ⇒ (optional)
 =Composition ⇒ Composition
 Une fois la brigade posée, sa fenêtre s'ouvre sur le plateau pour régler sa mission, sa direction, son fuseau et son axe LOG. ⇒ Once the brigade is placed, its window opens on the map to set its mission, direction, sector and supply route.
+pion(s) encore à placer. ⇒ unit(s) still to place.
+① Choisissez un pion dans l'ordre de bataille à gauche, ou ⇒ ① Pick a unit in the order of battle on the left, or
+Pion suivant : ⇒ Next unit:
+② Sa case ⇒ ② Its hex
+③ Sa mission ⇒ ③ Its mission
+Tous les pions sont placés ⇒ All units are placed
+Tous les pions sont placés, sans erreur : envoyez le déploiement. ⇒ All units are placed, no errors: send the deployment.
+À corriger : ⇒ To fix:
+② Cliquez sa case sur le plateau ⇒ ② Click its hex on the map
+(hexagone nord-ouest du bloc de 4) ⇒ (north-west hex of the block of 4)
+(hexagone de tête) ⇒ (lead hex)
+③ À corriger dans sa fenêtre : ⇒ ③ To fix in its window:
+Cliquez l'objectif sur la carte ⇒ Click the objective on the map
+Peignez le fuseau sur la carte ⇒ Paint the sector on the map
+Tracez la ligne finale sur la carte ⇒ Draw the final line on the map
+Tracez l'axe LOG, de la BSD à la brigade ⇒ Draw the supply route, from the DSB to the brigade
+=Placé ⇒ Placed
+erreur(s) à corriger avant l'envoi (voir Contrôles, à gauche). ⇒ error(s) to fix before sending (see Checks, on the left).
+Placez vos unités, puis cliquez « Envoyer le déploiement » dans la barre du haut. ⇒ Place your units, then click “Send deployment” in the top bar.
+Déploiement envoyé à l'arbitre. Vous pouvez le corriger et le renvoyer (bouton en haut) tant que la partie n'a pas commencé. ⇒ Deployment sent to the umpire. You can correct it and send it again (top button) until the game starts.
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [

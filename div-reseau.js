@@ -318,14 +318,15 @@
       <button class="fort" id="rn-dep">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button> <a href="${url('joueur')}">Page joueur →</a>`;
     let deja = false;
     const peindre = () => {
-      corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep;
-      if (!SOLO) return;
-      // solo : le bouton d'envoi passe dans la barre du haut, suivi du lien vers la page joueur une fois envoyé
-      const barre = document.getElementById('barre'); if (!barre) return;
+      // 10 déc. (Ben) : le bouton d'envoi est toujours dans la barre du haut, suivi du lien vers la page joueur une fois envoyé ; l'encadré ne garde que le texte
+      const barre = document.getElementById('barre');
+      if (!barre) { corps(html(deja)).querySelector('#rn-dep').onclick = envoyerDep; return; }
+      if (!SOLO) corps(`${code}<div>${deja ? 'Déploiement envoyé à l\'arbitre. Vous pouvez le corriger et le renvoyer (bouton en haut) tant que la partie n\'a pas commencé.' : 'Placez vos unités, puis cliquez « Envoyer le déploiement » dans la barre du haut.'}</div><a href="${url('joueur')}">Page joueur →</a>`);
       let b = document.getElementById('rn-dep-barre');
       if (!b) { b = document.createElement('span'); b.id = 'rn-dep-barre'; b.style.cssText = 'margin-left:auto;display:flex;gap:8px;align-items:center;margin-right:44px'; barre.appendChild(b); }
       b.innerHTML = `<button id="rn-dep" class="camp-btn" style="background:#c62828;border-color:#ffcdd2;color:#fff;font-weight:700">${deja ? 'Renvoyer le déploiement' : 'Envoyer le déploiement'}</button>${deja ? `<a href="${url('joueur')}" class="camp-btn" style="background:#2e7d32;color:#fff;text-decoration:none;font-weight:700;padding:4px 12px">Page joueur →</a>` : ''}`;
       b.querySelector('#rn-dep').onclick = envoyerDep;
+      if (window.majEnvoiDep) window.majEnvoiDep();   // mise-en-place.js : grisé tant qu'il reste des erreurs
     };
     const envoyerDep = async () => {
       const e = JSON.parse(localStorage.getItem(K.dep) || 'null');

@@ -8,7 +8,7 @@
   if (typeof tout !== 'function' || typeof panneauPion !== 'function') return;
 
   const css = `
-  #fm { position: absolute; top: 10px; right: 10px; width: 410px; max-height: calc(100% - 20px); overflow-y: auto; z-index: 40;
+  #fm { position: absolute; top: 10px; right: 10px; width: 410px; max-height: calc(100% - 20px); overflow-y: auto; z-index: 10000;   /* au-dessus de l'encadré de connexion (Ben, 10 déc.) */
     background: #fbfaf5; border: 1px solid #6b7a5a; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.35); font: 13px/1.35 system-ui, "Segoe UI", Arial, sans-serif; color: #1d2216; display: none; }
   #fm.ouvert { display: block; }
   #fm .fm-tete { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #fff; border-radius: 9px 9px 0 0; cursor: move; user-select: none; position: sticky; top: 0; z-index: 1; }

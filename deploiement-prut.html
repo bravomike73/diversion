@@ -142,7 +142,7 @@
 <script src="odb-prut.js?v=202612082025"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612091600" data-page="deploiement" data-plateau="prut"></script>
+<script src="div-reseau.js?v=202612101300" data-page="deploiement" data-plateau="prut"></script>
 
 <script>
 'use strict';
@@ -352,7 +352,7 @@ function controler(c) {
   }
   for (const x in occAppui) if (occAppui[x].length > MAX_APPUI) err.push(`${x} : ${occAppui[x].length} pions d'appui (${MAX_APPUI} au plus).`);
   for (const x in occBat) if (occBat[x].length > 1) err.push(`${x} : deux pions de niveau bataillon (${occBat[x].map(u => u.nom).join(', ')}).`);
-  if (restants.length) avert.unshift(`${restants.length} pion(s) à placer : ${restants.join(', ')}.`);
+  if (restants.length) avert.unshift(`${restants.length} pion(s) encore à placer.`);   // Ben, 10 déc. : un compteur ; la liste les montre en orange
   return { err, avert };
 }
 /* Rang de l'hexagone où l'axe est fautif (pour y poser la croix) */
@@ -1052,7 +1052,8 @@ document.getElementById('b-vider').onclick = () => {
 dessinerFond(); tout(); ajuster();
 window.DEPLOIEMENT = { etat: () => etat, controler, fiche, empriseBrigade, axeAuto, unites };
 </script>
-<script src="fenetre-mission.js?v=202612091300"></script>
+<script src="fenetre-mission.js?v=202612101300"></script>
+<script src="mise-en-place.js?v=202612101300"></script>
 <script src="mgrs.js?v=202612091630"></script>
 </body>
 </html>
