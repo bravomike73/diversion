@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : interface joueur (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101800"></script>
+<script src="i18n-en.js?v=202612101900"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -481,8 +481,9 @@ function axeAuto(c, u, p) {
 /* Position et orientation d'un pont sur le plateau : dessin fourni, sinon au plus près du cours d'eau dessiné, en travers du courant (Ben, 10 déc.) */
 function posePont(h) {
   if (P.pontsDessin && P.pontsDessin[h]) return P.pontsDessin[h];
-  const [cx, cy] = ctr(h), e = PL.eau(h), L = e && P.coursEauDessin && P.coursEauDessin[e.nom];
+  const [cx, cy] = ctr(h), e = PL.eau(h); let L = e && P.coursEauDessin && P.coursEauDessin[e.nom];
   if (!L || !L.length) return [cx, cy, 0];
+  if (typeof L[0] === 'number') { const Q = []; for (let i = 0; i + 1 < L.length; i += 2) Q.push([L[i], L[i + 1]]); L = Q; }   // tracé à plat (Prut)
   let bi = 0, bd = Infinity; L.forEach((p, i) => { const d = (p[0] - cx) ** 2 + (p[1] - cy) ** 2; if (d < bd) { bd = d; bi = i; } });
   const a = L[Math.max(0, bi - 2)], z = L[Math.min(L.length - 1, bi + 2)];
   return bd < (R * .9) ** 2 ? [L[bi][0], L[bi][1], Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90] : [cx, cy, Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90];
@@ -709,7 +710,7 @@ function dessinerJeu() {
       const p = Pn[u.id]; if (!p || !p.hex) continue;
       if (u.type === 'brigade' && document.getElementById('o-emprise').checked) for (const x of cases(u, p)) if (x && PL.dans(x))
         s += `<polygon points="${pts(x)}" fill="${coul}" fill-opacity=".17" stroke="${coul}" stroke-opacity=".55" stroke-width="1.2"/>`;
-      if (u.type === 'bsd') for (const x of cases(u, p)) if (x && PL.dans(x))
+      if (u.type === 'bsd' && document.getElementById('o-emprise').checked) for (const x of cases(u, p)) if (x && PL.dans(x))
         s += `<polygon points="${pts(x)}" fill="${coul}" fill-opacity="${u.type === 'bsd' ? .22 : .3}" stroke="${coul}" stroke-width="1.6"/>`;
     }
     // axes
@@ -1973,5 +1974,6 @@ window.JOUEUR = { dispositif, partie: () => partie, etat: () => etat, messageOrd
 
 </script>
 <script src="mgrs.js?v=202612091630"></script>
+<script src="fenetre-frago.js?v=202612101900"></script>
 </body>
 </html>

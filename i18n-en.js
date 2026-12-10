@@ -1501,6 +1501,28 @@ une section ⇒ one platoon
  bataillons ⇒  battalions
  compagnies ⇒  companies
  sections ⇒  platoons
+nous avons perdu ⇒ we lost
+pertes légères ⇒ light losses
+nous avons reconstitué ⇒ we reconstituted
+remise en condition légère ⇒ light reconditioning
+Recul forcé : trop affaiblie, la défense ferme cède ⇒ Forced withdrawal: too weakened, the hold defense gives way
+Mouvement : usée, ⇒ Movement: worn out,
+CAPOPS à ⇒ OPCAP at
+CAPOPS : nuit, ⇒ OPCAP: night,
+Direction et tête ⇒ Direction and head
+Délai et début ⇒ Lead time and start
+Début (EMD) : ⇒ Start (EMD):
+Jusque-là, la brigade garde sa mission actuelle ⇒ Until then, the brigade keeps its current mission
+mission actuelle : ⇒ current mission:
+Pas d'objectif : la brigade tient sur place. ⇒ No objective: the brigade holds in place.
+Ouvrir la fenêtre de mission ⇒ Open the mission window
+Fermer la fenêtre (l'ordre reste dans le panneau de gauche) ⇒ Close the window (the order stays in the left panel)
+Cliquez la nouvelle case de tête de la brigade. ⇒ Click the brigade's new head hex.
+Ligne finale : cliquez les hexagones dans l'ordre, d'un bout à l'autre. ⇒ Final line: click the hexes in order, end to end.
+=Précisions ⇒ Details
+touchée ( ⇒ hit (
+dégâts légers ⇒ light damage
+pertes estimées : ⇒ estimated losses:
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
