@@ -1393,6 +1393,40 @@ combat ou frappe ce tour ⇒ combat or strike this turn
 pas de remontée ⇒ no recovery
 mission Défense depuis ⇒ Defense mission since
 la défense cède le terrain ⇒ the defender gives ground
+# 10 déc. : PC (Recueil, Franchissement) et capacité de la BSD
+5 hexagones autour du PC ⇒ 5 hexes around the CP
+Aucune : la zone autour du PC ⇒ None: the area around the CP
+Jusqu'à nouvel ordre, les brigades amies peuvent se chevaucher ou se traverser sans perte de CAPOPS à 5 hexagones au plus du PC. ⇒ Until further orders, friendly brigades may overlap or pass through each other without CE loss within 5 hexes of the CP.
+Sans recueil, deux brigades qui se chevauchent perdent chacune 2 % de CAPOPS par tour. Le recueil cesse dès que le PC reçoit un autre ordre ; impossible pendant une Bascule de PC. ⇒ Without a passage of lines, two overlapping brigades each lose 2 % CE per turn. The passage of lines ends as soon as the CP receives another order; impossible during a CP displacement.
+Son hexagone ou un voisin, à 5 hexagones au plus du PC ⇒ Its own hex or an adjacent one, within 5 hexes of the CP
+Cours d'eau occupé par une brigade amie ⇒ River hex held by a friendly brigade
+Le génie pose un pont sur l'hexagone de cours d'eau où se trouve la brigade. Elle peut sortir par l'autre rive. ⇒ The engineers lay a bridge on the river hex where the brigade stands. It can exit on the far bank.
+Impossible pendant une Bascule de PC. De nuit, MEP doublée (travaux du génie). ⇒ Impossible during a CP displacement. At night, set-up time doubled (engineer works).
+Tant que le PC est en mouvement, ni Recueil ni Franchissement ne sont possibles. ⇒ While the CP is moving, neither Passage of lines nor River crossing is possible.
+La carte revient quand le pion disparaît. Comme tout pion réduit, la BSD-T est détruite si elle est attaquée. Impossible dès que la BSD a perdu un hexagone (75 % ou moins). ⇒ The card comes back when the counter disappears. Like any small counter, the DSB-T is destroyed if attacked. Impossible once the DSB has lost a hex (75 % or less).
+Il faut que l'axe logistique de la brigade soit ouvert. Impossible pendant une Bascule BSD, ou quand la BSD est à 50 % ou moins. ⇒ The brigade's logistic route must be open. Impossible during a DSB displacement, or when the DSB is at 50 % or less.
+BSD entamée : plus de BSD-T ⇒ DSB damaged: no more DSB-T
+BSD à 50 % ou moins : plus d'Effort LOG ⇒ DSB at 50 % or less: no more LOG surge
+BSD à 25 % : drones et GAM ne font plus que des mouvements ⇒ DSB at 25 %: drones and AMG can only move
+BSD détruite : plus de tirs des LRU ⇒ DSB destroyed: no more MLRS fire
+PC détruit ou neutralisé ⇒ CP destroyed or neutralized
+PC en mouvement ⇒ CP moving
+Franchissement : à 5 hexagones au plus du PC. ⇒ River crossing: within 5 hexes of the CP.
+Franchissement : l'hexagone doit être occupé par une brigade amie. ⇒ River crossing: the hex must be held by a friendly brigade.
+Recueil en place : nos brigades peuvent se chevaucher sans perte à 5 hexagones au plus du PC. ⇒ Passage of lines in place: our brigades may overlap without loss within 5 hexes of the CP.
+Notre BSD a perdu l'hexagone ⇒ Our DSB has lost hex
+Notre BSD a perdu les hexagones ⇒ Our DSB has lost hexes
+, pris par l'ennemi : capacité ⇒ , taken by the enemy: capacity
+Plus de BSD-T. ⇒ No more DSB-T.
+Plus d'Effort LOG. ⇒ No more LOG surge.
+Drones et GAM limités aux mouvements. ⇒ Drones and AMG limited to moves.
+Notre BSD est détruite : plus aucun flux logistique, plus de tirs des LRU. ⇒ Our DSB is destroyed: no logistic flow at all, no more MLRS fire.
+Notre PC a été pris par l'ennemi en ⇒ Our CP was taken by the enemy at
+: plus de Recueil ni de Franchissement. ⇒ : no more Passage of lines or River crossing.
+a détruit le PC ennemi en ⇒ destroyed the enemy CP at
+sur la BSD ennemie. ⇒ on the enemy DSB.
+Franchissement en ⇒ River crossing at
+impossible : le PC est en mouvement ou à plus de 5 hexagones. ⇒ impossible: the CP is moving or more than 5 hexes away.
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
