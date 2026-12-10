@@ -521,6 +521,19 @@ function posePont(h) {
 }
 const SYMB_PONT = 'M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10';
 const COUL_PONT_GENIE = '#7b1fa2';   // ponts construits par le génie : même taille, autre couleur
+/* Obstacles et fortifications : violet, bien visibles (Ben, 10 déc.) */
+const COUL_GENIE = '#7b1fa2';
+function svgFort(h, lib) {
+  const [x, y] = ctr(h), z = `M${f1(x - 18)} ${f1(y + 16)} l6 -9 l6 9 l6 -9 l6 9 l6 -9 l6 9`;
+  return `<polygon points="${pts(h)}" fill="${COUL_GENIE}" fill-opacity=".10" stroke="#fff" stroke-width="7" stroke-opacity=".7"/><polygon points="${pts(h)}" fill="none" stroke="${COUL_GENIE}" stroke-width="4" stroke-dasharray="9 5"/>`
+    + `<path d="${z}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${z}" fill="none" stroke="${COUL_GENIE}" stroke-width="3.5" stroke-linejoin="round"/>`
+    + `<text x="${f1(x)}" y="${f1(y - R * .55)}" text-anchor="middle" style="font:800 11px sans-serif;fill:${COUL_GENIE};stroke:#fff;stroke-width:3px;paint-order:stroke">${lib || 'FORT'}<title>Fortification (${h})</title></text>`;
+}
+function svgObstacle(h, lib) {
+  const [x, y] = ctr(h), r = R * .45, d = `M${f1(x - r)} ${f1(y - r)} L${f1(x + r)} ${f1(y + r)} M${f1(x + r)} ${f1(y - r)} L${f1(x - r)} ${f1(y + r)}`;
+  return `<polygon points="${pts(h)}" fill="none" stroke="${COUL_GENIE}" stroke-width="3" stroke-opacity=".8"/><path d="${d}" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="${d}" stroke="${COUL_GENIE}" stroke-width="6" stroke-linecap="round"/>`
+    + `<text x="${f1(x)}" y="${f1(y + R * .8)}" text-anchor="middle" style="font:800 11px sans-serif;fill:${COUL_GENIE};stroke:#fff;stroke-width:3px;paint-order:stroke">${lib || 'obstacle'}<title>Obstacle (${h})</title></text>`;
+}
 function dessinerFond() {
   const ter = document.getElementById('o-ter').checked, num = document.getElementById('o-num').checked, zon = document.getElementById('o-zone').checked;
   let s = `<image href="${P.fond}" x="0" y="0" width="${W}" height="${H}"/>`;
@@ -709,8 +722,7 @@ function dessinerJeu() {
     // fortifications
     for (const u of U) {
       const p = Pn[u.id]; if (u.type !== 'fort' || !p || !p.hex) continue;
-      const [x, y] = ctr(p.hex);
-      s += `<path d="M${f1(x - 12)} ${f1(y + 13)} l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6" fill="none" stroke="${coul}" stroke-width="2.4"/>`;
+      s += svgFort(p.hex);
     }
     // brigades : flèche, objectif, régiments, symbole
     let regs = '', brig = '';
@@ -1927,8 +1939,8 @@ const AR = (() => {
   const CAP_TOUR = { 'Attaque': -.5, 'Raid': -.5, 'Conquête de zone': -.5, 'Percée': -1, 'Exploitation': -.5,
     'Défense ferme': 1, 'Défense de zone': .5, "Défense d'usure": .5, 'Couverture': 1, 'Réserve': 2 };
   const bonusDF = n => n >= 20 ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0;
-  // Ben, 10 déc. : Défense ferme qui cède à 20 % ; brigade reconstituée en bataillon (50 %) sous 10 % ; brigade usée sous 30 % repliée en défense
-  const SEUIL_RECUL_DF = 20, SEUIL_BATAILLON = 10, CAP_BATAILLON = 50, SEUIL_USEE = 30;
+  // Ben, 10 déc. : Défense ferme qui cède à 30 % (relevé de 20 à 30 % le 10 déc. au soir) ; brigade reconstituée en bataillon (50 %) sous 10 % ; brigade usée sous 30 % repliée en défense
+  const SEUIL_RECUL_DF = 30, SEUIL_BATAILLON = 10, CAP_BATAILLON = 50, SEUIL_USEE = 30;
   const MISSION_BATAILLON = m => ({ 'Reconnaissance offensive': 'Reconnaissance', 'Mouvement': 'Mouvement', 'Attaque': 'Attaque', 'Raid': 'Attaque', 'Conquête de zone': 'Attaque', 'Percée': 'Attaque', 'Exploitation': 'Attaque' }[m] || 'Défense');
   const OFFENSIVES = new Set(['Attaque', 'Raid', 'Conquête de zone', 'Percée', 'Exploitation']);
   const RECULENT = new Set(['Défense de zone', "Défense d'usure", 'Couverture']);
@@ -2630,7 +2642,7 @@ const AR = (() => {
       J(`    ${CAMP[c]} ${nomU(c, id)} : ${ch ? 'axe LOG retracé (' + ch.length + ' hex.)' : 'aucun axe LOG possible'}`);
     }
 
-    /* Repli d'un hexagone, à l'écart de l'ennemi : brigade usée, défense ferme à 20 % (Ben, 10 déc.) ; renvoie le nouvel hexagone ou null */
+    /* Repli d'un hexagone, à l'écart de l'ennemi : brigade usée, défense ferme à 30 % (Ben, 10 déc.) ; renvoie le nouvel hexagone ou null */
     function replier(c, id) {
       const p = Pn(S, c)[id], u = uniteDe(c, id); if (!p || !p.hex) return null;
       const E = new Set(); for (const x of U(S, AUTRE(c)).filter(x => COMBAT.has(x.type) && vivant(S, AUTRE(c), x.id))) for (const h of casesDe(S, AUTRE(c), x.id)) E.add(h);
@@ -2954,7 +2966,7 @@ const AR = (() => {
         crb(dc, def.id, 'cbt', `Mêlée : attaquée en ${tr.hex} par ${vus} : ${issue}. Pertes −${pc(pd_ + extraD)}.`, `${def.nom} attaquée en ${tr.hex} : ${res.toLowerCase()}${txtRecul ? ' (' + txtRecul + ')' : ''}. Pertes : −${pc(pd_ + extraD)}.`); }
     }
     if (!combats.length) J('  Aucun combat.');
-    // Défense ferme réduite à 20 % ou moins au contact de l'ennemi : recul forcé d'un hexagone, une fois (Ben, 10 déc.)
+    // Défense ferme réduite à 30 % ou moins au contact de l'ennemi : recul forcé d'un hexagone, une fois (Ben, 10 déc.)
     for (const c of ['bleu', 'rouge']) for (const u of U(S, c).filter(u => u.type === 'brigade' && vivant(S, c, u.id))) {
       const p = Pn(S, c)[u.id]; if (p.recul20 || missionDe(S, c, u.id) !== 'Défense ferme' || (p.cap ?? 100) > SEUIL_RECUL_DF || !voisinsCombat(c, casesDe(S, c, u.id))) continue;
       const h0 = p.hex, h1 = replier(c, u.id); p.recul20 = true; delete p.dfCalme;
@@ -3070,7 +3082,7 @@ const AR = (() => {
       if (S.fin) L.push('', 'FIN DE PARTIE : ' + S.fin.txt);
       textes[c] = L.join('\n');
       const pions = {}; for (const [id, p] of Object.entries(X.pions)) pions[id] = { hex: p.hex, k: p.k, mission: p.mission, cap: p.cap ?? 100, objectif: p.objectif || null, perdus: p.perdus || null, neutre: p.neutre || 0, fuseau: p.fuseau || [], ligne: p.ligne || [], horaire: p.horaire || null, axe: p.axe || [], dispo: p.dispo || null, etire: p.etire || null, bataillon: p.bataillon || null };
-      synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c], fin: S.fin ? { gagnant: S.fin.gagnant, txt: S.fin.txt } : null, ponts: { construits: [...S.marqueurs.ponts], detruits: [...S.marqueurs.pontsDetruits] } };
+      synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c], fin: S.fin ? { gagnant: S.fin.gagnant, txt: S.fin.txt } : null, ponts: { construits: [...S.marqueurs.ponts], detruits: [...S.marqueurs.pontsDetruits] }, marqueurs: { obstacles: S.marqueurs.obstacles.map(o => ({ hex: o.hex, camp: o.camp })), forts: S.marqueurs.forts.filter(f => f.camp === c).map(f => ({ hex: f.hex })) } };
     }
     S.tour = T + 1;
     for (const c of ['bleu', 'rouge']) for (const p of Object.values(S.camps[c].pions)) delete p.raidSurObjectif;
@@ -3196,8 +3208,8 @@ function dessinerCible() {
   const X = etatVue(); let s = '';
   if (X) {
     const M = X.marqueurs;
-    for (const f of M.forts) { const [x, y] = ctr(f.hex); s += `<polygon points="${pts(f.hex)}" fill="none" stroke="#5d4037" stroke-width="4" stroke-dasharray="7 4"/><text x="${f1(x)}" y="${f1(y - R * .55)}" text-anchor="middle" class="mq">FORT</text>`; }
-    for (const o of M.obstacles) { const [x, y] = ctr(o.hex), r = R * .5; s += `<path d="M${f1(x - r)} ${f1(y - r)} L${f1(x + r)} ${f1(y + r)} M${f1(x + r)} ${f1(y - r)} L${f1(x - r)} ${f1(y + r)}" stroke="${COUL[o.camp]}" stroke-width="5" opacity=".8"/><text x="${f1(x)}" y="${f1(y + R * .75)}" text-anchor="middle" class="mq">obstacle</text>`; }
+    for (const f of M.forts) s += svgFort(f.hex, `FORT ${NOMC[f.camp] || ''}`.trim());
+    for (const o of M.obstacles) s += svgObstacle(o.hex, `obstacle ${NOMC[o.camp] || ''}`.trim());
     for (const h of M.ponts) { const [x, y, deg] = posePont(h); s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#fff" stroke-width="5" fill="none" opacity=".8"><path d="${SYMB_PONT}"/></g><g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="${COUL_PONT_GENIE}" stroke-width="2.6" fill="none"><path d="${SYMB_PONT}"/></g><text x="${f1(x)}" y="${f1(y - 16)}" text-anchor="middle" class="mq">pont</text>`; }
     for (const h of M.pontsDetruits) { const [x, y] = posePont(h); s += `<text x="${f1(x)}" y="${f1(y + 9)}" text-anchor="middle" style="font:900 28px sans-serif;fill:#d32f2f;stroke:#fff;stroke-width:2;paint-order:stroke">✕</text><text x="${f1(x)}" y="${f1(y - 14)}" text-anchor="middle" class="mq">pont détruit</text>`; }
     for (const h of M.routes) s += `<polygon points="${pts(h)}" fill="#8d6e63" fill-opacity=".35" stroke="#5d4037" stroke-width="1.5"/>`;

@@ -410,6 +410,19 @@ function axeAuto(c, u, p) {
 }
 
 /* ====== Dessin ====== */
+/* Obstacles et fortifications : violet, bien visibles (Ben, 10 déc.) */
+const COUL_GENIE = '#7b1fa2';
+function svgFort(h, lib) {
+  const [x, y] = ctr(h), z = `M${f1(x - 18)} ${f1(y + 16)} l6 -9 l6 9 l6 -9 l6 9 l6 -9 l6 9`;
+  return `<polygon points="${pts(h)}" fill="${COUL_GENIE}" fill-opacity=".10" stroke="#fff" stroke-width="7" stroke-opacity=".7"/><polygon points="${pts(h)}" fill="none" stroke="${COUL_GENIE}" stroke-width="4" stroke-dasharray="9 5"/>`
+    + `<path d="${z}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${z}" fill="none" stroke="${COUL_GENIE}" stroke-width="3.5" stroke-linejoin="round"/>`
+    + `<text x="${f1(x)}" y="${f1(y - R * .55)}" text-anchor="middle" style="font:800 11px sans-serif;fill:${COUL_GENIE};stroke:#fff;stroke-width:3px;paint-order:stroke">${lib || 'FORT'}<title>Fortification (${h})</title></text>`;
+}
+function svgObstacle(h, lib) {
+  const [x, y] = ctr(h), r = R * .45, d = `M${f1(x - r)} ${f1(y - r)} L${f1(x + r)} ${f1(y + r)} M${f1(x + r)} ${f1(y - r)} L${f1(x - r)} ${f1(y + r)}`;
+  return `<polygon points="${pts(h)}" fill="none" stroke="${COUL_GENIE}" stroke-width="3" stroke-opacity=".8"/><path d="${d}" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="${d}" stroke="${COUL_GENIE}" stroke-width="6" stroke-linecap="round"/>`
+    + `<text x="${f1(x)}" y="${f1(y + R * .8)}" text-anchor="middle" style="font:800 11px sans-serif;fill:${COUL_GENIE};stroke:#fff;stroke-width:3px;paint-order:stroke">${lib || 'obstacle'}<title>Obstacle (${h})</title></text>`;
+}
 function dessinerFond() {
   const ter = document.getElementById('o-ter').checked, num = document.getElementById('o-num').checked, zon = document.getElementById('o-zone').checked;
   let s = `<image href="${P.fond}" x="0" y="0" width="${W}" height="${H}"/>`;
@@ -574,8 +587,7 @@ function dessinerJeu() {
     // fortifications
     for (const u of U) {
       const p = Pn[u.id]; if (u.type !== 'fort' || !p || !p.hex) continue;
-      const [x, y] = ctr(p.hex);
-      s += `<path d="M${f1(x - 12)} ${f1(y + 13)} l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6" fill="none" stroke="${coul}" stroke-width="2.4"/>`;
+      s += svgFort(p.hex);
     }
     // brigades : flèche, objectif, régiments, symbole
     let regs = '', brig = '';
