@@ -759,7 +759,7 @@ const capaciteBSD = p => p && p.hex ? Math.max(0, 100 - 25 * (p.perdus || []).le
 const BSD_MIN = def => def.id === 'bsd-t' ? 75 : def.id === 'effort-log' ? 50 : def.id === 'mouvement' ? null
   : def.pion.some(t => t === 'drone' || t === 'gam') ? 25 : def.pion.includes('lru') ? 0 : null;
 const MOTIF_BSD = { 75: 'BSD à 75 % ou moins : plus de BSD-T', 50: 'BSD à 50 % ou moins : plus d\'Effort LOG', 25: 'BSD à 25 % ou moins : drones et GAM ne font plus que des mouvements', 0: 'BSD à 0 % : plus de tirs des LRU' };
-const NEUTRE_BSD = { 'frappe-drone': 5, 'frappe-en-profondeur': 10, 'out-of-contact-attack': 10, 'frappe-aae': 15, 'raid-aero': 20, 'bombardement': 25 };
+const NEUTRE_BSD = { 'frappe-drone': 5, 'frappe-en-profondeur': 10, 'out-of-contact-attack': 15, 'frappe-aae': 15, 'raid-aero': 20, 'bombardement': 25 };
 /* Fiches des deux actions ajoutées (pas de carte imprimée) */
 window.FICHES_CARTES.mouvement = { id: 'mouvement', fam: 'Mouvements', nom: 'Mouvement', taux: '100 %', mep: ['4 h', '2 tours'], ret: ['0 h', 'sans objet'],
   lignes: [['Pion', 'Tout pion réduit (B ZARR : MEP 2 h)'], ['Portée', 'Tout le plateau'], ['Cible', "L'hexagone de destination"], ['Jauge', 'Aucune']],
