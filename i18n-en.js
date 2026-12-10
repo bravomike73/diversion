@@ -1436,6 +1436,12 @@ Frappe aérienne de précision sur une unité ennemie identifiée. Brigade : −
 PC : neutralisé (REMEC). BSD : −15 points de fonctionnement. De nuit, taux divisé par deux. ⇒ CP: neutralized (REMEC). DSB: −15 operating points. At night, rate halved.
 RID et RBD adoptent leur mission en 2 h (1 tour). ⇒ RID and RBD adopt their mission in 2 h (1 turn).
 Flux log = ⇒ Log flow =
+# ===== Mise en place : ordre de bataille classé comme sur la page joueur (10 déc.) =====
+pions placés ⇒ units placed
+placé(s) ⇒ placed
+(facultatif) ⇒ (optional)
+=Composition ⇒ Composition
+Une fois la brigade posée, sa fenêtre s'ouvre sur le plateau pour régler sa mission, sa direction, son fuseau et son axe LOG. ⇒ Once the brigade is placed, its window opens on the map to set its mission, direction, sector and supply route.
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
