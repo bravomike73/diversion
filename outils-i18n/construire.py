@@ -32,6 +32,7 @@ window.I18N_EN_REGLES = [
   [/\bAppui LRU de (.+?) \(\+2\) : /g, 'MLRS support from $1 (+2): '],
   [/\bil y a (\d+) h\b/g, '$1 h ago'],
   [/\b(\d+) h de route\)/g, '$1 h on the road)'],
+  [/\bBSD à (\d+) %/g, 'DSB at $1 %'],
 ];
 '''
 open(sys.argv[1], 'w', encoding='utf-8').write(out)

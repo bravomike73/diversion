@@ -1212,7 +1212,7 @@ Rayon de 5 hexagones autour du pion ⇒ 5-hex radius around the unit
 Reconnaissance aérienne : révèle les unités ennemies de la zone. ⇒ Air reconnaissance: reveals the enemy units in the area.
 Reconstruit un pont détruit ou crée un nouveau pont. Les unités et les axes logistiques peuvent à nouveau franchir le cours d'eau à cet endroit. ⇒ Rebuilds a destroyed bridge or creates a new one. Units and supply routes can cross the river there again.
 Remise en condition : le pion neutralisé redevient apte. ⇒ Refit: the neutralized unit becomes fit again.
-Remonte d'un coup la CAPOPS de la brigade de 10 % (100 % au plus). ⇒ Raises the brigade's CE by 10% at once (100% max).
+Remonte d'un coup la CAPOPS de la brigade de 10 % × le taux de fonctionnement de la BSD (100 % au plus). ⇒ Raises the brigade's CE by 10% × the DSB operating rate at once (100% max).
 Renseignement d'origine humaine en profondeur : révèle les unités ennemies de la zone. ⇒ Deep human intelligence: reveals the enemy units in the area.
 Renseignement d'origine électromagnétique : révèle tous les pions émetteurs de la zone (PC, BSD, LRU, SAMP, SATCP, GE, GAM, unités drone) et donne le nom des brigades présentes. ⇒ Signals intelligence: reveals all emitting units in the area (CP, DSB, MLRS, SAM, MANPADS, EW, AMG, drone units) and names the brigades present.
 Retrace l'axe logistique d'une brigade vers la BSD par un autre itinéraire (plaine ou route uniquement). ⇒ Redraws a brigade's supply route to the DSB along another path (plain or road only).
@@ -1435,6 +1435,7 @@ BSD à 0 % : plus de tirs des LRU ⇒ DSB at 0 %: no more MLRS fire
 Frappe aérienne de précision sur une unité ennemie identifiée. Brigade : −8 % de CAPOPS (−4 % si elle est motorisée). RID et bataillon B ZARR : −12 %. RBD : −24 %. Pion réduit : neutralisé. ⇒ Precision air strike on an identified enemy unit. Brigade: −8 % CE (−4 % if motorized). RID and B ZARR battalion: −12 %. RBD: −24 %. Small counter: neutralized.
 PC : neutralisé (REMEC). BSD : −15 points de fonctionnement. De nuit, taux divisé par deux. ⇒ CP: neutralized (REMEC). DSB: −15 operating points. At night, rate halved.
 RID et RBD adoptent leur mission en 2 h (1 tour). ⇒ RID and RBD adopt their mission in 2 h (1 turn).
+Flux log = ⇒ Log flow =
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
@@ -1458,4 +1459,5 @@ window.I18N_EN_REGLES = [
   [/\bAppui LRU de (.+?) \(\+2\) : /g, 'MLRS support from $1 (+2): '],
   [/\bil y a (\d+) h\b/g, '$1 h ago'],
   [/\b(\d+) h de route\)/g, '$1 h on the road)'],
+  [/\bBSD à (\d+) %/g, 'DSB at $1 %'],
 ];
