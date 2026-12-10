@@ -47,6 +47,7 @@
   .compo label { display: block; }
   .hexc { fill: transparent; stroke: rgba(40,40,40,.4); stroke-width: .7; cursor: pointer; }
   .hexc:hover { fill: rgba(255,200,0,.3); }
+  .sans-grille .hexc { stroke: none; }
   .nom { font-size: 11px; font-weight: 700; fill: #1d1d1d; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
   .num { font-size: 8.5px; fill: #333; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 2px; }
   .pion-txt { font-size: 7.5px; font-weight: 700; fill: #fff; }
@@ -181,9 +182,12 @@
     <label><input type="checkbox" id="o-lim" checked> Limites et lignes PL</label>
     <label><input type="checkbox" id="o-num"> Coordonnées MGRS</label>
     <label><input type="checkbox" id="o-ter"> Terrains en couleur</label>
+    <label><input type="checkbox" id="o-grille" checked> Contour des hexagones</label>
     <div class="titre">Unités</div>
     <label><input type="checkbox" id="o-fuseaux" checked> Fuseaux des brigades</label>
-    <label><input type="checkbox" id="o-axes" checked> Axes LOG</label>
+    <label><input type="checkbox" id="o-axes" checked> Flux log (axes LOG)</label>
+    <label><input type="checkbox" id="o-emprise" checked> Zones occupées par les brigades</label>
+    <label><input type="checkbox" id="o-itin" checked> Itinéraires des pions</label>
     <label><input type="checkbox" id="o-eni" checked> Ennemis repérés</label>
     <label><input type="checkbox" id="o-eni-vieux" checked> Anciennes positions ENI</label>
     <label style="display:none"><input type="checkbox" id="o-autre"> Voir l'autre camp (arbitre)</label>
@@ -226,7 +230,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="plateaux.js?v=202612101530"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="animation-plateau.js?v=202612091700"></script>
+<script src="animation-plateau.js?v=202612101800"></script>
 <script src="fenetre-cr.js?v=202612091600"></script>
 <script src="div-reseau.js?v=202612101300" data-page="joueur" data-plateau="azov"></script>
 
@@ -480,6 +484,75 @@ function axeAuto(c, u, p) {
 }
 
 /* ====== Dessin ====== */
+/* Position et orientation d'un pont sur le plateau : dessin fourni, sinon au plus près du cours d'eau dessiné, en travers du courant (Ben, 10 déc.) */
+function posePont(h) {
+  if (P.pontsDessin && P.pontsDessin[h]) return P.pontsDessin[h];
+  const [cx, cy] = ctr(h), e = PL.eau(h), L = e && P.coursEauDessin && P.coursEauDessin[e.nom];
+  if (!L || !L.length) return [cx, cy, 0];
+  let bi = 0, bd = Infinity; L.forEach((p, i) => { const d = (p[0] - cx) ** 2 + (p[1] - cy) ** 2; if (d < bd) { bd = d; bi = i; } });
+  const a = L[Math.max(0, bi - 2)], z = L[Math.min(L.length - 1, bi + 2)];
+  return bd < (R * .9) ** 2 ? [L[bi][0], L[bi][1], Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90] : [cx, cy, Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90];
+}
+const SYMB_PONT = 'M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10';
+const COUL_PONT_GENIE = '#7b1fa2';   // ponts construits par le génie : même taille, autre couleur
+/* Obstacles et fortifications : violet, bien visibles (Ben, 10 déc.) */
+const COUL_GENIE = '#7b1fa2';
+function svgFort(h, lib) {
+  const [x, y] = ctr(h), z = `M${f1(x - 18)} ${f1(y + 16)} l6 -9 l6 9 l6 -9 l6 9 l6 -9 l6 9`;
+  return `<polygon points="${pts(h)}" fill="${COUL_GENIE}" fill-opacity=".10" stroke="#fff" stroke-width="7" stroke-opacity=".7"/><polygon points="${pts(h)}" fill="none" stroke="${COUL_GENIE}" stroke-width="4" stroke-dasharray="9 5"/>`
+    + `<path d="${z}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${z}" fill="none" stroke="${COUL_GENIE}" stroke-width="3.5" stroke-linejoin="round"/>`
+    + `<text x="${f1(x)}" y="${f1(y - R * .55)}" text-anchor="middle" style="font:800 11px sans-serif;fill:${COUL_GENIE};stroke:#fff;stroke-width:3px;paint-order:stroke">${lib || 'FORT'}<title>Fortification (${h})</title></text>`;
+}
+function svgObstacle(h, lib) {
+  const [x, y] = ctr(h), r = R * .45, d = `M${f1(x - r)} ${f1(y - r)} L${f1(x + r)} ${f1(y + r)} M${f1(x + r)} ${f1(y - r)} L${f1(x - r)} ${f1(y + r)}`;
+  return `<polygon points="${pts(h)}" fill="none" stroke="${COUL_GENIE}" stroke-width="3" stroke-opacity=".8"/><path d="${d}" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="${d}" stroke="${COUL_GENIE}" stroke-width="6" stroke-linecap="round"/>`
+    + `<text x="${f1(x)}" y="${f1(y + R * .8)}" text-anchor="middle" style="font:800 11px sans-serif;fill:${COUL_GENIE};stroke:#fff;stroke-width:3px;paint-order:stroke">${lib || 'obstacle'}<title>Obstacle (${h})</title></text>`;
+}
+/* Tracés qui suivent les routes dessinées au pixel près (Ben, 10 déc.) : flux log et itinéraires des pions */
+let GRAPHE_ROUTES = null;
+function grapheRoutes() {
+  if (GRAPHE_ROUTES) return GRAPHE_ROUTES;
+  const N = new Map(), cle = (x, y) => Math.round(x / 2) + ',' + Math.round(y / 2);
+  const noeud = (x, y) => { const k = cle(x, y); if (!N.has(k)) N.set(k, { k, x, y, v: [] }); return N.get(k); };
+  for (const t0 of P.routesDessin || []) {
+    const t = t0.flat();
+    for (let i = 2; i + 1 < t.length; i += 2) {
+      const a = noeud(t[i - 2], t[i - 1]), b = noeud(t[i], t[i + 1]); if (a === b) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y); a.v.push([b, d]); b.v.push([a, d]);
+    }
+  }
+  return (GRAPHE_ROUTES = { N: [...N.values()], pres: new Map() });
+}
+function noeudPres(h) {
+  const G = grapheRoutes(); if (G.pres.has(h)) return G.pres.get(h);
+  const [x, y] = ctr(h); let best = null, bd = (R * .75) ** 2;
+  for (const n of G.N) { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n; } }
+  G.pres.set(h, best); return best;
+}
+function routeEntre(a, b) {   // points du tracé de route de a à b (hexagones voisins reliés par la route), sinon null
+  const k = HEX.cote(a, b); if (k < 0) return null;
+  const sur = (h, s) => !!PL.groupes[h] && PL.groupes[h].some(g => g.includes(s));
+  if (!sur(a, k) || !sur(b, (k + 3) % 6)) return null;
+  const na = noeudPres(a), nb = noeudPres(b); if (!na || !nb) return null;
+  const D = new Map([[na, 0]]), prec = new Map(), file = [na], lim = R * 4;
+  while (file.length) {
+    file.sort((x, y) => D.get(x) - D.get(y)); const n = file.shift(); if (n === nb) break; const dn = D.get(n); if (dn > lim) break;
+    for (const [m, d] of n.v) { const nd = dn + d; if (!D.has(m) || nd < D.get(m)) { D.set(m, nd); prec.set(m, n); file.push(m); } }
+  }
+  if (!D.has(nb)) return null;
+  const L = [nb]; while (L[0] !== na) L.unshift(prec.get(L[0]));
+  return L.map(n => [n.x, n.y]);
+}
+function traceSuivi(ch) {   // chemin d'hexagones → attribut d du tracé (route au pixel près quand il y en a une, sinon de centre à centre)
+  if (!ch || !ch.length) return '';
+  let Lp = [ctr(ch[0])];
+  for (let i = 1; i < ch.length; i++) {
+    const r = routeEntre(ch[i - 1], ch[i]);
+    if (r) { Lp.push(r[0]); Lp = Lp.concat(r.slice(1)); } else Lp.push(ctr(ch[i]));
+  }
+  if (ch.length > 1) Lp.push(ctr(ch[ch.length - 1]));
+  return Lp.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join(' ');
+}
 function dessinerFond() {
   const ter = document.getElementById('o-ter').checked, num = document.getElementById('o-num').checked, zon = document.getElementById('o-zone').checked;
   let s = `<image href="${P.fond}" x="0" y="0" width="${W}" height="${H}"/>`;
@@ -512,6 +585,12 @@ function dessinerFond() {
     else { [x, y] = ctr(p.hex); deg = 0; }
     s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#111" stroke-width="2.6" fill="none"><path d="M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10"/></g>`;
   }
+  { const M = (typeof partie !== 'undefined' && partie && partie.ponts) || {};
+    for (const h of M.construits || []) { const [x, y, deg] = posePont(h); s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#fff" stroke-width="5" fill="none" opacity=".8"><path d="${SYMB_PONT}"/></g><g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="${COUL_PONT_GENIE}" stroke-width="2.6" fill="none"><path d="${SYMB_PONT}"/><title>Pont construit par le génie (${h})</title></g>`; }
+    const Q = (typeof partie !== 'undefined' && partie && partie.marqueurs) || {};
+    for (const o of Q.forts || []) s += svgFort(o.hex);
+    for (const o of Q.obstacles || []) s += svgObstacle(o.hex, o.camp === camp() ? 'obstacle' : 'obstacle ennemi');
+    for (const h of M.detruits || []) if (!(M.construits || []).includes(h)) { const [x, y] = posePont(h); s += `<text x="${f1(x)}" y="${f1(y + 8)}" text-anchor="middle" style="font:900 22px sans-serif;fill:#d32f2f;stroke:#fff;stroke-width:2;paint-order:stroke">✕<title>Pont détruit (${h})</title></text>`; } }
   if (document.getElementById('o-lim').checked) { const chemin = L => 'M' + L.map(p => p[0] + ' ' + p[1]).join(' L');
     for (const n in (P.limitesDessin || {})) {
       s += `<path d="${chemin(P.limitesDessin[n])}" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><path d="${chemin(P.limitesDessin[n])}" fill="none" stroke="#111" stroke-width="4"/>`;
@@ -643,7 +722,7 @@ function dessinerJeu() {
     // emprises
     for (const u of U) {
       const p = Pn[u.id]; if (!p || !p.hex) continue;
-      if (u.type === 'brigade') for (const x of cases(u, p)) if (x && PL.dans(x))
+      if (u.type === 'brigade' && document.getElementById('o-emprise').checked) for (const x of cases(u, p)) if (x && PL.dans(x))
         s += `<polygon points="${pts(x)}" fill="${coul}" fill-opacity=".17" stroke="${coul}" stroke-opacity=".55" stroke-width="1.2"/>`;
       if (u.type === 'bsd') for (const x of cases(u, p)) if (x && PL.dans(x))
         s += `<polygon points="${pts(x)}" fill="${coul}" fill-opacity="${u.type === 'bsd' ? .22 : .3}" stroke="${coul}" stroke-width="1.6"/>`;
@@ -651,12 +730,14 @@ function dessinerJeu() {
     // axes
     if (document.getElementById('o-axes').checked) for (const u of U) {
       const p = Pn[u.id]; if (u.type !== 'brigade' || !p || !p.axe || p.axe.length < 1) continue;
-      const d = p.axe.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ');
+      const d = traceSuivi(p.axe);
       const fl = fluxLog(c, u, p), coupe = !fl || fl.coupe;
+      s += `<g opacity=".72">`;
       const z = coupe ? null : Math.max(0, (fl.h - 7) / .5), col = coupe ? '#8a8a8a' : z === 0 ? '#2e9e44' : z < 5 ? '#f08c00' : '#d32f2f';
       s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
       s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
       if (!coupe) s += `<path class="flux-anim" d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 13" stroke-linecap="round" opacity=".9"/>`;
+      s += `</g>`;
       const fin = p.axe[p.axe.length - 1], [fx, fy] = ctr(fin);
       if (coupe) {   // croix à l'endroit de la coupure
         const i = coupureAxe(c, p), hc = p.axe[Math.max(0, Math.min(p.axe.length - 1, i))], [cx, cy] = ctr(hc), r = R * .32;
@@ -668,8 +749,7 @@ function dessinerJeu() {
     // fortifications
     for (const u of U) {
       const p = Pn[u.id]; if (u.type !== 'fort' || !p || !p.hex) continue;
-      const [x, y] = ctr(p.hex);
-      s += `<path d="M${f1(x - 12)} ${f1(y + 13)} l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6" fill="none" stroke="${coul}" stroke-width="2.4"/>`;
+      s += svgFort(p.hex);
     }
     // brigades : flèche, objectif, régiments, symbole
     let regs = '', brig = '';
@@ -1186,11 +1266,12 @@ function dessinerCible() {
     if (u.type !== 'brigade') { const [x, y] = ctr(p.hex); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .7)}" fill="none" stroke="#fff" stroke-width="7"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .7)}" fill="none" stroke="#e65100" stroke-width="4"/>`; }
     s += `</g>`;
   }
-  for (const u of unites(camp())) {   // mouvements en cours ou ordonnés : chemin prévu
+  if (document.getElementById('o-itin').checked) for (const u of unites(camp())) {   // mouvements en cours ou ordonnés : chemin prévu
     const o = dernierOrdre(camp(), u.id), p = pions()[u.id];
     if (!o || o.carte !== 'mouvement' || !p || !p.hex || p.hex === o.cible) continue;
     const ch = o.chemin && o.chemin.includes(p.hex) ? o.chemin.slice(o.chemin.indexOf(p.hex)) : [p.hex, o.cible];
-    s += `<path d="${ch.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ')}" fill="none" stroke="#e65100" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#fleche-o)" opacity=".85"/>`;
+    const dI = traceSuivi(ch);
+    s += `<path d="${dI}" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="${dI}" fill="none" stroke="#e65100" stroke-width="3" stroke-dasharray="7 4" stroke-linejoin="round" marker-end="url(#fleche-o)" opacity=".8"/>`;
   }
   if (brouillon && ROLES.includes(mode)) for (const id of eligibles(mode)) {
     const u = uniteDe(camp(), id), p = pions()[id], hs = u.type === 'brigade' ? cases(u, p).filter(x => x && PL.dans(x)) : [p.hex];
@@ -1682,7 +1763,7 @@ document.getElementById('cases').addEventListener('mousemove', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (mode) mode = null; else { brouillon = null; carteChoisie = null; } toutJoueur(); } });
 document.querySelectorAll('.camp-btn[data-camp]').forEach(b => b.onclick = () => { etat.camp = b.dataset.camp; brouillon = null; carteChoisie = null; mode = null; sauver(); dessinerFond(); toutJoueur(); });
 /* Menu « Afficher » : réglages gardés d'une séance à l'autre */
-const CLE_AFF = 'aigles-affichage-tokmak-v1', AFF_IDS = ['o-lim', 'o-num', 'o-ter', 'o-fuseaux', 'o-axes', 'o-eni', 'o-eni-vieux', 'o-autre'];
+const CLE_AFF = 'aigles-affichage-tokmak-v1', AFF_IDS = ['o-lim', 'o-num', 'o-ter', 'o-grille', 'o-fuseaux', 'o-axes', 'o-emprise', 'o-itin', 'o-eni', 'o-eni-vieux', 'o-autre'];
 { const a = JSON.parse(localStorage.getItem(CLE_AFF) || '{}'); for (const id of AFF_IDS) if (id in a) document.getElementById(id).checked = a[id]; }
 document.getElementById('o-autre').checked = false;   // 9 déc. : un joueur ne voit pas l'autre camp
 const sauverAff = () => localStorage.setItem(CLE_AFF, JSON.stringify(Object.fromEntries(AFF_IDS.map(id => [id, document.getElementById(id).checked]))));
@@ -1690,7 +1771,9 @@ document.getElementById('b-aff').onclick = e => { e.stopPropagation(); document.
 document.getElementById('menu-aff').onclick = e => e.stopPropagation();
 document.addEventListener('click', () => document.getElementById('menu-aff').classList.remove('ouvert'));
 for (const id of ['o-num', 'o-ter', 'o-zone', 'o-lim']) document.getElementById(id).onchange = () => { sauverAff(); dessinerFond(); };
-for (const id of ['o-axes', 'o-eni', 'o-eni-vieux']) document.getElementById(id).onchange = () => { sauverAff(); toutJoueur(); };
+for (const id of ['o-axes', 'o-emprise', 'o-itin', 'o-eni', 'o-eni-vieux']) document.getElementById(id).onchange = () => { sauverAff(); toutJoueur(); };
+const majGrille = () => document.getElementById('carte').classList.toggle('sans-grille', !document.getElementById('o-grille').checked);
+document.getElementById('o-grille').onchange = () => { sauverAff(); majGrille(); }; majGrille();
 document.getElementById('o-autre').onchange = () => { sauverAff(); toutJoueur(); };
 document.getElementById('o-fuseaux').onchange = () => { sauverAff(); toutJoueur(); };
 /* ====== Vue : plateau plein écran, zoom à la molette, déplacement à la souris, mini-carte (7 déc.) ====== */
@@ -1833,6 +1916,18 @@ document.getElementById('b-cr').onclick = () => {
 };
 /* Bloc de synchronisation envoyé par l'arbitre :
    SYNCHRO {"tour":2,"camps":{"bleu":{"pions":{"b-11BP":{"hex":"1511","k":1,"mission":"..."}},"retirer":["b-grm1"],"jauges":{"pc":100,"corps":10},"connus":[{"hex":"1303","sym":"moto","ech":"X","nom":"brigade motorisée"}],"retours":{"frago":0},"pcEnMouvement":false,"cr":"texte"}}} */
+/* Ponts construits ou détruits connus par le compte rendu : le réseau du plateau en tient compte (chemins, axes) */
+const GROUPES_BASE = JSON.parse(JSON.stringify(PL.groupes));
+function appliquerPontsJoueur() {
+  for (const h of Object.keys(PL.groupes)) delete PL.groupes[h];
+  Object.assign(PL.groupes, JSON.parse(JSON.stringify(GROUPES_BASE)));
+  const M = partie && partie.ponts; if (!M) return;
+  for (const h of M.construits || []) PL.groupes[h] = [[0, 1, 2, 3, 4, 5]];
+  for (const h of M.detruits || []) if (PL.groupes[h] && PL.eau(h) && !(M.construits || []).includes(h)) {
+    const g = []; for (const x of PL.groupes[h]) for (const r of [0, 1]) { const y = x.filter(k => PL.rive(h, k) === r); if (y.length) g.push(y); }
+    PL.groupes[h] = g;
+  }
+}
 function appliquerSynchro(t0) {
   const t = t0.indexOf('SYNCHRO') >= 0 ? t0.slice(t0.indexOf('SYNCHRO')) : t0, i = t.indexOf('{');
   try {
@@ -1848,11 +1943,14 @@ function appliquerSynchro(t0) {
       if (x.oublier) partie[c].connus = partie[c].connus.filter(k => !x.oublier.includes(k.hex));
       if ('pcEnMouvement' in x) partie[c].pcEnMouvement = x.pcEnMouvement;
       if (x.fin) partie.fin = x.fin;   // fin de partie (Ben, 10 déc.)
+      if (x.ponts) partie.ponts = x.ponts;
+      if (x.marqueurs && c === camp()) partie.marqueurs = x.marqueurs;   // obstacles et fortifications connus (Ben, 10 déc.)   // ponts construits et détruits (Ben, 10 déc.)
       if (x.cr) partie[c].cr[(d.tour || partie.tour) - 1] = x.cr;
       if (x.renvoi) { delete partie[c].envoyes[x.renvoi.tour]; renvois.push(`Ordres ${c} du tour ${x.renvoi.tour} renvoyés par l'arbitre : ${x.renvoi.motif}. Corrigez-les puis renvoyez-les.`); }
     }
     if (d.renvoi) { sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte(renvois.join(' · ')); return; }
     if (d.tour) partie.tour = d.tour;
+    appliquerPontsJoueur(); dessinerFond();
     const n = retracerAxes();
     sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte('Compte rendu appliqué.' + (n.length ? ' ' + n.join(' · ') : ''));
   } catch (err) { alerte('Bloc illisible : copiez tout le bloc SYNCHRO, accolades comprises.'); }
@@ -1873,20 +1971,20 @@ document.getElementById('f-charger').onchange = e => {
     if (d.plateau && d.partie) { etat = d.plateau; partie = d.partie; }
     else if (d.bleu && d.rouge) { etat = d; }            // une sauvegarde de la page de déploiement
     else throw new Error();
-    sauver(); sauverPartie(); dessinerFond(); toutJoueur(); alerte('Chargé.');
+    sauver(); sauverPartie(); appliquerPontsJoueur(); dessinerFond(); toutJoueur(); alerte('Chargé.');
   }).catch(() => alerte('Fichier illisible.'));
 };
 document.getElementById('b-nouvelle').onclick = () => {
   const b = document.getElementById('b-nouvelle');
   if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer : repartir du tour 1 ?'; setTimeout(() => { b.textContent = 'Nouvelle partie'; delete b.dataset.sur; }, 3500); return; }
   const dep = localStorage.getItem('aigles-deploiement-tokmak-v1'); if (dep) etat = JSON.parse(dep);
-  partie = nouvellePartie(); sauver(); sauverPartie(); b.textContent = 'Nouvelle partie'; delete b.dataset.sur; dessinerFond(); toutJoueur();
+  partie = nouvellePartie(); sauver(); sauverPartie(); b.textContent = 'Nouvelle partie'; delete b.dataset.sur; appliquerPontsJoueur(); dessinerFond(); toutJoueur();
 };
 document.getElementById('m-fermer').onclick = () => document.getElementById('modal').style.display = 'none';
 document.getElementById('m-copier').onclick = () => { const t = document.getElementById('m-texte'); t.select(); navigator.clipboard ? navigator.clipboard.writeText(t.value) : document.execCommand('copy'); alerte('Copié.'); };
 
 retracerAxes(); sauver();
-dessinerFond(); majReg(); toutJoueur(); ajuster();
+appliquerPontsJoueur(); dessinerFond(); majReg(); toutJoueur(); ajuster();
 window.JOUEUR = { dispositif, partie: () => partie, etat: () => etat, messageOrdres, CARTES, verifierBrouillon, commencer, choisirPion, brouillon: () => brouillon, ajouterOrdre };
 
 </script>

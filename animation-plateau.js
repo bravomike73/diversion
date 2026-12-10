@@ -1,4 +1,4 @@
-/* DIV.version : animation du plateau quand le joueur ferme le compte rendu (9 déc.).
+/* DIV.version : animation du plateau quand le joueur ferme le compte rendu (9 déc. ; 10 déc. : une action à la fois, caméra sur chacune).
    Le tour est rejoué par phases, avec un bandeau et un bouton « Passer » ; la caméra se porte sur ce qui se passe :
    1. Renseignement : reconnaissances (drone qui tourne, avion, zone fouillée), ennemis nouvellement repérés
    2. Frappes : LRU (trait qui fuse droit), drone (chevron qui louvoie et s'écrase), hélicoptères (vol, stationnaire, roquettes), avions
@@ -285,25 +285,47 @@
     for (const x of pl) { const e = document.querySelector(`#jeu [data-u="${CSS.escape(x.id)}"] .capf`); if (e) e.setAttribute('width', (34 * x.a / 100).toFixed(1)); }
     const fantomes = el('g', {}, couche); for (const id of disparus) { const g = el('g', {}, fantomes); g.innerHTML = avant.pos.get(id).html; }
     if (bouges.length) jeu.classList.add('anim-avant');
+    // 10 déc. (Ben) : les actions passent une à une, dans l'ordre du tour, la caméra centrée sur chacune
+    const reste = new Set(pl);
+    const pertesPres = async (p0, rayon) => {   // pertes de CAPOPS des unités proches de l'action qui vient d'être montrée
+      const L = [...reste].filter(x => dist(x.p, p0) <= rayon); L.forEach(x => reste.delete(x));
+      if (L.length) await Promise.all(L.map((x, k) => attendre(k * 120).then(ok => ok && animerCap(x))));
+    };
     for (let i = 0; i < P.length; i++) {
       if (j !== jeton) return;
-      const p = P[i]; annoncer(p.nom, i + 1, P.length);
-      // caméra : sur l'événement principal de la phase (les combats d'abord, puis les objectifs visés, les mouvements, les repérages)
-      const pts = (p.combats && p.combats.length ? p.combats.map(x => pt(x.hex)) : p.L.length ? p.L.map(x => pt(x.vers)) : p.bouge ? bouges.slice(0, 6).map(b => [b.n.x, b.n.y]) : (p.plus || []).map(pt));
-      if (!(await camera(pts))) return;
-      const taches = [];
-      p.L.forEach((x, k) => taches.push(attendre(k * 350).then(ok => ok && jouerAction(x))));
-      (p.plus || []).forEach((h, k) => taches.push(attendre(400 + k * 150).then(ok => ok && repere(h))));
-      if (p.bouge) {
-        taches.push(tween(1500, t => {
-          if (t >= 1) { jeu.classList.add('anim-fondu'); jeu.classList.remove('anim-avant'); } const k = doux(t); for (const b of bouges) { const e = document.querySelector(`#jeu [data-u="${CSS.escape(b.id)}"]`); if (e) e.setAttribute('transform', `translate(${(b.a.x + (b.n.x - b.a.x) * k).toFixed(1)} ${(b.a.y + (b.n.y - b.a.y) * k).toFixed(1)})${b.n.reste}`); } }));
+      const p = P[i], items = [...p.L.map(x => ({ t: 'a', x })), ...(p.plus || []).map(h => ({ t: 'r', h })), ...(p.bouge ? bouges.filter(b => !b.id.includes('/') || !bouges.some(m => b.id.startsWith(m.id + '/'))).map(b => ({ t: 'm', b, suite: bouges.filter(m => m.id.startsWith(b.id + '/')) })) : []), ...(p.combats || []).map(x => ({ t: 'c', x }))];
+      for (let k = 0; k < items.length; k++) {
+        if (j !== jeton) return;
+        const it = items[k];
+        if (it.t === 'a') {
+          const x = it.x, b = pt(x.vers);
+          annoncer(`${p.nom} · ${x.eni ? 'ENI : ' : ''}${x.carte || 'action'}`, k + 1, items.length);
+          if (!(await camera(x.de ? [b, pt(x.de)] : [b]))) return;
+          await jouerAction(x); await pertesPres(b, R * 1.6);
+        } else if (it.t === 'r') {
+          annoncer(`${p.nom} · ennemi repéré`, k + 1, items.length);
+          if (!(await camera([pt(it.h)]))) return;
+          await repere(it.h);
+        } else if (it.t === 'm') {
+          const G = [it.b, ...it.suite];   // la brigade et ses régiments bougent ensemble
+          annoncer(`${p.nom}`, k + 1, items.length);
+          if (!(await camera(G.flatMap(b => [[b.a.x, b.a.y], [b.n.x, b.n.y]])))) return;
+          await tween(900, t => { const q = doux(t); for (const b of G) { const e = document.querySelector(`#jeu [data-u="${CSS.escape(b.id)}"]`); if (e) e.setAttribute('transform', `translate(${(b.a.x + (b.n.x - b.a.x) * q).toFixed(1)} ${(b.a.y + (b.n.y - b.a.y) * q).toFixed(1)})${b.n.reste}`); } });
+          if (k === items.length - 1 || items[k + 1].t !== 'm') { jeu.classList.add('anim-fondu'); jeu.classList.remove('anim-avant'); }
+        } else {
+          const x = it.x, b = pt(x.hex);
+          annoncer(`${p.nom} · combat en ${x.hex}`, k + 1, items.length);
+          if (!(await camera(x.de ? [b, pt(x.de)] : [b]))) return;
+          await combat(x); await pertesPres(b, R * 3.2);
+        }
+        if (!(await attendre(350))) return;
       }
-      (p.combats || []).forEach((x, k) => taches.push(attendre(k * 500).then(ok => ok && combat(x))));
-      const ap = (p.combats || []).length * 500 + 700;
-      (p.pertes || []).forEach((x, k) => taches.push(attendre(ap + k * 120).then(ok => ok && animerCap(x))));
-      if ((p.disparus || []).length) taches.push(attendre(ap).then(ok => { if (!ok) return; fantomes.remove(); return Promise.all(p.disparus.map(id => detruit(avant.pos.get(id).html))); }));
-      await Promise.all(taches);
-      if (!(await attendre(500))) return;
+      if (p.nom === 'Appuis et combats' || i === P.length - 1) {
+        const L = [...reste]; reste.clear();
+        if (L.length) { annoncer('Pertes', 1, 1); if (!(await camera(L.map(x => x.p)))) return; await Promise.all(L.map((x, k) => attendre(k * 120).then(ok => ok && animerCap(x)))); }
+        if (disparus.length) { annoncer('Unités détruites', 1, 1); if (!(await camera(disparus.map(id => { const a = avant.pos.get(id); return [a.x, a.y]; })))) return; fantomes.remove(); await Promise.all(disparus.map(id => detruit(avant.pos.get(id).html))); disparus.length = 0; }
+      }
+      if (!(await attendre(400))) return;
     }
     if (j === jeton) finir();
   }
