@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : déploiement du tour 0 (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101800"></script>
+<script src="i18n-en.js?v=202612101300"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -44,6 +44,17 @@
   .ok { color: #2e7d32; font-weight: 600; } .ok::before { content: "✓ "; }
   #mode { margin: 4px 0; padding: 4px 6px; background: #fff3c4; border: 1px solid #e0c060; border-radius: 3px; display: none; }
   .compo label { display: block; }
+  /* Ordre de bataille classé comme sur la page joueur (Ben, 10 déc.) */
+  #liste .ob-div { font-size: 12px; color: #555; margin: 2px 0 4px; }
+  .ob-g { margin: 8px 0 2px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #4b5a32; border-bottom: 1px solid #c9d6b0; }
+  .ob-g.pliable { cursor: pointer; } .ob-g.pliable:hover { background: #eef3e3; } .ob-g small { font-weight: 400; text-transform: none; letter-spacing: 0; color: #666; }
+  .ob-g small.complet { color: #1b8a2a; font-weight: 700; } .ob-g small.manque { color: #b35900; font-weight: 700; }
+  .ob-u { display: flex; align-items: center; gap: 4px; padding: 1px 3px; cursor: pointer; border-radius: 3px; font-size: 12px; }
+  .ob-u:hover { background: #fff6d0; } .ob-u.choisi { background: #ffe08a; }
+  .ob-nom { flex: none; width: 110px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob-st { flex: 1; text-align: right; font-size: 11px; }
+  .st-place { color: #1f3f7b; font-weight: 600; } .st-aplacer { color: #b35900; font-weight: 700; }
+  .ob-u .pastille { min-width: 38px; }
   .hexc { fill: transparent; stroke: rgba(40,40,40,.4); stroke-width: .7; cursor: pointer; }
   .hexc:hover { fill: rgba(255,200,0,.3); }
   .nom { font-size: 11px; font-weight: 700; fill: #1d1d1d; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
@@ -110,12 +121,13 @@
       <input type="file" id="f-charger" accept=".json" style="display:none">
     </div>
     <div id="mode"></div>
-    <div id="compo"></div>
     <h3>Pion choisi</h3>
     <div id="fiche-pion"><i>Cliquez un pion dans la liste ou sur la carte.</i></div>
+    <h3>Ordre de bataille</h3>
+    <div id="liste"></div>
     <h3>Contrôles</h3>
     <div id="controles"></div>
-    <div id="liste"></div>
+    <div id="compo"></div>
   </div>
   <div id="cartecadre"><svg id="carte" xmlns="http://www.w3.org/2000/svg"><g id="fond"></g><g id="jeu"></g><g id="fus" style="pointer-events:none"></g><g id="cases"></g></svg><div id="minicarte"><img id="mini-img" alt=""><div id="mini-vue"></div></div></div>
 </div>
@@ -130,7 +142,7 @@
 <script src="odb-prut.js?v=202612082025"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="div-reseau.js?v=202612091600" data-page="deploiement" data-plateau="prut"></script>
+<script src="div-reseau.js?v=202612101300" data-page="deploiement" data-plateau="prut"></script>
 
 <script>
 'use strict';
@@ -340,7 +352,7 @@ function controler(c) {
   }
   for (const x in occAppui) if (occAppui[x].length > MAX_APPUI) err.push(`${x} : ${occAppui[x].length} pions d'appui (${MAX_APPUI} au plus).`);
   for (const x in occBat) if (occBat[x].length > 1) err.push(`${x} : deux pions de niveau bataillon (${occBat[x].map(u => u.nom).join(', ')}).`);
-  if (restants.length) avert.unshift(`${restants.length} pion(s) à placer : ${restants.join(', ')}.`);
+  if (restants.length) avert.unshift(`${restants.length} pion(s) encore à placer.`);   // Ben, 10 déc. : un compteur ; la liste les montre en orange
   return { err, avert };
 }
 /* Rang de l'hexagone où l'axe est fautif (pour y poser la croix) */
@@ -633,7 +645,7 @@ function dessinerJeu() {
 /* ====== Panneau ====== */
 function panneauCompo() {   // 9 déc. : lecture seule ; la division et ses régiments se choisissent à l'accueil
   const el = document.getElementById('compo'), c = camp(), D = ODBc(c);
-  let s = `<h3>Ordre de bataille</h3><div class="compo"><b>${(ODB_PRUT[c][divDe(c)] || {}).nom || ''}</b></div>`;
+  let s = `<h3>Composition</h3><div class="compo"><b>${(ODB_PRUT[c][divDe(c)] || {}).nom || ''}</b></div>`;
   const R = ODB_PRUT.renforts[c] || [];
   s += `<div class="compo">Brigades : ${brigadesDe(c).map(b => b.nom).join(', ')}${R.length ? ` (dont ${R.map(b => b.nom).join(', ')} en renfort)` : ''}.</div>`;
   for (const b of D.brigades.filter(b => !b.genre)) {
@@ -644,22 +656,35 @@ function panneauCompo() {   // 9 déc. : lecture seule ; la division et ses rég
   el.innerHTML = s;
 }
 
-const GROUPES = [['Brigades', ['brigade']], ['Grands pions', ['pc', 'bsd', 'pow']], ['Niveau bataillon', ['rid', 'rbd', 'bzarr']],
-  ['Appuis', ['gam', 'grm', 'drone', 'lru', 'gen', 'satcp', 'samp', 'ge']], ['Fortifications (3)', ['fort']]];
+/* Ordre de bataille : mêmes groupes et même ordre que sur la page joueur (GROUPES_OB), PC et brigades toujours ouverts (Ben, 10 déc.) */
+const GROUPES_OB = [['pc', 'PC'], ['brigade', 'Brigades'], ['rbd', 'RBD'], ['rid', 'RID'], ['bzarr', 'B ZARR'], ['grm', 'SGRM'], ['drone', 'Drones'], ['gen', 'Génie'],
+  ['lru', 'LRU'], ['gam', 'GAM'], ['satcp samp', 'DSA'], ['ge', 'GE'], ['bsd', 'BSD'], ['pow', 'POW'], ['fort', 'Fortifications']];
+const obOuverts = new Set(JSON.parse(localStorage.getItem('aigles-mep-ouverts') || '[]'));
 function panneauListe() {
-  const U = unites(camp()), Pn = pions();
-  let s = '';
-  for (const [titre, types] of GROUPES) {
-    const L = U.filter(u => types.includes(u.type));
-    const n = L.filter(u => Pn[u.id] && Pn[u.id].hex).length;
-    s += `<h3>${titre} · ${n} / ${L.length}</h3>`;
+  const c = camp(), U = unites(c), Pn = pions();
+  let s = `<div class="ob-div"><b>${(ODB_PRUT[c][divDe(c)] || {}).nom || ''}</b> · ${U.filter(u => u.type !== 'fort' && Pn[u.id] && Pn[u.id].hex).length} / ${U.filter(u => u.type !== 'fort').length} pions placés</div>`;
+  for (const [types, titre] of GROUPES_OB) {
+    const T = types.split(' '), L = U.filter(u => T.includes(u.type));
+    if (!L.length) continue;
+    const fixe = types === 'pc' || types === 'brigade';
+    if (choisi && L.some(u => u.id === choisi.id)) obOuverts.add(types);
+    const ouv = fixe || obOuverts.has(types), n = L.filter(u => Pn[u.id] && Pn[u.id].hex).length;
+    const resume = types === 'fort' ? `<small>${n} / ${L.length} (facultatif)</small>` : `<small class="${n === L.length ? 'complet' : 'manque'}">${n === L.length ? '✓ ' : ''}${n} / ${L.length} placé(s)</small>`;
+    s += `<div class="ob-g ${fixe ? '' : 'pliable'}" data-g="${types}">${fixe ? '' : ouv ? '▾ ' : '▸ '}${titre} ${resume}</div>`;
+    if (!ouv) continue;
     for (const u of L) {
       const p = Pn[u.id], place = p && p.hex;
-      s += `<div class="ligne ${camp()} ${place ? 'place' : ''} ${choisi && choisi.id === u.id ? 'choisi' : ''}" data-id="${u.id}">${u.type === 'fort' ? '<span class="pastille">FORT</span>' : miniSymbole(u, camp())} ${u.nom}${u.type === 'brigade' ? ` <small>(${u.genre})</small>` : ''}<span class="etat">${place ? (u.type === 'bsd' ? empriseBSD(p.hex).join(' ') : p.hex) : 'à placer'}</span></div>`;
+      const st = !place ? 'à placer' : u.type === 'brigade' || u.type === 'rid' || u.type === 'rbd' ? (p.mission || p.hex) : u.type === 'bsd' ? empriseBSD(p.hex).join(' ') : p.hex;
+      s += `<div class="ob-u ${choisi && choisi.id === u.id ? 'choisi' : ''}" data-id="${u.id}" title="${u.long}${u.type === 'brigade' ? ' (' + u.genre + ')' : ''}${place ? ' : ' + p.hex : ''}">${u.type === 'fort' ? `<span class="pastille ${c}">FORT</span>` : miniSymbole(u, c)}<span class="ob-nom">${u.nom}</span><span class="ob-st ${place ? 'st-place' : 'st-aplacer'}">${st}</span></div>`;
     }
   }
   const el = document.getElementById('liste'); el.innerHTML = s;
-  el.querySelectorAll('.ligne').forEach(d => d.onclick = () => { choisi = { camp: camp(), id: d.dataset.id }; mode = null; tout();
+  el.querySelectorAll('.ob-g.pliable').forEach(d => d.onclick = () => {
+    const g = d.dataset.g;
+    if (obOuverts.has(g)) { obOuverts.delete(g); if (choisi && g.split(' ').includes((uniteDe(c, choisi.id) || {}).type)) { choisi = null; mode = null; } } else obOuverts.add(g);
+    localStorage.setItem('aigles-mep-ouverts', JSON.stringify([...obOuverts])); tout();
+  });
+  el.querySelectorAll('.ob-u').forEach(d => d.onclick = () => { choisi = { camp: camp(), id: d.dataset.id }; mode = null; tout();
     const p = etat[camp()].pions[d.dataset.id]; if (p && p.hex) { const [x, y] = ctr(p.hex); VUE.x = x - vueW() / 2; VUE.y = y - VUE.h / 2; appliquerVue(); } });   // 9 déc. : la vue se centre sur le pion
 }
 
@@ -669,7 +694,8 @@ function panneauPion() {
   const u = uniteDe(choisi.camp, choisi.id), p = pions(choisi.camp)[choisi.id] || {};
   let s = `<b>${u.long}</b>${u.type === 'brigade' ? ` · ${u.genre}` : ''}<br>`;
   s += p.hex ? `Placé en <b>${u.type === 'bsd' ? empriseBSD(p.hex).join(', ') : p.hex}</b>. ${choisi && choisi.pose ? 'Pour le déplacer, recliquez-le (sur la carte ou dans la liste).' : 'Cliquez un autre hexagone pour le déplacer, ou Échap pour lâcher le pion.'}<br>` : `<i>Cliquez un hexagone de votre zone pour le placer${u.type === 'bsd' ? ' (hexagone nord-ouest du bloc de 4)' : u.type === 'brigade' ? " (hexagone de tête)" : ''}.</i><br>`;
-  if (u.type === 'brigade') {
+  if (u.type === 'brigade' && !p.hex) s += `<small><i>Une fois la brigade posée, sa fenêtre s'ouvre sur le plateau pour régler sa mission, sa direction, son fuseau et son axe LOG.</i></small><br>`;   // Ben, 10 déc. : plus de réglages ici avant la pose
+  else if (u.type === 'brigade') {
     const k = p.k ?? (choisi.camp === 'bleu' ? 1 : 4), mi = p.mission || 'Défense de zone';
     s += `<div class="dirs">Direction : ${COTES.map((n, i) => `<button data-k="${i}" class="${i === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
     s += `Mission : <select id="s-mission">${MISSIONS.map(m => `<option ${m[0] === mi ? 'selected' : ''}>${m[0]}</option>`).join('')}</select>`;
@@ -1026,7 +1052,8 @@ document.getElementById('b-vider').onclick = () => {
 dessinerFond(); tout(); ajuster();
 window.DEPLOIEMENT = { etat: () => etat, controler, fiche, empriseBrigade, axeAuto, unites };
 </script>
-<script src="fenetre-mission.js?v=202612091300"></script>
+<script src="fenetre-mission.js?v=202612101300"></script>
+<script src="mise-en-place.js?v=202612101300"></script>
 <script src="mgrs.js?v=202612091630"></script>
 </body>
 </html>
