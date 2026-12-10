@@ -233,25 +233,27 @@
           else if (false) { but = HEX.voisins(S.camps[c].pions[contact[0]].hex).find(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v)); carte = 'obstacle'; }
           else if (une(c, 'fort' + g)) { but = HEX.voisins(h).find(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v)); carte = 'fortification'; }
         } else {
+          const pcH = ids(c, 'pc').map(x => S.camps[c].pions[x].hex)[0], franch = pcH && !S.camps[c].pcEnMouvement ? mesBrig.flatMap(id => cs(S, c, id)).find(x => PL.eau(x) && !PL.pont(x) && !S.marqueurs.ponts.includes(x) && !horsJeu(x) && dist(x, pcH) <= 5 && dist(x, h) <= 4) : null;
           const obs = S.marqueurs.obstacles.filter(o => o.camp === e && mesBrig.some(id => cs(S, c, id).some(x => dist(x, o.hex) <= 4))).sort((a, b2) => dist(a.hex, h) - dist(b2.hex, h))[0];
           const eau = mesBrig.flatMap(id => cs(S, c, id)).flatMap(x => HEX.voisins(x)).find(v => v && PL.eau(v) && !PL.pont(v) && !S.marqueurs.ponts.includes(v) && !horsJeu(v));
-          if (obs) { but = obs.hex; carte = 'ouverture-itineraire'; }
+          if (franch && une(c, 'franch' + franch + Math.floor(T / 6))) { but = franch; carte = 'franchissement'; }
+          else if (obs) { but = obs.hex; carte = 'ouverture-itineraire'; }
           else if (eau && i === 0) { but = eau; carte = 'construction-pont'; }
           else if (i === 2 && une(c, 'route' + Math.floor(T / 6))) { but = HEX.voisins(h).find(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v) && ![0, 1, 2, 3, 4, 5].some(k => PL.route(v, k))); carte = 'creation-route'; }
         }
         if (!but || !carte) return;
         if (dist(h, but) <= 1) jouer({ carte, pion: g, cible: but }, `${carte} en ${but}`);
         else { const v = HEX.voisins(but).filter(x => x && PL.dans(x) && !horsJeu(x) && !PL.eau(x)).sort((a, b2) => dist(a, h) - dist(b2, h))[0]; if (v) jouer({ carte: 'mouvement', pion: g, cible: v }, `va au travail (${carte} en ${but})`); } });
-      // brigades : franchissement d'un cours d'eau devant une brigade rouge qui attaque ; recueil entre deux brigades qui se chevauchent
+      // brigades : besoin d'un recueil (carte du PC) entre deux brigades qui se chevauchent ou vont se toucher
+      let besoinRecueil = null;
       for (const id of mesBrig) { if (occupe(c, id) || pris.has(id)) continue;
         // Recueil avant le chevauchement : deux brigades qui se touchent, ou à 2 hexagones si l'une d'elles avance ; ou une brigade qui part traverser le fuseau d'une autre
         const C1 = cs(S, c, id), bouge = x => OFF.has(S.camps[c].pions[x].mission) || S.actions.some(a => a.camp === c && a.pion === x && a.carte === 'frago' && a.statut === 'attente') || ordresDuTour[c].some(o => o.pion === x && o.carte === 'frago' && OFF.has(o.mission));
-        const sansRecueil = x => !S.marqueurs.recueils.includes([id, x].sort().join('|')) && !O.some(o => o.carte === 'recueil' && [o.pion, o.cible].sort().join('|') === [id, x].sort().join('|')) && !S.actions.some(a => a.camp === c && a.carte === 'recueil' && a.statut === 'attente' && [a.pion, a.cible].sort().join('|') === [id, x].sort().join('|'));
+        const sansRecueil = x => true;   // le Recueil est une carte du PC (10 déc.) : on note seulement le besoin
         const proche = x => { const C2 = cs(S, c, x), d = Math.min(...C1.flatMap(h => C2.map(v => dist(h, v)))); return d === 0 ? 'se chevauchent' : d <= 1 ? 'se touchent' : d <= 2 && (bouge(id) || bouge(x)) ? 'vont se toucher' : null; };
         const traverse = x => { const o = ordresDuTour[c].find(o => o.pion === x && o.carte === 'frago' && OFF.has(o.mission)); return o && !(o.fuseau || []).length && dist(S.camps[c].pions[x].hex, S.camps[c].pions[id].hex) <= 8 ? 'va traverser sa zone' : null; };
         const autre = mesBrig.find(x => x !== id && sansRecueil(x) && (proche(x) || traverse(x)));
-        if (autre) { jouer({ carte: 'recueil', pion: id, cible: autre }, `${nomU2(c, id)} et ${nomU2(c, autre)} ${proche(autre) || traverse(autre)}`); continue; }
-        if (c === 'rouge' && OFF.has(S.camps[c].pions[id].mission)) { const eau = C1.flatMap(x => HEX.voisins(x)).find(v => v && PL.eau(v) && !PL.pont(v) && !S.marqueurs.ponts.includes(v) && !horsJeu(v)); if (eau && une(c, 'franch' + id + Math.floor(T / 6))) jouer({ carte: 'franchissement', pion: id, cible: eau }, `franchit en ${eau}`); } }
+        if (autre && !besoinRecueil) besoinRecueil = { h: S.camps[c].pions[id].hex, txt: `${nomU2(c, id)} et ${nomU2(c, autre)} ${proche(autre) || traverse(autre)}` }; }
       // BSD : remise en condition d'un pion neutralisé, effort logistique sur la brigade la plus usée, BSD-T, bascule (une fois)
       for (const b2 of ids(c, 'bsd')) { if (occupe(c, b2)) continue; const h = S.camps[c].pions[b2].hex;
         const neutre = unites(c).filter(u => !['brigade', 'rid', 'rbd', 'bzarr', 'pc', 'bsd', 'pow', 'fort'].includes(u.type)).map(u => u.id).find(id => S.camps[c].pions[id] && S.camps[c].pions[id].hex && S.camps[c].pions[id].cap === 0 && !S.camps[c].morts.includes(id));
@@ -262,7 +264,10 @@
         else if (T === 14 && une(c, 'bascule-bsd')) { const x = PL.hexagones.filter(y => zoneDe(y) === c && dist(y, h) === 2 && !horsJeu(y))[0]; if (x) jouer({ carte: 'bascule-bsd', pion: b2, cible: x }, 'bascule de la BSD'); }
         else if (T >= 5 && mesBrig[0] && !dejaJoue[c + 'axe'] && une(c, 'axe')) { const q = S.camps[c].pions[mesBrig[0]]; if ((q.axe || []).length) jouer({ carte: 'trace-axe', pion: b2, cible: mesBrig[0], axe: q.axe.slice() }, 'confirme l\'axe logistique'); } }
       // PC, défense sol-air, prisonniers
-      for (const pc of ids(c, 'pc')) if (!occupe(c, pc) && T === 10 && une(c, 'pc')) { const h = S.camps[c].pions[pc].hex, x = PL.hexagones.filter(y => zoneDe(y) === c && dist(y, h) === 2 && !horsJeu(y))[0]; if (x) jouer({ carte: 'bascule-de-pc', pion: pc, cible: x }, 'bascule du PC'); }
+      // PC (10 déc.) : Recueil quand deux brigades vont se chevaucher à 5 hexagones au plus ; sinon il se rapproche d'elles
+      for (const pc of ids(c, 'pc')) if (!occupe(c, pc) && !S.camps[c].pcEnMouvement) { const h = S.camps[c].pions[pc].hex;
+        if (besoinRecueil && dist(besoinRecueil.h, h) <= 4) jouer({ carte: 'recueil', pion: pc, cible: null }, besoinRecueil.txt);
+        else if (besoinRecueil && une(c, 'pc' + Math.floor(T / 6))) { const x = PL.hexagones.filter(y => zoneDe(y) === c && !horsJeu(y) && !PL.eau(y) && dist(y, besoinRecueil.h) <= 4 && dist(y, besoinRecueil.h) >= 2).sort((a, b3) => dist(a, h) - dist(b3, h))[0]; if (x) jouer({ carte: 'bascule-de-pc', pion: pc, cible: x }, 'le PC se rapproche des brigades pour un recueil'); } }
       for (const d of ids(c, 'satcp').concat(ids(c, 'samp'))) if (!occupe(c, d) && une(c, 'surv' + d)) jouer({ carte: 'surveillance', pion: d }, 'mise en batterie');
       for (const pw of ids(c, 'pow')) if (T === 12 && une(c, 'pow')) jouer({ carte: 'transfert-corps', pion: pw }, 'vide le camp de prisonniers');
       // appui du corps (3 actions en cours au plus)

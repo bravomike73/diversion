@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : déploiement du tour 0 (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612091830"></script>
+<script src="i18n-en.js?v=202612101800"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -546,7 +546,7 @@ function dessinerJeu() {
       const d = p.axe.map((h, i) => (i ? 'L' : 'M') + ctr(h).map(f1).join(' ')).join(' ');
       const sel = choisi && choisi.id === u.id && choisi.camp === c;
       const fl = fluxLog(c, u, p), coupe = !fl || fl.coupe;
-      const z = coupe ? null : Math.max(0, (fl.h - 6) / .5), col = coupe ? '#8a8a8a' : z === 0 ? '#2e9e44' : z < 5 ? '#f08c00' : '#d32f2f';
+      const z = coupe ? null : Math.max(0, (fl.h - 7) / .5), col = coupe ? '#8a8a8a' : z === 0 ? '#2e9e44' : z < 5 ? '#f08c00' : '#d32f2f';
       s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${sel ? 9 : 7.5}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
       s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sel ? 6 : 4.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
       if (!coupe) s += `<path class="flux-anim" d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 13" stroke-linecap="round" opacity=".9"/>`;
@@ -862,11 +862,11 @@ function ficheUnite(c, u) {
     const fl = fluxLog(c, u, p);
     if (fl && fl.coupe) s += `<div class="mauvais">Flux log : axe LOG ${verifierAxe(c, u, p) || 'non tracé.'}</div>`;
     else if (fl) {
-      const z = Math.max(0, Math.round((fl.h - 6) / .5 * 10) / 10), mal = Math.min(60, 3 * z);
+      const z = Math.max(0, Math.round((fl.h - 7) / .5 * 10) / 10), mal = Math.min(40, 2 * z);
       const cls = z === 0 ? 'ok' : z < 5 ? 'moyen' : 'mauvais';
       let rem = '';
       if (u.type === 'brigade' && z > 0 && /Défense|Réserve|Couverture/.test(p.mission || '')) rem = z < 5 ? ', remontée de CAPOPS divisée par deux' : ', pas de remontée de CAPOPS';
-      s += `<div class="${cls}">Flux log = <b>${hhmm(fl.h)}</b> ${z === 0 ? '(≤ 6 h)' : `(> 6 h : −${Math.round(mal)} % au combat${rem})`}</div>`;
+      s += `<div class="${cls}">Flux log = <b>${hhmm(fl.h)}</b> ${z === 0 ? '(≤ 7 h)' : `(> 7 h : −${Math.round(mal)} % au combat${rem})`}</div>`;
     }
   }
   return s + '</div>';

@@ -187,7 +187,7 @@ Le défenseur recule d'un hexagone ⇒ The defender falls back one hex
 le défenseur recule d'un hexagone ⇒ the defender falls back one hex
 Le journal se remplit à chaque compte rendu collé (bouton « Coller le compte rendu »). ⇒ The log fills up with each pasted report (“Paste the report” button).
 Le pion est occupé jusqu'à son arrivée. Il peut être intercepté en route. SATCP et SAMP ne défendent pas pendant le mouvement. ⇒ The unit is busy until it arrives. It can be intercepted on the way. MANPADS and SAM do not defend while moving.
-Le pion part vers l'hexagone désigné à 20 km/h (moitié de nuit), modulés par le terrain : 1 h par hexagone de plaine, 2 h en colline, 4 h en montagne, 5 h en ville, 30 min sur route. ⇒ The unit heads for the chosen hex at 20 km/h (half at night), adjusted for terrain: 1 h per plain hex, 2 h in hills, 4 h in mountains, 5 h in towns, 30 min on roads.
+Le pion part vers l'hexagone désigné à 30 km/h (moitié de nuit), modulés par le terrain : 40 min par hexagone de plaine, 1 h 20 en colline, 2 h 40 en montagne, 3 h 20 en ville, 20 min sur route. ⇒ The unit heads for the chosen hex at 30 km/h (half at night), adjusted for terrain: 40 min per plain hex, 1 h 20 in hills, 2 h 40 in mountains, 3 h 20 in towns, 20 min by road.
 Le pont de ⇒ The bridge at
 Le recueil se fait entre deux brigades différentes. ⇒ A passage of lines needs two different brigades.
 Les dés de toute la partie en découlent : même graine, mêmes dés. ⇒ All the game's dice follow from it: same seed, same dice.

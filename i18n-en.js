@@ -576,7 +576,7 @@ Le défenseur recule d'un hexagone ⇒ The defender falls back one hex
 le défenseur recule d'un hexagone ⇒ the defender falls back one hex
 Le journal se remplit à chaque compte rendu collé (bouton « Coller le compte rendu »). ⇒ The log fills up with each pasted report (“Paste the report” button).
 Le pion est occupé jusqu'à son arrivée. Il peut être intercepté en route. SATCP et SAMP ne défendent pas pendant le mouvement. ⇒ The unit is busy until it arrives. It can be intercepted on the way. MANPADS and SAM do not defend while moving.
-Le pion part vers l'hexagone désigné à 20 km/h (moitié de nuit), modulés par le terrain : 1 h par hexagone de plaine, 2 h en colline, 4 h en montagne, 5 h en ville, 30 min sur route. ⇒ The unit heads for the chosen hex at 20 km/h (half at night), adjusted for terrain: 1 h per plain hex, 2 h in hills, 4 h in mountains, 5 h in towns, 30 min on roads.
+Le pion part vers l'hexagone désigné à 30 km/h (moitié de nuit), modulés par le terrain : 40 min par hexagone de plaine, 1 h 20 en colline, 2 h 40 en montagne, 3 h 20 en ville, 20 min sur route. ⇒ The unit heads for the chosen hex at 30 km/h (half at night), adjusted for terrain: 40 min per plain hex, 1 h 20 in hills, 2 h 40 in mountains, 3 h 20 in towns, 20 min by road.
 Le pont de ⇒ The bridge at
 Le recueil se fait entre deux brigades différentes. ⇒ A passage of lines needs two different brigades.
 Les dés de toute la partie en découlent : même graine, mêmes dés. ⇒ All the game's dice follow from it: same seed, same dice.
@@ -1145,7 +1145,7 @@ Batterie LRU (Tornado-S) ⇒ MLRS battery (Tornado-S)
 Bombes planantes : détruit les pions réduits de la zone. Les brigades perdent 8 % de CAPOPS (motorisées : moitié moins). ⇒ Glide bombs: destroy the small units in the area. Brigades lose 8% CE (motorized: half as much).
 Brigade : MEP = délai de la mission (4 à 8 h), relancé à chaque FRAGO. RID et RBD : mission adoptée sans délai. ⇒ Brigade: PREP = mission delay (4 to 8 h), restarted with each FRAGO. RID and RBD: mission adopted at once.
 Brouille les transmissions de la brigade visée : −1 en force pour elle si elle combat ce tour. ⇒ Jams the target brigade's communications: −1 strength for it if it fights this turn.
-Chaque pion se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Il peut être intercepté en route. ⇒ Each unit actually moves across the board, at 20 km/h adjusted for terrain. It can be intercepted on the way.
+Chaque pion se déplace réellement sur le plateau, à 30 km/h modulés par le terrain. Il peut être intercepté en route. ⇒ Each unit actually moves across the board, at 30 km/h adjusted for terrain. It can be intercepted on the way.
 Compagnie de guerre électronique ⇒ Electronic warfare company
 Compagnie du génie divisionnaire ⇒ Divisional engineer company
 Cours d'eau, sur 2 hexagones au plus ⇒ River, over 2 hexes at most
@@ -1176,7 +1176,7 @@ Il faut que l'axe logistique de la brigade soit ouvert. Impossible pendant une B
 Imagerie satellite : révèle les unités ennemies de la zone. ⇒ Satellite imagery: reveals the enemy units in the area.
 L'axe d'une brigade, à redessiner ⇒ A brigade's route, to redraw
 L'ennemi est averti que sa brigade est brouillée. ⇒ The enemy is warned that its brigade is jammed.
-La BSD part vers l'hexagone désigné et se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Elle peut être interceptée en route. ⇒ The DSB heads for the chosen hex and actually moves across the board, at 20 km/h adjusted for terrain. It can be intercepted on the way.
+La BSD part vers l'hexagone désigné et se déplace réellement sur le plateau, à 30 km/h modulés par le terrain. Elle peut être interceptée en route. ⇒ The DSB heads for the chosen hex and actually moves across the board, at 30 km/h adjusted for terrain. It can be intercepted on the way.
 La batterie se révèle à l'ennemi en tirant. ⇒ The battery reveals itself to the enemy when firing.
 La batterie se révèle à l'ennemi quand elle tire. ⇒ The battery reveals itself to the enemy when it fires.
 La batterie surveille la zone jusqu'à nouvel ordre. Toute artillerie ennemie qui tire depuis cette zone est aussitôt frappée : −5 % de CAPOPS pour une brigade, neutralisation pour un pion réduit. ⇒ The battery watches the area until further orders. Any enemy artillery firing from it is struck at once: −5% CE for a brigade, neutralization for a small unit.
@@ -1184,7 +1184,7 @@ La brigade qui se fait traverser ⇒ The brigade being passed through
 La carte revient quand le pion disparaît. Comme tout pion réduit, la BSD-T est détruite si elle est attaquée. ⇒ The card returns when the unit disappears. Like any small unit, the DSB-T is destroyed if attacked.
 La route est permanente et visible sur le plateau. Elle profite aussi à l'ennemi. ⇒ The road is permanent and visible on the board. The enemy can use it too.
 Le GAM transporte un SGRM jusqu'à l'hexagone désigné, où il est déposé. ⇒ The AMG carries an SRG to the chosen hex and drops it there.
-Le PC part vers l'hexagone désigné et se déplace réellement sur le plateau, à 20 km/h modulés par le terrain. Il peut être intercepté en route. ⇒ The CP heads for the chosen hex and actually moves across the board, at 20 km/h adjusted for terrain. It can be intercepted on the way.
+Le PC part vers l'hexagone désigné et se déplace réellement sur le plateau, à 30 km/h modulés par le terrain. Il peut être intercepté en route. ⇒ The CP heads for the chosen hex and actually moves across the board, at 30 km/h adjusted for terrain. It can be intercepted on the way.
 Le SGRM est détruit ⇒ The SRG is destroyed
 Le SGRM est révélé à l'ENI ⇒ The SRG is revealed to ENY
 Le camp de prisonniers ami ⇒ The friendly prisoner camp
@@ -1193,7 +1193,7 @@ Le leurre reste en place tant que le pion GE ne bouge pas et ne reçoit pas d'au
 Le pont est visible sur le plateau et peut être détruit. ⇒ The bridge is visible on the board and can be destroyed.
 Le pont reste en place et visible sur le plateau : toutes les unités et les axes logistiques peuvent l'emprunter, et l'ennemi peut le détruire. ⇒ The bridge stays in place and visible on the board: all units and supply routes may use it, and the enemy can destroy it.
 Les 2 brigades perdent 2 % de CAPOPS par tour ⇒ Both brigades lose 2% CE per turn
-Les bataillons se déplacent réellement sur le plateau, à 20 km/h modulés par le terrain. ⇒ The battalions actually move across the board, at 20 km/h adjusted for terrain.
+Les bataillons se déplacent réellement sur le plateau, à 30 km/h modulés par le terrain. ⇒ The battalions actually move across the board, at 30 km/h adjusted for terrain.
 Les prisonniers encore en route arrivent ensuite normalement. Le transfert demande 24 h : il faut l'anticiper. ⇒ Prisoners still en route then arrive normally. The transfer takes 24 h: plan ahead.
 Les unités sur cet hexagone sont invisibles aux reconnaissances drone et aériennes. Un marqueur est posé sur le plateau. ⇒ Units on this hex are invisible to drone and air reconnaissance. A marker is placed on the board.
 Leurre électromagnétique : fait apparaître à l'ennemi une fausse brigade ou un faux PC sur l'hexagone visé. ⇒ Electromagnetic decoy: shows the enemy a fake brigade or fake CP on the target hex.
@@ -1212,7 +1212,7 @@ Rayon de 5 hexagones autour du pion ⇒ 5-hex radius around the unit
 Reconnaissance aérienne : révèle les unités ennemies de la zone. ⇒ Air reconnaissance: reveals the enemy units in the area.
 Reconstruit un pont détruit ou crée un nouveau pont. Les unités et les axes logistiques peuvent à nouveau franchir le cours d'eau à cet endroit. ⇒ Rebuilds a destroyed bridge or creates a new one. Units and supply routes can cross the river there again.
 Remise en condition : le pion neutralisé redevient apte. ⇒ Refit: the neutralized unit becomes fit again.
-Remonte d'un coup la CAPOPS de la brigade de 10 % (100 % au plus). ⇒ Raises the brigade's CE by 10% at once (100% max).
+Remonte d'un coup la CAPOPS de la brigade de 10 % × le taux de fonctionnement de la BSD (100 % au plus). ⇒ Raises the brigade's CE by 10% × the DSB operating rate at once (100% max).
 Renseignement d'origine humaine en profondeur : révèle les unités ennemies de la zone. ⇒ Deep human intelligence: reveals the enemy units in the area.
 Renseignement d'origine électromagnétique : révèle tous les pions émetteurs de la zone (PC, BSD, LRU, SAMP, SATCP, GE, GAM, unités drone) et donne le nom des brigades présentes. ⇒ Signals intelligence: reveals all emitting units in the area (CP, DSB, MLRS, SAM, MANPADS, EW, AMG, drone units) and names the brigades present.
 Retrace l'axe logistique d'une brigade vers la BSD par un autre itinéraire (plaine ou route uniquement). ⇒ Redraws a brigade's supply route to the DSB along another path (plain or road only).
@@ -1387,6 +1387,55 @@ Une fois par partie ⇒ Once per game
 portée ⇒ range
 CLIC : choisir ⇒ CLICK: choose
 se chevauchent sans ⇒ overlap without
+# 10 déc. : règles des missions (blocs A et B)
+combat ou frappe ce tour : pas de remontée ⇒ combat or strike this turn: no recovery
+combat ou frappe ce tour ⇒ combat or strike this turn
+pas de remontée ⇒ no recovery
+mission Défense depuis ⇒ Defense mission since
+la défense cède le terrain ⇒ the defender gives ground
+# 10 déc. : PC (Recueil, Franchissement) et capacité de la BSD
+5 hexagones autour du PC ⇒ 5 hexes around the CP
+Aucune : la zone autour du PC ⇒ None: the area around the CP
+Jusqu'à nouvel ordre, les brigades amies peuvent se chevaucher ou se traverser sans perte de CAPOPS à 5 hexagones au plus du PC. ⇒ Until further orders, friendly brigades may overlap or pass through each other without CE loss within 5 hexes of the CP.
+Sans recueil, deux brigades qui se chevauchent perdent chacune 2 % de CAPOPS par tour. Le recueil cesse dès que le PC reçoit un autre ordre ; impossible pendant une Bascule de PC. ⇒ Without a passage of lines, two overlapping brigades each lose 2 % CE per turn. The passage of lines ends as soon as the CP receives another order; impossible during a CP displacement.
+Son hexagone ou un voisin, à 5 hexagones au plus du PC ⇒ Its own hex or an adjacent one, within 5 hexes of the CP
+Cours d'eau occupé par une brigade amie ⇒ River hex held by a friendly brigade
+Le génie pose un pont sur l'hexagone de cours d'eau où se trouve la brigade. Elle peut sortir par l'autre rive. ⇒ The engineers lay a bridge on the river hex where the brigade stands. It can exit on the far bank.
+Impossible pendant une Bascule de PC. De nuit, MEP doublée (travaux du génie). ⇒ Impossible during a CP displacement. At night, set-up time doubled (engineer works).
+Tant que le PC est en mouvement, ni Recueil ni Franchissement ne sont possibles. ⇒ While the CP is moving, neither Passage of lines nor River crossing is possible.
+La carte revient quand le pion disparaît. Comme tout pion réduit, la BSD-T est détruite si elle est attaquée. Impossible dès que la BSD a perdu un hexagone (75 % ou moins). ⇒ The card comes back when the counter disappears. Like any small counter, the DSB-T is destroyed if attacked. Impossible once the DSB has lost a hex (75 % or less).
+Il faut que l'axe logistique de la brigade soit ouvert. Impossible pendant une Bascule BSD, ou quand la BSD est à 50 % ou moins. ⇒ The brigade's logistic route must be open. Impossible during a DSB displacement, or when the DSB is at 50 % or less.
+BSD entamée : plus de BSD-T ⇒ DSB damaged: no more DSB-T
+BSD à 50 % ou moins : plus d'Effort LOG ⇒ DSB at 50 % or less: no more LOG surge
+BSD à 25 % : drones et GAM ne font plus que des mouvements ⇒ DSB at 25 %: drones and AMG can only move
+BSD détruite : plus de tirs des LRU ⇒ DSB destroyed: no more MLRS fire
+PC détruit ou neutralisé ⇒ CP destroyed or neutralized
+PC en mouvement ⇒ CP moving
+Franchissement : à 5 hexagones au plus du PC. ⇒ River crossing: within 5 hexes of the CP.
+Franchissement : l'hexagone doit être occupé par une brigade amie. ⇒ River crossing: the hex must be held by a friendly brigade.
+Recueil en place : nos brigades peuvent se chevaucher sans perte à 5 hexagones au plus du PC. ⇒ Passage of lines in place: our brigades may overlap without loss within 5 hexes of the CP.
+Notre BSD a perdu l'hexagone ⇒ Our DSB has lost hex
+Notre BSD a perdu les hexagones ⇒ Our DSB has lost hexes
+, pris par l'ennemi : fonctionnement ⇒ , taken by the enemy: operating rate
+Plus de BSD-T. ⇒ No more DSB-T.
+Plus d'Effort LOG. ⇒ No more LOG surge.
+Drones et GAM limités aux mouvements. ⇒ Drones and AMG limited to moves.
+Notre BSD est détruite : plus aucun flux logistique, plus de tirs des LRU. ⇒ Our DSB is destroyed: no logistic flow at all, no more MLRS fire.
+Notre PC a été pris par l'ennemi en ⇒ Our CP was taken by the enemy at
+: plus de Recueil ni de Franchissement. ⇒ : no more Passage of lines or River crossing.
+a détruit le PC ennemi en ⇒ destroyed the enemy CP at
+sur la BSD ennemie. ⇒ on the enemy DSB.
+Franchissement en ⇒ River crossing at
+impossible : le PC est en mouvement ou à plus de 5 hexagones. ⇒ impossible: the CP is moving or more than 5 hexes away.
+BSD touchée ⇒ DSB hit
+fonctionnement ⇒ operating rate
+BSD à 75 % ou moins : plus de BSD-T ⇒ DSB at 75 % or less: no more DSB-T
+BSD à 25 % ou moins : drones et GAM ne font plus que des mouvements ⇒ DSB at 25 % or less: drones and AMG can only move
+BSD à 0 % : plus de tirs des LRU ⇒ DSB at 0 %: no more MLRS fire
+Frappe aérienne de précision sur une unité ennemie identifiée. Brigade : −8 % de CAPOPS (−4 % si elle est motorisée). RID et bataillon B ZARR : −12 %. RBD : −24 %. Pion réduit : neutralisé. ⇒ Precision air strike on an identified enemy unit. Brigade: −8 % CE (−4 % if motorized). RID and B ZARR battalion: −12 %. RBD: −24 %. Small counter: neutralized.
+PC : neutralisé (REMEC). BSD : −15 points de fonctionnement. De nuit, taux divisé par deux. ⇒ CP: neutralized (REMEC). DSB: −15 operating points. At night, rate halved.
+RID et RBD adoptent leur mission en 2 h (1 tour). ⇒ RID and RBD adopt their mission in 2 h (1 turn).
+Flux log = ⇒ Log flow =
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
@@ -1410,4 +1459,5 @@ window.I18N_EN_REGLES = [
   [/\bAppui LRU de (.+?) \(\+2\) : /g, 'MLRS support from $1 (+2): '],
   [/\bil y a (\d+) h\b/g, '$1 h ago'],
   [/\b(\d+) h de route\)/g, '$1 h on the road)'],
+  [/\bBSD à (\d+) %/g, 'DSB at $1 %'],
 ];
