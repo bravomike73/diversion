@@ -236,3 +236,14 @@ Brouille les transmissions dans la zone jusqu'à la fin choisie par le joueur ou
 Le joueur peut l'interrompre à tout moment par un nouvel ordre au pion GE. L'ennemi est averti que ses unités sont brouillées. ⇒ The player can stop it at any time with a new order to the EW unit. The enemy is warned that its units are jammed.
  : bataillon sous 10 % ⇒  : battalion below 10%
 usure : bataillon sous 10 % ⇒ attrition: battalion below 10%
+# 10 déc. : unité qui avance jusqu'à l'obstacle
+Mouvement : arrêtée en ⇒ Movement: stopped at
+Mouvement : avance vers ⇒ Movement: advancing towards
+ ; pas de chemin vers ⇒ ; no path to
+, pas de chemin vers ⇒ , no path to
+ : il faut un pont ou un franchissement ⇒ : a bridge or a crossing is needed
+, ou un fuseau plus large ⇒ , or a wider sector
+ : il faut l'ouvrir ⇒ : it must be cleared
+l'objectif n'est pas joignable sans sortir du fuseau ⇒ the objective cannot be reached without leaving the sector
+aucun passage : cours d'eau sans pont, obstacle ou zone interdite sur la route ⇒ no passage: river without a bridge, obstacle or forbidden area on the way
+un obstacle en ⇒ an obstacle at

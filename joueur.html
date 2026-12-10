@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : interface joueur (plateau de Tokmak)</title>
-<script src="i18n-en.js?v=202612101800"></script>
+<script src="i18n-en.js?v=202612101715"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -480,6 +480,17 @@ function axeAuto(c, u, p) {
 }
 
 /* ====== Dessin ====== */
+/* Position et orientation d'un pont sur le plateau : dessin fourni, sinon au plus près du cours d'eau dessiné, en travers du courant (Ben, 10 déc.) */
+function posePont(h) {
+  if (P.pontsDessin && P.pontsDessin[h]) return P.pontsDessin[h];
+  const [cx, cy] = ctr(h), e = PL.eau(h), L = e && P.coursEauDessin && P.coursEauDessin[e.nom];
+  if (!L || !L.length) return [cx, cy, 0];
+  let bi = 0, bd = Infinity; L.forEach((p, i) => { const d = (p[0] - cx) ** 2 + (p[1] - cy) ** 2; if (d < bd) { bd = d; bi = i; } });
+  const a = L[Math.max(0, bi - 2)], z = L[Math.min(L.length - 1, bi + 2)];
+  return bd < (R * .9) ** 2 ? [L[bi][0], L[bi][1], Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90] : [cx, cy, Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90];
+}
+const SYMB_PONT = 'M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10';
+const COUL_PONT_GENIE = '#7b1fa2';   // ponts construits par le génie : même taille, autre couleur
 function dessinerFond() {
   const ter = document.getElementById('o-ter').checked, num = document.getElementById('o-num').checked, zon = document.getElementById('o-zone').checked;
   let s = `<image href="${P.fond}" x="0" y="0" width="${W}" height="${H}"/>`;
@@ -512,6 +523,9 @@ function dessinerFond() {
     else { [x, y] = ctr(p.hex); deg = 0; }
     s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#111" stroke-width="2.6" fill="none"><path d="M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10"/></g>`;
   }
+  { const M = (typeof partie !== 'undefined' && partie && partie.ponts) || {};
+    for (const h of M.construits || []) { const [x, y, deg] = posePont(h); s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#fff" stroke-width="5" fill="none" opacity=".8"><path d="${SYMB_PONT}"/></g><g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="${COUL_PONT_GENIE}" stroke-width="2.6" fill="none"><path d="${SYMB_PONT}"/><title>Pont construit par le génie (${h})</title></g>`; }
+    for (const h of M.detruits || []) if (!(M.construits || []).includes(h)) { const [x, y] = posePont(h); s += `<text x="${f1(x)}" y="${f1(y + 8)}" text-anchor="middle" style="font:900 22px sans-serif;fill:#d32f2f;stroke:#fff;stroke-width:2;paint-order:stroke">✕<title>Pont détruit (${h})</title></text>`; } }
   if (document.getElementById('o-lim').checked) { const chemin = L => 'M' + L.map(p => p[0] + ' ' + p[1]).join(' L');
     for (const n in (P.limitesDessin || {})) {
       s += `<path d="${chemin(P.limitesDessin[n])}" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><path d="${chemin(P.limitesDessin[n])}" fill="none" stroke="#111" stroke-width="4"/>`;
@@ -1833,6 +1847,18 @@ document.getElementById('b-cr').onclick = () => {
 };
 /* Bloc de synchronisation envoyé par l'arbitre :
    SYNCHRO {"tour":2,"camps":{"bleu":{"pions":{"b-11BP":{"hex":"1511","k":1,"mission":"..."}},"retirer":["b-grm1"],"jauges":{"pc":100,"corps":10},"connus":[{"hex":"1303","sym":"moto","ech":"X","nom":"brigade motorisée"}],"retours":{"frago":0},"pcEnMouvement":false,"cr":"texte"}}} */
+/* Ponts construits ou détruits connus par le compte rendu : le réseau du plateau en tient compte (chemins, axes) */
+const GROUPES_BASE = JSON.parse(JSON.stringify(PL.groupes));
+function appliquerPontsJoueur() {
+  for (const h of Object.keys(PL.groupes)) delete PL.groupes[h];
+  Object.assign(PL.groupes, JSON.parse(JSON.stringify(GROUPES_BASE)));
+  const M = partie && partie.ponts; if (!M) return;
+  for (const h of M.construits || []) PL.groupes[h] = [[0, 1, 2, 3, 4, 5]];
+  for (const h of M.detruits || []) if (PL.groupes[h] && PL.eau(h) && !(M.construits || []).includes(h)) {
+    const g = []; for (const x of PL.groupes[h]) for (const r of [0, 1]) { const y = x.filter(k => PL.rive(h, k) === r); if (y.length) g.push(y); }
+    PL.groupes[h] = g;
+  }
+}
 function appliquerSynchro(t0) {
   const t = t0.indexOf('SYNCHRO') >= 0 ? t0.slice(t0.indexOf('SYNCHRO')) : t0, i = t.indexOf('{');
   try {
@@ -1848,11 +1874,13 @@ function appliquerSynchro(t0) {
       if (x.oublier) partie[c].connus = partie[c].connus.filter(k => !x.oublier.includes(k.hex));
       if ('pcEnMouvement' in x) partie[c].pcEnMouvement = x.pcEnMouvement;
       if (x.fin) partie.fin = x.fin;   // fin de partie (Ben, 10 déc.)
+      if (x.ponts) partie.ponts = x.ponts;   // ponts construits et détruits (Ben, 10 déc.)
       if (x.cr) partie[c].cr[(d.tour || partie.tour) - 1] = x.cr;
       if (x.renvoi) { delete partie[c].envoyes[x.renvoi.tour]; renvois.push(`Ordres ${c} du tour ${x.renvoi.tour} renvoyés par l'arbitre : ${x.renvoi.motif}. Corrigez-les puis renvoyez-les.`); }
     }
     if (d.renvoi) { sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte(renvois.join(' · ')); return; }
     if (d.tour) partie.tour = d.tour;
+    appliquerPontsJoueur(); dessinerFond();
     const n = retracerAxes();
     sauver(); sauverPartie(); document.getElementById('modal').style.display = 'none'; toutJoueur(); alerte('Compte rendu appliqué.' + (n.length ? ' ' + n.join(' · ') : ''));
   } catch (err) { alerte('Bloc illisible : copiez tout le bloc SYNCHRO, accolades comprises.'); }
@@ -1873,20 +1901,20 @@ document.getElementById('f-charger').onchange = e => {
     if (d.plateau && d.partie) { etat = d.plateau; partie = d.partie; }
     else if (d.bleu && d.rouge) { etat = d; }            // une sauvegarde de la page de déploiement
     else throw new Error();
-    sauver(); sauverPartie(); dessinerFond(); toutJoueur(); alerte('Chargé.');
+    sauver(); sauverPartie(); appliquerPontsJoueur(); dessinerFond(); toutJoueur(); alerte('Chargé.');
   }).catch(() => alerte('Fichier illisible.'));
 };
 document.getElementById('b-nouvelle').onclick = () => {
   const b = document.getElementById('b-nouvelle');
   if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer : repartir du tour 1 ?'; setTimeout(() => { b.textContent = 'Nouvelle partie'; delete b.dataset.sur; }, 3500); return; }
   const dep = localStorage.getItem('aigles-deploiement-tokmak-v1'); if (dep) etat = JSON.parse(dep);
-  partie = nouvellePartie(); sauver(); sauverPartie(); b.textContent = 'Nouvelle partie'; delete b.dataset.sur; dessinerFond(); toutJoueur();
+  partie = nouvellePartie(); sauver(); sauverPartie(); b.textContent = 'Nouvelle partie'; delete b.dataset.sur; appliquerPontsJoueur(); dessinerFond(); toutJoueur();
 };
 document.getElementById('m-fermer').onclick = () => document.getElementById('modal').style.display = 'none';
 document.getElementById('m-copier').onclick = () => { const t = document.getElementById('m-texte'); t.select(); navigator.clipboard ? navigator.clipboard.writeText(t.value) : document.execCommand('copy'); alerte('Copié.'); };
 
 retracerAxes(); sauver();
-dessinerFond(); majReg(); toutJoueur(); ajuster();
+appliquerPontsJoueur(); dessinerFond(); majReg(); toutJoueur(); ajuster();
 window.JOUEUR = { dispositif, partie: () => partie, etat: () => etat, messageOrdres, CARTES, verifierBrouillon, commencer, choisirPion, brouillon: () => brouillon, ajouterOrdre };
 
 </script>

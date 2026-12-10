@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : arbitre (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101800"></script>
+<script src="i18n-en.js?v=202612101715"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -504,6 +504,17 @@ function axeAuto(c, u, p) {
 }
 
 /* ====== Dessin ====== */
+/* Position et orientation d'un pont sur le plateau : dessin fourni, sinon au plus près du cours d'eau dessiné, en travers du courant (Ben, 10 déc.) */
+function posePont(h) {
+  if (P.pontsDessin && P.pontsDessin[h]) return P.pontsDessin[h];
+  const [cx, cy] = ctr(h), e = PL.eau(h), L = e && P.coursEauDessin && P.coursEauDessin[e.nom];
+  if (!L || !L.length) return [cx, cy, 0];
+  let bi = 0, bd = Infinity; L.forEach((p, i) => { const d = (p[0] - cx) ** 2 + (p[1] - cy) ** 2; if (d < bd) { bd = d; bi = i; } });
+  const a = L[Math.max(0, bi - 2)], z = L[Math.min(L.length - 1, bi + 2)];
+  return bd < (R * .9) ** 2 ? [L[bi][0], L[bi][1], Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90] : [cx, cy, Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI + 90];
+}
+const SYMB_PONT = 'M-15 -10 L-10 -5 L10 -5 L15 -10 M-15 10 L-10 5 L10 5 L15 10';
+const COUL_PONT_GENIE = '#7b1fa2';   // ponts construits par le génie : même taille, autre couleur
 function dessinerFond() {
   const ter = document.getElementById('o-ter').checked, num = document.getElementById('o-num').checked, zon = document.getElementById('o-zone').checked;
   let s = `<image href="${P.fond}" x="0" y="0" width="${W}" height="${H}"/>`;
@@ -2084,7 +2095,7 @@ const AR = (() => {
   }
   const nomTerrain = h => PL.terrain(h) === 'ville' ? 'urbain' : PL.terrain(h) === 'montagne' ? 'montagneux' : PL.terrain(h) === 'colline' ? 'vallonné' : PL.foret(h) ? 'boisé' : null;
   /* Chemin le plus rapide de la tête vers le but, dans le fuseau, sans franchir l'eau hors pont */
-  function chemin(S, c, dep, but, mission, fuseau, evite) {
+  function chemin(S, c, dep, but, mission, fuseau, evite, partiel) {
     const F = fuseau && fuseau.length ? new Set(fuseau.concat([dep, but])) : null;
     const D = { [dep]: 0 }, prec = {}, file = [dep], vus = new Set(), entree = { [dep]: -1 };
     while (file.length) {
@@ -2096,9 +2107,22 @@ const AR = (() => {
         const d = D[h] + coutHex(S, c, v, h, mission); if (D[v] == null || d < D[v]) { D[v] = d; prec[v] = h; entree[v] = k2; file.push(v); }
       }
     }
-    if (D[but] == null) return null;
-    const ch = [but]; while (ch[0] !== dep) ch.unshift(prec[ch[0]]);
+    let fin = but;
+    if (D[but] == null) {   // Ben, 10 déc. : sans chemin, on va au plus près de l'objectif (jusqu'à l'obstacle)
+      if (!partiel) return null;
+      fin = [...vus].sort((a, b) => HEX.distance(a, but) - HEX.distance(b, but) || D[a] - D[b])[0];
+      if (!fin || HEX.distance(fin, but) >= HEX.distance(dep, but)) fin = dep;
+    }
+    const ch = [fin]; while (ch[0] !== dep) ch.unshift(prec[ch[0]]);
     return ch;
+  }
+  /* Ce qui barre la route au-delà de h vers but : cours d'eau (dans h ou chez un voisin plus proche du but), obstacle, sinon rien de nommé */
+  function obstacleVers(S, h, but) {
+    const pres = HEX.voisins(h).filter(v => v && PL.dans(v) && HEX.distance(v, but) < HEX.distance(h, but));
+    if (PL.eau(h)) return { txt: `la ${PL.eau(h).nom} en ${h}`, hex: h, eau: true };
+    for (const v of pres) if (PL.eau(v)) return { txt: `la ${PL.eau(v).nom} en ${v}`, hex: v, eau: true };
+    for (const v of pres) if (S.marqueurs.obstacles.some(o => o.hex === v)) return { txt: `un obstacle en ${v}`, hex: v };
+    return null;
   }
 
   /* ---------------- Lecture des messages d'ordres ---------------- */
@@ -2634,10 +2658,17 @@ const AR = (() => {
       if (!but || !(VITESSE[mis] > 0) || mis === 'Défense ferme' || mis === 'Réserve' || mis === 'Défense de zone' || mis === 'Couverture' || mis === 'Défense') continue;
       if (p.hex === but) continue;
       const E = hexEnnemisReels(S, c);
-      const ch = (CONTOURNENT.has(mis) ? chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, E) : null) || chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, null);
-      if (!ch) {   // la cause est donnée au joueur (Ben, 10 déc.)
-        const why = u.type === 'brigade' && chemin(S, c, p.hex, but, mis, null, null) ? `l'objectif n'est pas joignable sans sortir du fuseau` : `aucun passage : cours d'eau sans pont, obstacle ou zone interdite sur la route`;
-        J(`  ${CAMP[c]} ${u.nom} : pas de chemin vers ${but} (${why})`); crb(c, u.id, 'mvt', `Mouvement : bloquée, pas de chemin vers ${but} (${why}).`, `${u.nom} bloqué, pas de chemin vers ${but} (${why}).`); continue; }
+      let ch = (CONTOURNENT.has(mis) ? chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, E) : null) || chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, null);
+      let bloque = null;
+      if (!ch) {   // la cause est donnée au joueur ; l'unité avance d'abord jusqu'à l'obstacle (Ben, 10 déc.)
+        const Fz = u.type === 'brigade' ? p.fuseau : null, ch2 = chemin(S, c, p.hex, but, mis, Fz, null, true), berge = ch2 ? ch2[ch2.length - 1] : p.hex;
+        const ob = obstacleVers(S, berge, but), horsF = u.type === 'brigade' && chemin(S, c, p.hex, but, mis, null, null);
+        const why = ob && ob.eau ? `${ob.txt} : il faut un pont ou un franchissement` + (horsF ? `, ou un fuseau plus large` : '') : ob ? `${ob.txt} : il faut l'ouvrir` : horsF ? `l'objectif n'est pas joignable sans sortir du fuseau` : `aucun passage : cours d'eau sans pont, obstacle ou zone interdite sur la route`;
+        bloque = { why, berge };
+        if (!ch2 || ch2.length < 2) {
+          J(`  ${CAMP[c]} ${u.nom} : arrêtée en ${p.hex}, pas de chemin vers ${but} (${why})`); crb(c, u.id, 'mvt', `Mouvement : arrêtée en ${p.hex}, pas de chemin vers ${but} (${why}).`, `${u.nom} arrêté en ${p.hex}, pas de chemin vers ${but} (${why}).`); continue; }
+        ch = ch2;
+      }
       const brig = u.type === 'brigade', F0 = brig ? filesDe(p) : null;
       let budget = 2 + (p.avance || 0), pos = p.hex, arret = '', o = brig ? F0.o : null, bancs = brig ? F0.b.map(x => x + 2) : null;
       const h0 = p.hex, o0 = brig ? JSON.stringify(F0.o) : ''; let teteLente = false;
@@ -2689,6 +2720,11 @@ const AR = (() => {
         J(`  ${CAMP[c]} ${u.nom} (${mis}) : ${h0} → ${pos}${arret ? ' (' + { temps: 'fin du temps', contact: 'contact', objectif: 'objectif atteint' }[arret] + ')' : ''}${brig && p.etire ? ', front étiré (' + p.etire.join(' / ') + ')' : ''}`);
         { const fin = arret === 'contact' ? ' et prend le contact' : arret === 'objectif' ? ' : objectif atteint' : ''; crb(c, u.id, 'mvt', `Mouvement : progresse de ${h0} à ${pos}${fin}.`, `${u.nom} (${mis}) progresse de ${h0} à ${pos}${fin}.`); }
       } else if (arret === 'contact') { J(`  ${CAMP[c]} ${u.nom} (${mis}) reste en ${pos} : au contact`); crb(c, u.id, 'mvt', `Mouvement : reste en ${pos}, au contact.`, `${u.nom} reste en ${pos}, au contact.`); }
+      if (bloque) {
+        const arrive = pos === bloque.berge;
+        J(`  ${CAMP[c]} ${u.nom} : ${arrive ? `arrêtée en ${pos} devant l'obstacle` : `en route vers ${bloque.berge}, au plus près`} ; pas de chemin vers ${but} (${bloque.why})`);
+        crb(c, u.id, 'mvt', `Mouvement : ${arrive ? `arrêtée en ${pos}` : `avance vers ${bloque.berge}`} ; pas de chemin vers ${but} (${bloque.why}).`, `${u.nom} ${arrive ? `arrêté en ${pos}` : `avance vers ${bloque.berge}`} ; pas de chemin vers ${but} (${bloque.why}).`);
+      }
       if (arret === 'objectif' && p.versReserve) { p.mission = 'Réserve'; delete p.versReserve; crb(c, u.id, 'mvt', `Mouvement : regroupée en ${pos}, en Réserve.`, `${u.nom} regroupée en ${pos}, en Réserve.`); }
       if (arret === 'objectif' && mis === 'Raid') p.raidSurObjectif = T;
     }
@@ -3028,7 +3064,7 @@ const AR = (() => {
       if (S.fin) L.push('', 'FIN DE PARTIE : ' + S.fin.txt);
       textes[c] = L.join('\n');
       const pions = {}; for (const [id, p] of Object.entries(X.pions)) pions[id] = { hex: p.hex, k: p.k, mission: p.mission, cap: p.cap ?? 100, objectif: p.objectif || null, perdus: p.perdus || null, neutre: p.neutre || 0, fuseau: p.fuseau || [], ligne: p.ligne || [], horaire: p.horaire || null, axe: p.axe || [], dispo: p.dispo || null, etire: p.etire || null, bataillon: p.bataillon || null };
-      synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c], fin: S.fin ? { gagnant: S.fin.gagnant, txt: S.fin.txt } : null };
+      synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c], fin: S.fin ? { gagnant: S.fin.gagnant, txt: S.fin.txt } : null, ponts: { construits: [...S.marqueurs.ponts], detruits: [...S.marqueurs.pontsDetruits] } };
     }
     S.tour = T + 1;
     for (const c of ['bleu', 'rouge']) for (const p of Object.values(S.camps[c].pions)) delete p.raidSurObjectif;
@@ -3156,8 +3192,8 @@ function dessinerCible() {
     const M = X.marqueurs;
     for (const f of M.forts) { const [x, y] = ctr(f.hex); s += `<polygon points="${pts(f.hex)}" fill="none" stroke="#5d4037" stroke-width="4" stroke-dasharray="7 4"/><text x="${f1(x)}" y="${f1(y - R * .55)}" text-anchor="middle" class="mq">FORT</text>`; }
     for (const o of M.obstacles) { const [x, y] = ctr(o.hex), r = R * .5; s += `<path d="M${f1(x - r)} ${f1(y - r)} L${f1(x + r)} ${f1(y + r)} M${f1(x + r)} ${f1(y - r)} L${f1(x - r)} ${f1(y + r)}" stroke="${COUL[o.camp]}" stroke-width="5" opacity=".8"/><text x="${f1(x)}" y="${f1(y + R * .75)}" text-anchor="middle" class="mq">obstacle</text>`; }
-    for (const h of M.ponts) { const [x, y] = ctr(h); s += `<rect x="${f1(x - R * .5)}" y="${f1(y - 5)}" width="${f1(R)}" height="10" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="${f1(x)}" y="${f1(y - 9)}" text-anchor="middle" class="mq">pont</text>`; }
-    for (const h of M.pontsDetruits) { const [x, y] = ctr(h); s += `<text x="${f1(x)}" y="${f1(y + 9)}" text-anchor="middle" style="font:900 28px sans-serif;fill:#d32f2f;stroke:#fff;stroke-width:2;paint-order:stroke">✕</text><text x="${f1(x)}" y="${f1(y - 14)}" text-anchor="middle" class="mq">pont détruit</text>`; }
+    for (const h of M.ponts) { const [x, y, deg] = posePont(h); s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="#fff" stroke-width="5" fill="none" opacity=".8"><path d="${SYMB_PONT}"/></g><g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})" stroke="${COUL_PONT_GENIE}" stroke-width="2.6" fill="none"><path d="${SYMB_PONT}"/></g><text x="${f1(x)}" y="${f1(y - 16)}" text-anchor="middle" class="mq">pont</text>`; }
+    for (const h of M.pontsDetruits) { const [x, y] = posePont(h); s += `<text x="${f1(x)}" y="${f1(y + 9)}" text-anchor="middle" style="font:900 28px sans-serif;fill:#d32f2f;stroke:#fff;stroke-width:2;paint-order:stroke">✕</text><text x="${f1(x)}" y="${f1(y - 14)}" text-anchor="middle" class="mq">pont détruit</text>`; }
     for (const h of M.routes) s += `<polygon points="${pts(h)}" fill="#8d6e63" fill-opacity=".35" stroke="#5d4037" stroke-width="1.5"/>`;
     for (const l of M.leurres) { const [x, y] = ctr(l.hex); s += `<polygon points="${pts(l.hex)}" fill="none" stroke="${COUL[l.camp]}" stroke-width="3" stroke-dasharray="3 4"/><text x="${f1(x)}" y="${f1(y + R * .75)}" text-anchor="middle" class="mq">leurre ${NOMC[l.camp]}</text>`; }
     for (const c of CAMPS) { const b = X.camps[c].bsdt; if (b && b.hex) { const [x, y] = ctr(b.hex); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * .45)}" fill="#fff" stroke="${COUL[c]}" stroke-width="3"/><text x="${f1(x)}" y="${f1(y + 4)}" text-anchor="middle" style="font:700 10px sans-serif;fill:${COUL[c]}">BSD-T</text>`; } }
