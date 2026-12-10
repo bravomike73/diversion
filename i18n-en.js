@@ -1144,7 +1144,7 @@ Bataillons de la B ZARR ⇒ RAB battalions
 Batterie LRU (Tornado-S) ⇒ MLRS battery (Tornado-S)
 Bombes planantes : détruit les pions réduits de la zone. Les brigades perdent 8 % de CAPOPS (motorisées : moitié moins). ⇒ Glide bombs: destroy the small units in the area. Brigades lose 8% CE (motorized: half as much).
 Brigade : MEP = délai de la mission (4 à 8 h), relancé à chaque FRAGO. RID et RBD : mission adoptée sans délai. ⇒ Brigade: PREP = mission delay (4 to 8 h), restarted with each FRAGO. RID and RBD: mission adopted at once.
-Brouille les transmissions de la brigade visée : −1 en force pour elle si elle combat ce tour. ⇒ Jams the target brigade's communications: −1 strength for it if it fights this turn.
+Brouille les transmissions de la zone visée (l'hexagone et sa couronne) : −1 en force pour toute brigade qui y combat, jusqu'à la fin choisie par le joueur ou jusqu'à nouvel ordre. Le joueur peut l'interrompre quand il veut par un nouvel ordre au pion GE. ⇒ Jams communications in the target zone (the hex and its ring): −1 strength for any brigade fighting there, until the end chosen by the player or until further orders. The player can stop it at any time with a new order to the EW unit.
 Chaque pion se déplace réellement sur le plateau, à 30 km/h modulés par le terrain. Il peut être intercepté en route. ⇒ Each unit actually moves across the board, at 30 km/h adjusted for terrain. It can be intercepted on the way.
 Compagnie de guerre électronique ⇒ Electronic warfare company
 Compagnie du génie divisionnaire ⇒ Divisional engineer company
@@ -1462,6 +1462,16 @@ Tracez l'axe LOG, de la BSD à la brigade ⇒ Draw the supply route, from the DS
 erreur(s) à corriger avant l'envoi (voir Contrôles, à gauche). ⇒ error(s) to fix before sending (see Checks, on the left).
 Placez vos unités, puis cliquez « Envoyer le déploiement » dans la barre du haut. ⇒ Place your units, then click “Send deployment” in the top bar.
 Déploiement envoyé à l'arbitre. Vous pouvez le corriger et le renvoyer (bouton en haut) tant que la partie n'a pas commencé. ⇒ Deployment sent to the umpire. You can correct it and send it again (top button) until the game starts.
+# 10 déc. : fin de partie, brouillage, RID et RBD, bataillons
+=Victoire ⇒ Victory
+=Défaite ⇒ Defeat
+Partie terminée ⇒ Game over
+La partie est terminée : plus d'ordres. ⇒ The game is over: no more orders.
+La partie est terminée. ⇒ The game is over.
+Fin du brouillage : ⇒ End of jamming:
+Interrompre ce brouillage (sans nouvelle cible) ⇒ Stop this jamming (no new target)
+Vous pourrez l'interrompre plus tôt par un nouvel ordre de brouillage à ce pion. ⇒ You can stop it earlier with a new jamming order to this unit.
+Sans objectif, il reste sur place. ⇒ Without an objective, it stays in place.
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [

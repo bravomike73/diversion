@@ -222,3 +222,13 @@ Tracez l'axe LOG, de la BSD à la brigade ⇒ Draw the supply route, from the DS
 erreur(s) à corriger avant l'envoi (voir Contrôles, à gauche). ⇒ error(s) to fix before sending (see Checks, on the left).
 Placez vos unités, puis cliquez « Envoyer le déploiement » dans la barre du haut. ⇒ Place your units, then click “Send deployment” in the top bar.
 Déploiement envoyé à l'arbitre. Vous pouvez le corriger et le renvoyer (bouton en haut) tant que la partie n'a pas commencé. ⇒ Deployment sent to the umpire. You can correct it and send it again (top button) until the game starts.
+# 10 déc. : fin de partie, brouillage, RID et RBD, bataillons
+=Victoire ⇒ Victory
+=Défaite ⇒ Defeat
+Partie terminée ⇒ Game over
+La partie est terminée : plus d'ordres. ⇒ The game is over: no more orders.
+La partie est terminée. ⇒ The game is over.
+Fin du brouillage : ⇒ End of jamming:
+Interrompre ce brouillage (sans nouvelle cible) ⇒ Stop this jamming (no new target)
+Vous pourrez l'interrompre plus tôt par un nouvel ordre de brouillage à ce pion. ⇒ You can stop it earlier with a new jamming order to this unit.
+Sans objectif, il reste sur place. ⇒ Without an objective, it stays in place.
