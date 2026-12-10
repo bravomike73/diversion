@@ -61,8 +61,21 @@
   const brigadeChoisie = () => {
     if (!choisi) return null;
     const u = uniteDe(choisi.camp, choisi.id), p = pions(choisi.camp)[choisi.id];
-    return u && u.type === 'brigade' && p && p.hex ? { u, p } : null;
+    return u && (u.type === 'brigade' || u.type === 'rid' || u.type === 'rbd') && p && p.hex ? { u, p, reg: u.type !== 'brigade' } : null;
   };
+  // RID et RBD (Ben, 10 déc.) : même fenêtre, avec leurs quatre missions, la direction et un objectif pour les missions qui bougent
+  const MOBILES_REG = { 'Mouvement': "Se rend sur l'objectif au plus vite (30 km/h), en évitant le combat.", 'Reconnaissance': "Progresse vers l'objectif (20 km/h) et s'arrête au contact de l'ennemi.", 'Attaque': "Attaque en direction de l'objectif (10 km/h, 20 km/h pour le RBD) et combat ce qu'il trouve." };
+  const FIXE_REG = "Tient sur place. Pour le RID, les tours sans combat ni feu organisent le terrain (bonus en défense).";
+  function rendreReg(u, p, c) {
+    const mi = p.mission || 'Défense', k = p.k ?? (c === 'bleu' ? 1 : 4);
+    let s = '<div class="fm-corps">';
+    s += etape(1, 'Mission', true, false, `<div class="fm-missions">${MISSIONS_REG.map(m => `<button class="fm-mi ${MOBILES_REG[m] ? (m === 'Attaque' ? 'off' : 'mvt') : 'def'}${m === mi ? ' on' : ''}" data-mi="${esc(m)}">${esc(m)}</button>`).join('')}</div><div class="fm-role">${esc(MOBILES_REG[mi] || FIXE_REG)}</div>`);
+    const pos = { NO: '1 / 1', NE: '1 / 3', O: '2 / 1', E: '2 / 3', SO: '3 / 1', SE: '3 / 3' };
+    s += etape(2, 'Direction', true, false, `<div class="fm-dir"><div class="rose">${COTES.map((n, i) => `<button data-k="${i}" class="${i === k ? 'on' : ''}" style="grid-area:${pos[n]}">${n}</button>`).join('')}<span class="c">⬢</span></div></div>`);
+    if (MOBILES_REG[mi]) s += etape(3, 'Objectif', !!p.objectif, true, `<div class="fm-ligne"><span class="fm-val">${p.objectif || '—'}</span><button class="fm-b p" data-a="obj">Choisir sur la carte</button>${p.objectif ? '<button class="fm-b" data-a="obj-x">Effacer</button>' : ''}</div>${p.objectif ? '' : `<div class="fm-aide">Sans objectif, ${esc(u.nom)} reste sur place.</div>`}`);
+    s += `<div class="fm-pied"><span><button class="fm-b" data-a="deplacer">Déplacer</button><button class="fm-b" data-a="retirer">Retirer du plateau</button></span><button class="fm-b p" data-a="ok">Valider</button></div></div>`;
+    return s;
+  }
   const CONSIGNE = { objectif: "Cliquez l'hexagone sur la carte.", fuseau: 'Peignez le fuseau : cliquez ou glissez sur les hexagones ; recliquez pour en retirer.',
     ligne: "Ligne finale : cliquez les hexagones dans l'ordre, d'un bout à l'autre.", axe: "Axe LOG : cliquez les hexagones de la BSD jusqu'à la brigade." };
 
@@ -73,13 +86,14 @@
   function rendre() {
     const b = brigadeChoisie();
     if (!b || fermee === choisi.id) { fm.classList.remove('ouvert'); return; }
-    const { u, p } = b, c = choisi.camp, mi = p.mission || 'Défense de zone', M = MISSION[mi], k = p.k ?? (c === 'bleu' ? 1 : 4);
+    const { u, p } = b, c = choisi.camp, mi = p.mission || (b.reg ? 'Défense' : 'Défense de zone'), M = MISSION[mi], k = p.k ?? (c === 'bleu' ? 1 : 4);
     fm.className = 'ouvert ' + c;
-    const tete = `<div class="fm-tete"><span class="fm-sym">${miniSymbole(u, c)}</span><div><span class="fm-nom">${esc(u.nom)} · ${esc(mi)}</span><small>${esc(u.long)} · ${esc(u.genre)} · tête en ${p.hex}</small></div><button class="fm-x" title="Fermer">×</button></div>`;
+    const tete = `<div class="fm-tete"><span class="fm-sym">${miniSymbole(u, c)}</span><div><span class="fm-nom">${esc(u.nom)} · ${esc(mi)}</span><small>${esc(u.long)}${u.genre ? ' · ' + esc(u.genre) : ''} · ${b.reg ? 'en' : 'tête en'} ${p.hex}</small></div><button class="fm-x" title="Fermer">×</button></div>`;
     if (mode && CONSIGNE[mode]) {
       fm.innerHTML = tete + `<div class="fm-bandeau"><span style="flex:1">${CONSIGNE[mode]}</span><button class="fm-b p" data-a="fin">Terminer</button></div>`;
       brancher(u, p, c); return;
     }
+    if (b.reg) { fm.innerHTML = tete + rendreReg(u, p, c); brancher(u, p, c); return; }
     const { err, avert } = controler(c);
     const miens = [...err.map(x => [x, 'err']), ...avert.map(x => [x, 'av'])].filter(([x]) => x.startsWith(u.nom + ' :') || x.includes(' ' + u.nom + ' '));
     const errSur = re => miens.some(([x, t]) => t === 'err' && re.test(x));
@@ -121,7 +135,7 @@
     const maj = ch => { pions(c)[u.id] = Object.assign(pions(c)[u.id] || {}, ch); sauver(); tout(); };
     const fermer = () => { fermee = u.id; mode = null; choisi = null; tout(); };
     fm.querySelector('.fm-x').onclick = fermer;
-    fm.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => maj({ mission: b.dataset.mi, axe: [] }));
+    fm.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => maj(u.type === 'brigade' ? { mission: b.dataset.mi, axe: [] } : { mission: b.dataset.mi }));
     fm.querySelectorAll('.rose [data-k]').forEach(b => b.onclick = () => maj({ k: +b.dataset.k, axe: (p.axe || []).length ? [] : p.axe }));
     const A = {
       fin: () => { mode = null; tout(); },
@@ -143,7 +157,8 @@
     panneauPion0.apply(this, arguments);
     const b = brigadeChoisie(); if (!b) return;
     const el = document.getElementById('fiche-pion'), { u, p } = b;
-    el.innerHTML = `<b>${esc(u.long)}</b> · ${esc(u.genre)}<br>Placée en <b>${p.hex}</b> · mission <b>${esc(p.mission || 'Défense de zone')}</b><br><button id="b-fm">Régler la mission…</button>`;
+    el.innerHTML = b.reg ? `<b>${esc(u.long)}</b><br>Placé en <b>${p.hex}</b> · mission <b>${esc(p.mission || 'Défense')}</b>${p.objectif ? ` · objectif <b>${p.objectif}</b>` : ''}<br><button id="b-fm">Régler la mission…</button>`
+      : `<b>${esc(u.long)}</b> · ${esc(u.genre)}<br>Placée en <b>${p.hex}</b> · mission <b>${esc(p.mission || 'Défense de zone')}</b><br><button id="b-fm">Régler la mission…</button>`;
     el.querySelector('#b-fm').onclick = () => { fermee = null; tout(); };
   };
   // la fenêtre suit chaque mise à jour de la page ; un nouveau choix de brigade la rouvre
