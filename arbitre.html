@@ -2800,7 +2800,7 @@ const AR = (() => {
     }
     function force(c, u, role, adv, ctx) {   // { total, det[] }
       const p = Pn(S, c)[u.id], mis = missionDe(S, c, u.id), g = genre(u), det = [];
-      // CAPOPS en multiplicateur de la force totale (Ben, 10 déc.) : (force de base + modificateurs) × CAPOPS, puis le flux log
+      // CAPOPS en multiplicateur de la force propre (Ben, 10 déc.) : (force de base + modificateurs) × CAPOPS, puis le flux log, puis les appuis à pleine valeur
       const base = u.type === 'brigade' ? FORCE[u.genre] : 4, cap = (p.cap ?? 100) / 100;
       let f = base; det.push(`base ${base}`);
       // Défense ferme en défense : bonus d'organisation du terrain, qui ne s'accumule que les tours sans combat ni feu subi
@@ -2817,10 +2817,12 @@ const AR = (() => {
         if (ctx.riviere) { f += 1; det.push('cours d\'eau +1'); }
       }
       if (role === 'att' && ctx.flanc && ctx.flanc.includes(u.id)) { f += 2; det.push('flanc ou revers +2'); }
-      for (const ap of appuis.filter(x => x.camp === c && x.id === u.id)) { f += ap.bonus; det.push(`${ap.src} +${ap.bonus}`); }
+      // Ben, 10 déc. : les appuis (GAM, ALAT, LRU…) gardent leur pleine valeur, hors du multiplicateur CAPOPS ; ils s'ajoutent à la fin
+      let ext = 0; const detExt = [];
+      for (const ap of appuis.filter(x => x.camp === c && x.id === u.id)) { ext += ap.bonus; detExt.push(`${ap.src} +${ap.bonus}`); }
       for (const b of S.actions.filter(b => b.camp === c && b.carte === 'appui-lru' && b.statut === 'active' && b.cible === u.id && apte(S, c, b.pion) && capaciteBSD(pionBSD(S, c)) > 0)) {
         const lp = Pn(S, c)[b.pion], d = Math.min(...casesDe(S, c, u.id).map(h => HEX.distance(h, lp.hex))), pr = c === 'bleu' ? 8 : 12;
-        if (d <= pr) { f += 2; det.push(`appui LRU ${nomU(c, b.pion)} +2`); reveler(c, b.pion); tirsArt.push({ camp: c, id: b.pion, hex: lp.hex });
+        if (d <= pr) { ext += 2; detExt.push(`appui LRU ${nomU(c, b.pion)} +2`); reveler(c, b.pion); tirsArt.push({ camp: c, id: b.pion, hex: lp.hex });
           if (!lruRevele.has(b.pion)) { lruRevele.add(b.pion); crb(c, u.id, 'cbt', `Appui LRU de ${nomU(c, b.pion)} (+2) : la batterie a tiré, sa position en ${lp.hex} est révélée à l'ennemi.`); cr(AUTRE(c), 'rens', `Une batterie LRU ennemie a tiré en appui d'une brigade : position repérée en ${lp.hex}.`); }
           if (ctx.terrain && !ANIM[c].some(x => x.appui === b.cle)) { const nm = fiche('appui-lru', c).nom; ANIM[c].push({ ph: 6, arme: 'lru', carte: nm, de: lp.hex, vers: ctx.terrain, ok: true, appui: b.cle }); ANIM[AUTRE(c)].push({ ph: 6, arme: 'lru', carte: nm, de: lp.hex, vers: ctx.terrain, ok: true, eni: true }); } }
       }
@@ -2830,6 +2832,7 @@ const AR = (() => {
       if (fl.coupe) { f -= 3; det.push(fl.bascule ? 'BSD en bascule : axe coupé −3' : 'axe LOG coupé −3'); }
       { const av = f; f = Math.max(0, f) * cap; det.push(`${vf(av)} × CAPOPS ${pc(cap * 100)} = ${vf(f)}`); }
       if (!fl.coupe && fl.malus > 0) { const av = f; f = f * (1 - fl.malus / 100); det.push(`flux log ${hhmm(fl.h)}${fl.evasion ? ' (dont +4 h, évasion)' : ''}${fl.bsd ? ` (dont +${hhmm(fl.bsd)}, BSD à ${fl.fo} %)` : ''} : −${Math.round(fl.malus)} % (${vf(av)} → ${vf(f)})`); }
+      if (ext) { const av = f; f += ext; det.push(`appuis (pleine valeur) : ${detExt.join(' ; ')} (${vf(av)} → ${vf(f)})`); }
       return { total: Math.max(0, f), det };
     }
     const TABLE = e => e <= -3 ? ['Attaque repoussée', 5, 1, false] : e <= 0 ? ['Attaque stoppée, pas de recul', 3, 3, false] : e < 3 ? ['Le défenseur recule d\'un hexagone', 3, 4, true] : e < 6 ? ['Le défenseur recule d\'un hexagone', 2, 6, true] : ['Le défenseur recule d\'un hexagone', 2, 7, true];
