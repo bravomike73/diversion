@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : interface joueur (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101300"></script>
+<script src="i18n-en.js?v=202612101330"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -752,10 +752,14 @@ const CARTES = [
 /* PC et BSD (Ben, 10 déc.) : le PC permet Recueil et Franchissement (5 hexagones autour de lui, pas en mouvement) ;
    la BSD perd 25 % de capacité par hexagone pris par l'ennemi, et ses cartes disparaissent par paliers */
 const RAYON_PC = 5;
-const capaciteBSD = p => p && p.hex ? 100 - 25 * (p.perdus || []).length : 0;
-const BSD_MIN = def => def.id === 'bsd-t' ? 100 : def.id === 'effort-log' ? 75 : def.id === 'mouvement' ? 0
-  : def.pion.some(t => t === 'drone' || t === 'gam') ? 50 : def.pion.includes('lru') ? 25 : 0;
-const MOTIF_BSD = { 100: 'BSD entamée : plus de BSD-T', 75: 'BSD à 50 % ou moins : plus d\'Effort LOG', 50: 'BSD à 25 % : drones et GAM ne font plus que des mouvements', 25: 'BSD détruite : plus de tirs des LRU' };
+/* Taux de fonctionnement de la BSD = 100 − 25 par hexagone détruit − points neutralisés (frappes, évasions) ; les points neutralisés
+   redescendent de 5 par tour sans nouvelle frappe. Paliers : il faut un taux > 75 pour la BSD-T, > 50 pour l'Effort LOG,
+   > 25 pour les actions des drones et du GAM (hors mouvement), > 0 pour les tirs des LRU */
+const capaciteBSD = p => p && p.hex ? Math.max(0, 100 - 25 * (p.perdus || []).length - (p.neutre || 0)) : 0;
+const BSD_MIN = def => def.id === 'bsd-t' ? 75 : def.id === 'effort-log' ? 50 : def.id === 'mouvement' ? null
+  : def.pion.some(t => t === 'drone' || t === 'gam') ? 25 : def.pion.includes('lru') ? 0 : null;
+const MOTIF_BSD = { 75: 'BSD à 75 % ou moins : plus de BSD-T', 50: 'BSD à 50 % ou moins : plus d\'Effort LOG', 25: 'BSD à 25 % ou moins : drones et GAM ne font plus que des mouvements', 0: 'BSD à 0 % : plus de tirs des LRU' };
+const NEUTRE_BSD = { 'frappe-drone': 5, 'frappe-en-profondeur': 10, 'out-of-contact-attack': 10, 'frappe-aae': 15, 'raid-aero': 20, 'bombardement': 25 };
 /* Fiches des deux actions ajoutées (pas de carte imprimée) */
 window.FICHES_CARTES.mouvement = { id: 'mouvement', fam: 'Mouvements', nom: 'Mouvement', taux: '100 %', mep: ['4 h', '2 tours'], ret: ['0 h', 'sans objet'],
   lignes: [['Pion', 'Tout pion réduit (B ZARR : MEP 2 h)'], ['Portée', 'Tout le plateau'], ['Cible', "L'hexagone de destination"], ['Jauge', 'Aucune']],
@@ -845,7 +849,7 @@ function disponible(def, c = camp(), t = partie.tour) {
   if (!def.pion.length && aaeEnCours(c, t).length >= MAX_AAE) return { ok: false, txt: `déjà ${MAX_AAE} actions du corps en cours` };
   if (def.unique && Object.entries(partie[c].ordres).some(([tt, L]) => (+tt < t || envoye(c, +tt)) && L.some(o => o.carte === def.id))) return { ok: false, txt: 'déjà jouée (une fois par partie)' };
   if (def.jauge && partie[c].jauges[def.jauge[0]] <= 0) return { ok: false, txt: `jauge ${NOMS_JAUGES[def.jauge[0]]} vide` };
-  { const mn = BSD_MIN(def), b = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (mn && capaciteBSD(b && b[1]) < mn) return { ok: false, txt: MOTIF_BSD[mn] }; }
+  { const mn = BSD_MIN(def), b = Object.entries(pions(c)).find(([id]) => id.endsWith('bsd1')); if (mn != null && capaciteBSD(b && b[1]) <= mn) return { ok: false, txt: MOTIF_BSD[mn] }; }
   if (def.pc) { const q = Object.entries(pions(c)).find(([id]) => (uniteDe(c, id) || {}).type === 'pc'); if (!q || !q[1].hex || q[1].cap === 0) return { ok: false, txt: 'PC détruit ou neutralisé' }; if (partie[c].pcEnMouvement) return { ok: false, txt: 'PC en mouvement' }; }
   return { ok: true, txt: '' };
 }

@@ -1416,7 +1416,7 @@ Franchissement : l'hexagone doit être occupé par une brigade amie. ⇒ River c
 Recueil en place : nos brigades peuvent se chevaucher sans perte à 5 hexagones au plus du PC. ⇒ Passage of lines in place: our brigades may overlap without loss within 5 hexes of the CP.
 Notre BSD a perdu l'hexagone ⇒ Our DSB has lost hex
 Notre BSD a perdu les hexagones ⇒ Our DSB has lost hexes
-, pris par l'ennemi : capacité ⇒ , taken by the enemy: capacity
+, pris par l'ennemi : fonctionnement ⇒ , taken by the enemy: operating rate
 Plus de BSD-T. ⇒ No more DSB-T.
 Plus d'Effort LOG. ⇒ No more LOG surge.
 Drones et GAM limités aux mouvements. ⇒ Drones and AMG limited to moves.
@@ -1427,6 +1427,11 @@ a détruit le PC ennemi en ⇒ destroyed the enemy CP at
 sur la BSD ennemie. ⇒ on the enemy DSB.
 Franchissement en ⇒ River crossing at
 impossible : le PC est en mouvement ou à plus de 5 hexagones. ⇒ impossible: the CP is moving or more than 5 hexes away.
+BSD touchée ⇒ DSB hit
+fonctionnement ⇒ operating rate
+BSD à 75 % ou moins : plus de BSD-T ⇒ DSB at 75 % or less: no more DSB-T
+BSD à 25 % ou moins : drones et GAM ne font plus que des mouvements ⇒ DSB at 25 % or less: drones and AMG can only move
+BSD à 0 % : plus de tirs des LRU ⇒ DSB at 0 %: no more MLRS fire
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [

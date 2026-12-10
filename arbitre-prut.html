@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : arbitre (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101300"></script>
+<script src="i18n-en.js?v=202612101330"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -782,10 +782,14 @@ const CARTES = [
 /* PC et BSD (Ben, 10 déc.) : le PC permet Recueil et Franchissement (5 hexagones autour de lui, pas en mouvement) ;
    la BSD perd 25 % de capacité par hexagone pris par l'ennemi, et ses cartes disparaissent par paliers */
 const RAYON_PC = 5;
-const capaciteBSD = p => p && p.hex ? 100 - 25 * (p.perdus || []).length : 0;
-const BSD_MIN = def => def.id === 'bsd-t' ? 100 : def.id === 'effort-log' ? 75 : def.id === 'mouvement' ? 0
-  : def.pion.some(t => t === 'drone' || t === 'gam') ? 50 : def.pion.includes('lru') ? 25 : 0;
-const MOTIF_BSD = { 100: 'BSD entamée : plus de BSD-T', 75: 'BSD à 50 % ou moins : plus d\'Effort LOG', 50: 'BSD à 25 % : drones et GAM ne font plus que des mouvements', 25: 'BSD détruite : plus de tirs des LRU' };
+/* Taux de fonctionnement de la BSD = 100 − 25 par hexagone détruit − points neutralisés (frappes, évasions) ; les points neutralisés
+   redescendent de 5 par tour sans nouvelle frappe. Paliers : il faut un taux > 75 pour la BSD-T, > 50 pour l'Effort LOG,
+   > 25 pour les actions des drones et du GAM (hors mouvement), > 0 pour les tirs des LRU */
+const capaciteBSD = p => p && p.hex ? Math.max(0, 100 - 25 * (p.perdus || []).length - (p.neutre || 0)) : 0;
+const BSD_MIN = def => def.id === 'bsd-t' ? 75 : def.id === 'effort-log' ? 50 : def.id === 'mouvement' ? null
+  : def.pion.some(t => t === 'drone' || t === 'gam') ? 25 : def.pion.includes('lru') ? 0 : null;
+const MOTIF_BSD = { 75: 'BSD à 75 % ou moins : plus de BSD-T', 50: 'BSD à 50 % ou moins : plus d\'Effort LOG', 25: 'BSD à 25 % ou moins : drones et GAM ne font plus que des mouvements', 0: 'BSD à 0 % : plus de tirs des LRU' };
+const NEUTRE_BSD = { 'frappe-drone': 5, 'frappe-en-profondeur': 10, 'out-of-contact-attack': 10, 'frappe-aae': 15, 'raid-aero': 20, 'bombardement': 25 };
 /* Fiches des deux actions ajoutées (pas de carte imprimée) */
 window.FICHES_CARTES.mouvement = { id: 'mouvement', fam: 'Mouvements', nom: 'Mouvement', taux: '100 %', mep: ['4 h', '2 tours'], ret: ['0 h', 'sans objet'],
   lignes: [['Pion', 'Tout pion réduit (B ZARR : MEP 2 h)'], ['Portée', 'Tout le plateau'], ['Cible', "L'hexagone de destination"], ['Jauge', 'Aucune']],
@@ -2107,7 +2111,7 @@ const AR = (() => {
         }
         if (def.cible === 'axe' && !(o.axe || []).length) err.push('axe absent');
         if ((o.carte === 'effort-log' || o.carte === 'remec') && S.camps[c].bsdBascule) err.push('impossible pendant la Bascule BSD');
-        { const mn = BSD_MIN(def); if (mn && capaciteBSD(pionBSD(S, c)) < mn) err.push(MOTIF_BSD[mn]); }
+        { const mn = BSD_MIN(def); if (mn != null && capaciteBSD(pionBSD(S, c)) <= mn) err.push(MOTIF_BSD[mn]); }
         if (def.pc) { const pcp = pionPC(S, c); if (!pcp) err.push('PC détruit ou neutralisé'); else if (S.camps[c].pcEnMouvement) err.push('impossible pendant la Bascule de PC');
           else if (o.carte === 'franchissement' && o.cible) { if (HEX.distance(pcp.hex, o.cible) > RAYON_PC) err.push(`à plus de ${RAYON_PC} hexagones du PC`); if (!U(S, c).some(x => x.type === 'brigade' && casesDe(S, c, x.id).includes(o.cible))) err.push("l'hexagone doit être occupé par une brigade amie"); } }
       }
@@ -2205,10 +2209,14 @@ const AR = (() => {
       const q = Pn(S, c)[id]; if (!q || !q.hex) return; const tous = [q.hex, pas(q.hex, 1), pas(q.hex, 2), pas(q.hex, 3)];
       const pris = tous.map((h, i) => [h, i]).filter(([h, i]) => em.includes(h) && !(q.perdus || []).includes(i)); if (!pris.length) return;
       q.perdus = (q.perdus || []).concat(pris.map(x => x[1])); const cap = capaciteBSD(q), hs = pris.map(x => x[0]);
-      J(`    ${CAMP[c]} ${nomU(c, id)} : ${hs.join(', ')} pris par ${u.nom}, capacité ${cap} %`); CHG(`${CAMP[c]} : BSD entamée en ${hs.join(', ')} (${cap} %)`, hs, c);
-      cr(c, 'log', `Notre BSD a perdu ${hs.length > 1 ? 'les hexagones' : "l'hexagone"} ${hs.join(', ')}, pris par l'ennemi : capacité ${cap} %.${cap <= 75 ? ' Plus de BSD-T.' : ''}${cap <= 50 ? " Plus d'Effort LOG." : ''}${cap <= 25 ? ' Drones et GAM limités aux mouvements.' : ''}`);
+      J(`    ${CAMP[c]} ${nomU(c, id)} : ${hs.join(', ')} pris par ${u.nom}, fonctionnement ${cap} %`); CHG(`${CAMP[c]} : BSD entamée en ${hs.join(', ')} (${cap} %)`, hs, c);
+      cr(c, 'log', `Notre BSD a perdu ${hs.length > 1 ? 'les hexagones' : "l'hexagone"} ${hs.join(', ')}, pris par l'ennemi : fonctionnement ${cap} %.${cap <= 75 ? ' Plus de BSD-T.' : ''}${cap <= 50 ? " Plus d'Effort LOG." : ''}${cap <= 25 ? ' Drones et GAM limités aux mouvements.' : ''}`);
       cr(AUTRE(c), 'cbt', `${u.nom} a pris ${hs.join(', ')} sur la BSD ennemie.`); if (u.type === 'brigade') envoyerPrisonniers(AUTRE(c), u.id, 1, 'BSD ennemie entamée');
-      if (cap <= 0) { detruire(c, id, `BSD prise par ${u.nom}`); cr(c, 'log', 'Notre BSD est détruite : plus aucun flux logistique, plus de tirs des LRU.'); }
+      if (q.perdus.length >= 4) { detruire(c, id, `BSD prise par ${u.nom}`); cr(c, 'log', 'Notre BSD est détruite : plus aucun flux logistique, plus de tirs des LRU.'); }
+    };
+    const neutraliserBSD = (c, id, x, motif) => {   // Ben, 10 déc.
+      const q = Pn(S, c)[id]; if (!q || !q.hex || !x) return; const av = capaciteBSD(q); q.neutre = Math.min(100, (q.neutre || 0) + x); q.frappeT = T; const ap = capaciteBSD(q);
+      J(`    ${CAMP[c]} BSD : ${motif}, fonctionnement ${av} → ${ap} %`); cr(c, 'log', `BSD touchée (${motif}) : fonctionnement ${ap} %.`); return `${nomU(c, id)} ${av} → ${ap} %`;
     };
     const detruire = (c, id, motif) => {
       const p = Pn(S, c)[id]; if (!p || !p.hex) return;
@@ -2242,7 +2250,8 @@ const AR = (() => {
         const p = Pn(S, e)[u.id], mis = missionDe(S, e, u.id);
         if (u.type === 'brigade') { const x = (u.genre === 'motorisée' ? T_[1] : T_[0]) * vulnDe(S, e, u); perteCap(e, u.id, x, motif); eff.push(`${u.nom} −${pc(x)}`); crb(e, u.id, 'eni', `Frappe subie : ${motif}, −${pc(x)}.`, `${motif} sur ${u.nom} : −${pc(x)} de CAPOPS.`); }
         else if (u.type === 'rid' || u.type === 'bzarr' || u.type === 'rbd') { const x = (u.type === 'rbd' ? T_[3] : T_[2]) * vulnDe(S, e, u); perteCap(e, u.id, x, motif); eff.push(`${u.nom} −${pc(x)}`); cr(e, 'eni', `${motif} sur ${u.nom} : −${pc(x)} de CAPOPS.`); }
-        else if (u.type === 'pc' && a.carte === 'frappe-en-profondeur') { if (p.cap === 0) eff.push(`${u.nom} déjà neutralisé`); else { neutraliser(e, u.id, motif); eff.push(`${u.nom} neutralisé (REMEC nécessaire)`); } }   // frappe ART sur le PC (Ben, 10 déc.)
+        else if (u.type === 'pc') { if (p.cap === 0) eff.push(`${u.nom} déjà neutralisé`); else { neutraliser(e, u.id, motif); eff.push(`${u.nom} neutralisé (REMEC nécessaire)`); } }   // toute frappe neutralise le PC (Ben, 10 déc.)
+        else if (u.type === 'bsd') eff.push(neutraliserBSD(e, u.id, NEUTRE_BSD[a.carte] || 10, motif));
         else if (u.type === 'pc' || u.type === 'bsd' || u.type === 'pow') { eff.push(`${u.nom} touché (sans effet chiffré)`); cr(e, 'eni', `${motif} sur ${u.nom}.`); }
         else if (p.cap === 0) eff.push(`${u.nom} déjà neutralisé`);
         else {
@@ -2291,9 +2300,12 @@ const AR = (() => {
       const t = Math.min(100, 2 * k), fin = T + 9 + (enCours ? 1 : 0), quoi = [];
       J(`  ${CAMP[c]} : ÉVASION au camp de prisonniers (${cause}) : ${k} cran(s) évadés, chaque effet à ${t} %`);
       CHG(`${CAMP[c]} : évasion au POW (${k} crans, ${cause})`, [h], c);
+      // 1 bis. BSD (Ben, 10 déc.) : neutralisée de crans × (6 − distance au POW) / 6, 50 au plus
+      { const bq = pionBSD(S, c), bid = Object.keys(Pn(S, c)).find(id => id.endsWith('bsd1')); if (h && bq && bq.hex) { const d = Math.min(...casesBSD(S, c).map(x => HEX.distance(x, h))), x = Math.min(50, Math.round(k * Math.max(0, 6 - d) / 6)); if (x > 0) quoi.push(neutraliserBSD(c, bid, x, 'prisonniers évadés')); } }
       // 1. sabotage à 3 hexagones du POW : un dé par pion réduit (neutralisé), un dé par grand pion (−10 % de CAPOPS)
       if (h) for (const u of occupants(S, c, HEX.zone(h, 3).filter(x => PL.dans(x)))) {
-        if (GRANDS.has(u.type)) { const r = D(`${T}|evasion|${c}|${u.id}`, `${CAMP[c]} : ${u.nom} affaibli par les évadés ?`, t, c); if (r.ok) { perteCap(c, u.id, 10, 'prisonniers évadés'); quoi.push(`${u.nom} −10 %`); J(`    ${CAMP[c]} ${u.nom} : −10 % de CAPOPS (évadés)`); } }
+        if (u.type === 'bsd') continue;   // la BSD : neutralisation proportionnelle, plus bas
+        if (u.type === 'pc') { if (Pn(S, c)[u.id].cap === 0) continue; const r = D(`${T}|evasion|${c}|${u.id}`, `${CAMP[c]} : ${u.nom} neutralisé par les évadés ?`, t, c); if (r.ok) { neutraliser(c, u.id, 'prisonniers évadés'); quoi.push(`${u.nom} neutralisé`); } }
         else if (!COMBAT.has(u.type) && u.type !== 'pow' && u.type !== 'fort' && (Pn(S, c)[u.id].cap ?? 100) > 0) { const r = D(`${T}|evasion|${c}|${u.id}`, `${CAMP[c]} : ${u.nom} neutralisé par les évadés ?`, t, c); if (r.ok) { neutraliser(c, u.id, 'prisonniers évadés'); quoi.push(`${u.nom} neutralisé`); } }
       }
       // 2. flux log : +4 h pendant 10 tours
@@ -2407,7 +2419,8 @@ const AR = (() => {
           if (!L.length) { eff.push(`rien à détruire en ${a.cible}`); break; }
           const u = L[0];
           if (u.type === 'pow') { const k = S.camps[e].jauges.pow ?? JAUGES_DEPART.pow; eff.push(`évasion de tout le camp (${k} crans)`); cr(e, 'eni', 'Raid héliporté ennemi sur notre camp de prisonniers.'); evasion(e, k, 'raid aéro ennemi', true); }
-          else if (u.type === 'pc' || u.type === 'bsd') { eff.push(`${u.nom} touché`); cr(e, 'eni', `Raid héliporté ennemi sur ${u.nom}.`); }
+          else if (u.type === 'pc') { if (Pn(S, e)[u.id].cap !== 0) neutraliser(e, u.id, 'Raid aéro'); eff.push(`${u.nom} neutralisé`); }
+          else if (u.type === 'bsd') eff.push(neutraliserBSD(e, u.id, NEUTRE_BSD['raid-aero'], 'Raid aéro'));
           else detruire(e, u.id, 'Raid aéro'), eff.push(`${u.nom} détruit`);
           break; }
         case 'sead': {
@@ -2420,7 +2433,9 @@ const AR = (() => {
           for (const u of occupants(S, e, Z)) {
             if (u.type === 'brigade') { const x = (u.genre === 'motorisée' ? x0 / 2 : x0) * vulnDe(S, e, u); perteCap(e, u.id, x, 'Bombardement'); eff.push(`${u.nom} −${pc(x)}`); crb(e, u.id, 'eni', `Frappe subie : bombardement, −${pc(x)}.`, `Bombardement sur ${u.nom} : −${pc(x)}.`); }
             else if (u.type === 'rid' || u.type === 'rbd' || u.type === 'bzarr') { perteCap(e, u.id, x0, 'Bombardement'); eff.push(`${u.nom} −${pc(x0)}`); cr(e, 'eni', `Bombardement sur ${u.nom} : −${pc(x0)}.`); }
-            else if (!['pc', 'bsd', 'pow'].includes(u.type)) { detruire(e, u.id, 'Bombardement'); eff.push(`${u.nom} détruit`); }
+            else if (u.type === 'pc') { if (Pn(S, e)[u.id].cap !== 0) neutraliser(e, u.id, 'Bombardement'); eff.push(`${u.nom} neutralisé`); }
+            else if (u.type === 'bsd') eff.push(neutraliserBSD(e, u.id, NEUTRE_BSD.bombardement, 'Bombardement'));
+            else if (u.type !== 'pow') { detruire(e, u.id, 'Bombardement'); eff.push(`${u.nom} détruit`); }
           }
           if (!eff.length) eff.push('rien dans la zone'); break; }
         case 'contre-batterie': {
@@ -2679,6 +2694,7 @@ const AR = (() => {
       if (bm) { f += bm; det.push(dfAnc ? `mission ${mis} depuis ${nDF} tours +${bm}` : `mission ${mis} ${bm > 0 ? '+' : ''}${bm}`); }
       if (u.type === 'brigade') { const tm = (TYPE_MISSION[missionBrig(mis)] || [0, 0, 0])[IDX_GENRE[g]]; if (tm) { f += tm; det.push(`${g} × mission ${tm > 0 ? '+' : ''}${tm}`); } }
       const mt = modTerrain(g, ctx.terrain); if (mt.m) { f += mt.m; } det.push(`terrain (${mt.det})`);
+      if (u.type === 'rid' && PL.terrain(ctx.terrain) === 'ville') { f += 1; det.push('RID en ville +1 (soit +2)'); }   // Ben, 10 déc.
       if (role === 'def' && !ctx.rencontre) {
         if (ctx.contact.some(h => forts(S).includes(h))) { f += 3; det.push('fortification +3'); }
         if (ctx.riviere) { f += 1; det.push('cours d\'eau +1'); }
@@ -2806,6 +2822,7 @@ const AR = (() => {
         if (!fl.coupe) { const x = Math.min(20, 100 - (p.cap ?? 100)); p.cap = arr1((p.cap ?? 100) + x); if (x) { J(`  ${CAMP[c]} ${u.nom} : nuit, +${pc(x)}`); crb(c, u.id, 'log', `CAPOPS : nuit, +${pc(x)}.`); } }
         else J(`  ${CAMP[c]} ${u.nom} : nuit sans ravitaillement (axe coupé)`);
       }
+      { const bq = pionBSD(S, c); if (bq && bq.neutre > 0 && bq.frappeT !== T) { bq.neutre = Math.max(0, bq.neutre - 5); J(`  ${CAMP[c]} BSD : remontée, fonctionnement ${capaciteBSD(bq)} %`); } }   // +5 par tour sans frappe
       if (X.bsdt && X.bsdt.fin <= T) { cr(c, 'log', `La BSD-T de ${X.bsdt.hex} est fermée.`); CHG(`${CAMP[c]} : BSD-T fermée`, [X.bsdt.hex], c); X.bsdt = null; }
       for (const u of U(S, c).filter(u => u.type === 'brigade' && vivant(S, c, u.id))) majAxe(c, u.id);
       // logistique au compte rendu : flux log en heures, jamais Z
@@ -2887,7 +2904,7 @@ const AR = (() => {
       sec('Logistique', C.log);
       if (S.fin) L.push('', 'FIN DE PARTIE : ' + S.fin.txt);
       textes[c] = L.join('\n');
-      const pions = {}; for (const [id, p] of Object.entries(X.pions)) pions[id] = { hex: p.hex, k: p.k, mission: p.mission, cap: p.cap ?? 100, objectif: p.objectif || null, perdus: p.perdus || null, fuseau: p.fuseau || [], ligne: p.ligne || [], horaire: p.horaire || null, axe: p.axe || [], dispo: p.dispo || null, etire: p.etire || null };
+      const pions = {}; for (const [id, p] of Object.entries(X.pions)) pions[id] = { hex: p.hex, k: p.k, mission: p.mission, cap: p.cap ?? 100, objectif: p.objectif || null, perdus: p.perdus || null, neutre: p.neutre || 0, fuseau: p.fuseau || [], ligne: p.ligne || [], horaire: p.horaire || null, axe: p.axe || [], dispo: p.dispo || null, etire: p.etire || null };
       synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c] };
     }
     S.tour = T + 1;
