@@ -192,3 +192,6 @@ fonctionnement ⇒ operating rate
 BSD à 75 % ou moins : plus de BSD-T ⇒ DSB at 75 % or less: no more DSB-T
 BSD à 25 % ou moins : drones et GAM ne font plus que des mouvements ⇒ DSB at 25 % or less: drones and AMG can only move
 BSD à 0 % : plus de tirs des LRU ⇒ DSB at 0 %: no more MLRS fire
+Frappe aérienne de précision sur une unité ennemie identifiée. Brigade : −8 % de CAPOPS (−4 % si elle est motorisée). RID et bataillon B ZARR : −12 %. RBD : −24 %. Pion réduit : neutralisé. ⇒ Precision air strike on an identified enemy unit. Brigade: −8 % CE (−4 % if motorized). RID and B ZARR battalion: −12 %. RBD: −24 %. Small counter: neutralized.
+PC : neutralisé (REMEC). BSD : −15 points de fonctionnement. De nuit, taux divisé par deux. ⇒ CP: neutralized (REMEC). DSB: −15 operating points. At night, rate halved.
+RID et RBD adoptent leur mission en 2 h (1 tour). ⇒ RID and RBD adopt their mission in 2 h (1 turn).
