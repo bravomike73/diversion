@@ -18,3 +18,6 @@ Franchissement en place : nos brigades, RID et RBD passent les cours d'eau sans 
  hexagones au plus du PC. ⇒  hexes of the CP.
 il faut un pont, ou un génie sur la rivière avec le Franchissement du PC ⇒ a bridge is needed, or an engineer unit on the river with the CP's Crossing
 impossible : l'hexagone est tenu par une unité ennemie. ⇒ impossible: the hex is held by an enemy unit.
+SATCP et SAMP ennemies, DSA de la brigade ennemie au contact, zone B ZARR ⇒ Enemy MANPADS and SAM, air defence of the enemy brigade in contact, RAB area
+SATCP ennemies, DSA de la brigade ennemie au contact, zone B ZARR ⇒ Enemy MANPADS, air defence of the enemy brigade in contact, RAB area
+DSA de la ⇒ air defence of the
