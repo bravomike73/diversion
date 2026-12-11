@@ -2109,26 +2109,36 @@ const AR = (() => {
   }
   const nomTerrain = h => PL.terrain(h) === 'ville' ? 'urbain' : PL.terrain(h) === 'montagne' ? 'montagneux' : PL.terrain(h) === 'colline' ? 'vallonné' : PL.foret(h) ? 'boisé' : null;
   /* Chemin le plus rapide de la tête vers le but, dans le fuseau, sans franchir l'eau hors pont */
+  /* Rive où se trouve l'unité qui part d'un hexagone de cours d'eau (0 ou 1) ; null : inconnue (Ben, 11 déc.) */
+  let RIVE_DEP = null;
   function chemin(S, c, dep, but, mission, fuseau, evite, partiel) {
+    /* Ben, 11 déc. : dans un hexagone de cours d'eau, l'état compte le côté d'entrée (une route peut franchir depuis un côté et pas depuis
+       un autre : pont de 1711 pris depuis 1610). Au départ dans l'eau, l'unité est sur une rive : elle n'en sort par l'autre que par un pont. */
     const F = fuseau && fuseau.length ? new Set(fuseau.concat([dep, but])) : null;
-    const D = { [dep]: 0 }, prec = {}, file = [dep], vus = new Set(), entree = { [dep]: -1 };
+    const cle = (h, e) => PL.eau(h) ? h + '|' + e : h, sortie = (h, e, k) => {
+      if (e === 'R') { const r = RIVE_DEP; if (r == null || !PL.eau(h) || PL.rive(h, k) === r) return true; return [0, 1, 2, 3, 4, 5].some(s => PL.rive(h, s) === r && PL.relie(h, s, k)); }
+      return e < 0 || !PL.franchit(h, e, k) || PL.relie(h, e, k);
+    };
+    const k0 = cle(dep, 'R'), D = { [k0]: 0 }, prec = {}, hexDe = { [k0]: dep }, entree = { [k0]: 'R' }, file = [k0], vus = new Set(), vusH = new Set(), DH = { [dep]: 0 };
+    let kBut = null;
     while (file.length) {
-      file.sort((a, b) => D[a] - D[b]); const h = file.shift(); if (vus.has(h)) continue; vus.add(h); if (h === but) break;
+      file.sort((a, b) => D[a] - D[b]); const s = file.shift(); if (vus.has(s)) continue; vus.add(s);
+      const h = hexDe[s]; vusH.add(h); if (h === but) { kBut = s; break; }
       for (let k = 0; k < 6; k++) {
         const v = HEX.voisin(h, k); if (!v || !PL.dans(v) || horsJeu(v) || (F && !F.has(v)) || (evite && evite.has(v) && v !== but)) continue;
-        const e = entree[h]; if (e >= 0 && PL.franchit(h, e, k) && !PL.relie(h, e, k)) continue;
-        const k2 = (k + 3) % 6; if (PL.eau(v) && false) continue;
-        const d = D[h] + coutHex(S, c, v, h, mission); if (D[v] == null || d < D[v]) { D[v] = d; prec[v] = h; entree[v] = k2; file.push(v); }
+        if (!sortie(h, entree[s], k)) continue;
+        const k2 = (k + 3) % 6, sv = cle(v, k2);
+        const d = D[s] + coutHex(S, c, v, h, mission); if (D[sv] == null || d < D[sv]) { D[sv] = d; prec[sv] = s; hexDe[sv] = v; entree[sv] = k2; file.push(sv); if (DH[v] == null || d < DH[v]) DH[v] = d; }
       }
     }
-    let fin = but;
-    if (D[but] == null) {   // Ben, 10 déc. : sans chemin, on va au plus près de l'objectif (jusqu'à l'obstacle)
+    let fin = kBut;
+    if (!kBut) {   // Ben, 10 déc. : sans chemin, on va au plus près de l'objectif (jusqu'à l'obstacle)
       if (!partiel) return null;
-      fin = [...vus].sort((a, b) => HEX.distance(a, but) - HEX.distance(b, but) || D[a] - D[b])[0];
-      if (!fin || HEX.distance(fin, but) >= HEX.distance(dep, but)) fin = dep;
+      const f = [...vus].sort((a, b) => HEX.distance(hexDe[a], but) - HEX.distance(hexDe[b], but) || D[a] - D[b])[0];
+      fin = !f || HEX.distance(hexDe[f], but) >= HEX.distance(dep, but) ? k0 : f;
     }
-    const ch = [fin]; while (ch[0] !== dep) ch.unshift(prec[ch[0]]);
-    return ch;
+    const ch = [fin]; while (ch[0] !== k0) ch.unshift(prec[ch[0]]);
+    return ch.map(s => hexDe[s]);
   }
   /* Ce qui barre la route au-delà de h vers but : cours d'eau (dans h ou chez un voisin plus proche du but), obstacle, sinon rien de nommé */
   function obstacleVers(S, h, but) {
@@ -2658,6 +2668,15 @@ const AR = (() => {
       J(`    ${CAMP[c]} ${nomU(c, id)} : ${ch ? 'axe LOG retracé (' + ch.length + ' hex.)' : 'aucun axe LOG possible'}`);
     }
 
+    /* Rive d'une unité arrêtée dans un hexagone de cours d'eau : celle par laquelle elle est entrée, sinon celle de ses arrières (Ben, 11 déc.) */
+    function riveDe(c, u, p) {
+      if (!p.hex || !PL.eau(p.hex)) return null;
+      if (p.rive === 0 || p.rive === 1) return p.rive;
+      if (u.type === 'brigade' && p.k != null) return PL.rive(p.hex, (p.k + 3) % 6);
+      const b = bsdHex(S, c); if (!b) return null;
+      const k = [0, 1, 2, 3, 4, 5].filter(k => HEX.voisin(p.hex, k)).sort((a, z) => HEX.distance(HEX.voisin(p.hex, a), b) - HEX.distance(HEX.voisin(p.hex, z), b))[0];
+      return k == null ? null : PL.rive(p.hex, k);
+    }
     /* Une brigade dont la tête irait en h : son dispositif (emprise) ne doit couvrir aucune unité de combat ennemie (Ben, 11 déc.) */
     function empriseLibre(c, u, p, h) {
       if (u.type !== 'brigade') return true;
@@ -2713,6 +2732,7 @@ const AR = (() => {
       if (!but || !(VITESSE[mis] > 0) || mis === 'Défense ferme' || mis === 'Réserve' || mis === 'Défense de zone' || mis === 'Couverture' || mis === 'Défense') continue;
       if (p.hex === but) continue;
       const E = hexEnnemisReels(S, c);
+      RIVE_DEP = riveDe(c, u, p);
       // Ben, 11 déc. : Attaque, Percée, Exploitation restent dans leur fuseau ; l'ennemi qui s'y trouve entre la brigade et son objectif
       // est attaqué (elle se porte sur lui ou reste au contact) ; celui qui est de part et d'autre du fuseau ne l'arrête pas
       let etape = null;
@@ -2769,6 +2789,7 @@ const AR = (() => {
           } else { arret = 'contact'; break; }
         }
         if (brig) { o = r.o; bancs = r.b; } else budget -= r.cout;
+        if (PL.eau(nx)) p.rive = PL.rive(nx, HEX.cote(nx, pos)); else delete p.rive;
         pos = nx;
         // GRM ennemi caché sous l'emprise
         for (const g of U(S, AUTRE(c)).filter(x => x.type === 'grm' && vivant(S, AUTRE(c), x.id) && em.includes(Pn(S, AUTRE(c))[x.id].hex))) {
@@ -2777,6 +2798,7 @@ const AR = (() => {
         if (mis === 'Reconnaissance offensive' || mis === 'Reconnaissance') { if (voisinsCombat(c, em, brig && p.fuseau && p.fuseau.length ? new Set(p.fuseau) : null)) { arret = 'contact'; break; } }
         if (nx === but) { arret = 'objectif'; break; }
       }
+      RIVE_DEP = null;
       if (brig) {
         if (arret === 'temps' && teteLente) filesAvancent(S, c, p, pos, mis, o, bancs, true);   // le front s'étire : les files en terrain facile prennent de l'avance
         // le temps gardé ne sert qu'à payer le prochain pas : jamais plus que ce pas (moins les 2 h du tour suivant), sauf au contact (avance après combat)
@@ -2978,11 +3000,16 @@ const AR = (() => {
       // recul du défenseur d'un hexagone, avance de l'attaquant
       if (recul && vivant(S, dc, def.id)) {
         const q = Pn(S, dc)[def.id], ah = att.flatMap(a => casesDe(S, ac, a.id)), E = hexEnnemisReels(S, dc), F = q.fuseau && q.fuseau.length ? new Set(q.fuseau) : null;
-        const cand = HEX.voisins(q.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !E.has(v) && (!F || F.has(v)) && empriseLibre(dc, def, q, v));
-        cand.sort((x, y) => Math.min(...ah.map(h => HEX.distance(h, y))) - Math.min(...ah.map(h => HEX.distance(h, x))) || HEX.distance(x, HEX.voisin(q.hex, ((q.k ?? 0) + 3) % 6) || x) - HEX.distance(y, HEX.voisin(q.hex, ((q.k ?? 0) + 3) % 6) || y));
+        // Ben, 11 déc. : le défenseur recule loin de tous les ennemis proches, pas seulement de ses attaquants du moment ; jamais plus près
+        // d'aucun d'eux (sinon il rebondit d'un attaquant à l'autre) : pris entre deux, il est acculé et ne recule pas
+        const EC = [], EO = [], idsA = new Set(att.map(a => a.id)); for (const x of U(S, ac).filter(x => COMBAT.has(x.type) && vivant(S, ac, x.id))) for (const h of casesDe(S, ac, x.id)) { EC.push(h); if (!idsA.has(x.id)) EO.push(h); }
+        const dEC = h => EC.length ? Math.min(...EC.map(z => HEX.distance(z, h))) : 99;
+        const cand = HEX.voisins(q.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !E.has(v) && (!F || F.has(v)) && empriseLibre(dc, def, q, v) && !EO.some(z => HEX.distance(z, v) <= 1));
+        const somme = h => EC.reduce((t, z) => t + Math.min(4, HEX.distance(z, h)), 0);
+        cand.sort((x, y) => dEC(y) - dEC(x) || Math.min(...ah.map(h => HEX.distance(h, y))) - Math.min(...ah.map(h => HEX.distance(h, x))) || somme(y) - somme(x) || HEX.distance(x, HEX.voisin(q.hex, ((q.k ?? 0) + 3) % 6) || x) - HEX.distance(y, HEX.voisin(q.hex, ((q.k ?? 0) + 3) % 6) || y));
         const old = q.hex; if (misDB === 'Défense ferme') { q.recul20 = true; delete q.dfCalme; }
         if (cand.length) { q.hex = cand[0]; reculFait = `${old} → ${q.hex}`; majAxe(dc, def.id); lignes.push(`    ${def.nom} recule : ${old} → ${q.hex}`); CHG(`${CAMP[dc]} : ${def.nom} recule ${old} → ${q.hex}`, [old, q.hex], dc); }
-        else { perteCap(dc, def.id, 3, 'recul impossible'); lignes.push(`    ${def.nom} ne peut pas reculer : −3 % de plus`); reculFait = 'impossible'; }
+        else { perteCap(dc, def.id, 3, 'recul impossible'); lignes.push(`    ${def.nom} ne peut pas reculer (acculé entre des unités ennemies ou sans case libre) : −3 % de plus`); reculFait = 'impossible'; }
         // l'attaquant principal avance s'il est en mission de progression
         const a0 = att[0], pa0 = Pn(S, ac)[a0.id];
         if (pa0 && cand.length && OFFENSIVES.has(missionBrig(missionDe(S, ac, a0.id)))) {
