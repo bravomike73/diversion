@@ -3,7 +3,7 @@
    1. Renseignement : reconnaissances (drone qui tourne, avion, zone fouillée), ennemis nouvellement repérés
    2. Frappes : LRU (trait qui fuse droit), drone (chevron qui louvoie et s'écrase), hélicoptères (vol, stationnaire, roquettes), avions
    3. Mouvements : les pions glissent de leur ancienne place à la nouvelle
-   4. Appuis et combats : éclairs au contact, pertes de CAPOPS (barre qui descend, « −10 % »), pions détruits qui clignotent puis s'effacent
+   4. Appuis et combats : éclairs au contact, pertes de CAPOPS (barre qui descend, petits symboles des sections, compagnies, bataillons détruits), pions détruits qui clignotent puis s'effacent
    Les événements viennent du moteur (synchro.anim) ; mouvements, pertes et repérages se lisent en comparant le plateau avant et après.
    Utilise les globales de la page joueur : appliquerSynchro, camp, pions, unites, P_, ctr, R, VUE, vueW, appliquerVue, CADRE. */
 (function () {
@@ -228,9 +228,33 @@
     }
     return L;
   }
+  /* Ben, 11 déc. : plus de pourcentage de CAPOPS sur le plateau ; à la place, les petits symboles des unités perdues
+     (ou reconstituées) : 1 % = une section (•••), 5 % = une compagnie (I), 20 % = un bataillon (II) */
+  function volumes(x) {
+    const n = Math.round(Math.abs(x)); return { bn: Math.floor(n / 20), cie: Math.floor((n % 20) / 5), sec: n % 5 };
+  }
+  function symbolesPertes(p, d, ms = 2200) {
+    const v = volumes(d); if (!v.bn && !v.cie && !v.sec) return;
+    const L = [].concat(Array(v.bn).fill('bn'), Array(v.cie).fill('cie'), Array(v.sec).fill('sec')), bas = d < 0;
+    const coul = bas ? '#c62828' : '#2e7d32', w = 15, h = 10, gap = 4, n = L.length, parLigne = Math.min(n, 5);
+    const cle = Math.round(p[0] / R) + ',' + Math.round(p[1] / R), et = etages.get(cle) || 0; etages.set(cle, et + 1);
+    const lignes = Math.ceil(n / parLigne), y0 = p[1] - R * .95 - et * 22 - (lignes - 1) * (h + 9);
+    const g = el('g', { class: 'anim-pertes' }, couche);
+    L.forEach((t, i) => {
+      const col = i % parLigne, lig = Math.floor(i / parLigne), nl = Math.min(parLigne, n - lig * parLigne);
+      const x = p[0] - (nl * w + (nl - 1) * gap) / 2 + col * (w + gap), y = y0 + lig * (h + 9);
+      const s = el('g', { transform: `translate(${x} ${y})` }, g);
+      el('rect', { x: 0, y: 0, width: w, height: h, rx: 1, fill: '#fff', stroke: coul, 'stroke-width': 1.6 }, s);
+      if (t === 'sec') for (const cx of [w / 2 - 3.5, w / 2, w / 2 + 3.5]) el('circle', { cx, cy: -3, r: 1.3, fill: coul }, s);
+      else for (const cx of t === 'cie' ? [w / 2] : [w / 2 - 2, w / 2 + 2]) el('path', { d: `M${cx} -6V-1`, stroke: coul, 'stroke-width': 1.6 }, s);
+      if (bas) el('path', { d: `M1 1L${w - 1} ${h - 1}M${w - 1} 1L1 ${h - 1}`, stroke: coul, 'stroke-width': 1.6 }, s);
+      else el('path', { d: `M${w / 2} 2V${h - 2}M${w / 2 - 3.5} ${h / 2}H${w / 2 + 3.5}`, stroke: coul, 'stroke-width': 1.6 }, s);
+    });
+    tween(ms, k => { g.setAttribute('opacity', k < .8 ? 1 : 1 - (k - .8) / .2); g.setAttribute('transform', `translate(0 ${(-8 * k).toFixed(1)})`); }).then(() => { g.remove(); etages.set(cle, Math.max(0, (etages.get(cle) || 1) - 1)); });
+  }
   async function animerCap(x) {
-    const e = document.querySelector(`#jeu [data-u="${CSS.escape(x.id)}"] .capf`); const bas = x.n < x.a;
-    etiquette([x.p[0], x.p[1] - R * .1], `${bas ? '−' : '+'}${Math.abs(x.n - x.a).toFixed(1).replace('.', ',').replace(',0', '')} %`, bas ? '#c62828' : '#2e7d32', 2000);
+    const e = document.querySelector(`#jeu [data-u="${CSS.escape(x.id)}"] .capf`);
+    symbolesPertes([x.p[0], x.p[1] - R * .1], x.n - x.a);
     if (e) await tween(900, t => { const v = x.a + (x.n - x.a) * doux(t); e.setAttribute('width', (34 * v / 100).toFixed(1)); });
   }
   async function detruit(html) {

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : interface joueur (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101900"></script>
+<script src="i18n-en.js?v=202612111600"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -231,7 +231,7 @@ window.DEPLOIEMENT_DEFAUT = {"camp": "bleu", "bleu": {"compo": {}, "pions": {}},
 <script src="odb-prut.js?v=202612082025"></script>
 <script src="firebase-compat.js?v=202612081457"></script>
 <script src="firebase-config.js?v=202612081457"></script>
-<script src="animation-plateau.js?v=202612101800"></script>
+<script src="animation-plateau.js?v=202612111600"></script>
 <script src="fenetre-cr.js?v=202612091600"></script>
 <script src="div-reseau.js?v=202612101300" data-page="joueur" data-plateau="prut"></script>
 
@@ -280,12 +280,12 @@ const MISSIONS_REG = ['Mouvement', 'Reconnaissance', 'Attaque', 'Défense'];
 const MISSIONS_REG_MOBILES = new Set(['Mouvement', 'Reconnaissance', 'Attaque']);   // RID, RBD : missions qui demandent un objectif (Ben, 10 déc.)
 /* À quoi sert l'objectif, selon la mission (synthèse de conception, § 5) */
 const ROLE_OBJECTIF = {
-  'Reconnaissance offensive': "la brigade avance jusqu'à cet hexagone et s'arrête devant toute unité ennemie en défense, en mouvement ou en attaque. Elle n'attaque jamais : elle révèle.",
-  'Attaque': "la brigade avance jusqu'à cet hexagone et attaque toute unité ennemie rencontrée en chemin.",
+  'Reconnaissance offensive': "la brigade avance jusqu'à cet hexagone sans sortir de son fuseau et s'arrête devant toute unité ennemie de son fuseau. Elle n'attaque jamais : elle révèle.",
+  'Attaque': "la brigade avance jusqu'à cet hexagone sans sortir de son fuseau. Elle se porte sur les unités ennemies de son fuseau qui sont entre elle et l'objectif, pour les détruire ou les chasser ; elle tire sur celles qui sont de part et d'autre du fuseau, sans s'arrêter pour elles.",
   'Raid': "la brigade fonce jusqu'à cet hexagone et n'y attaque que ce qui s'y trouve. En route, elle ne combat que si on l'attaque.",
   'Conquête de zone': "la brigade avance jusqu'à cet hexagone, attaque et cherche à contourner les unités rencontrées.",
-  'Percée': "la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme.",
-  'Exploitation': "la brigade avance vite jusqu'à cet hexagone et attaque tout ce qu'elle trouve sur son chemin ou à côté.",
+  'Percée': "la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. Comme l'Attaque, elle combat l'ennemi de son fuseau et ne fait que tirer sur celui qui est à côté.",
+  'Exploitation': "la brigade avance vite jusqu'à cet hexagone sans sortir de son fuseau : elle attaque tout ce qu'elle trouve dans son fuseau et tire sur ce qui est à côté, sans s'arrêter pour cela.",
   'Mouvement': "la brigade roule jusqu'à cet hexagone. Elle contourne ou s'arrête devant une unité ennemie immobile.",
   "Défense d'usure": "c'est sa zone de regroupement : arrivée en limite de zone, la brigade passe en Mouvement jusqu'à cet hexagone, puis en Réserve.",
 };
