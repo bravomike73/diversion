@@ -265,7 +265,7 @@
           const pcH = ids(c, 'pc').map(x => S.camps[c].pions[x].hex)[0], franch = pcH && !S.camps[c].pcEnMouvement ? mesBrig.flatMap(id => cs(S, c, id)).find(x => PL.eau(x) && !PL.pont(x) && !S.marqueurs.ponts.includes(x) && !horsJeu(x) && dist(x, pcH) <= 5 && dist(x, h) <= 4) : null;
           const obs = S.marqueurs.obstacles.filter(o => o.camp === e && mesBrig.some(id => cs(S, c, id).some(x => dist(x, o.hex) <= 4))).sort((a, b2) => dist(a.hex, h) - dist(b2.hex, h))[0];
           const eau = mesBrig.flatMap(id => cs(S, c, id)).flatMap(x => HEX.voisins(x)).find(v => v && PL.eau(v) && !PL.pont(v) && !S.marqueurs.ponts.includes(v) && !horsJeu(v));
-          if (franch && une(c, 'franch' + franch + Math.floor(T / 6))) { but = franch; carte = 'franchissement'; }
+          if (franch) { if (h !== franch) jouer({ carte: 'mouvement', pion: g, cible: franch }, `va sur le cours d'eau en ${franch} pour le Franchissement du PC`); return; }   // Ben, 11 déc. : le génie se tient sur la rivière, le PC joue le Franchissement
           else if (obs) { but = obs.hex; carte = 'ouverture-itineraire'; }
           else if (eau && i === 0) { but = eau; carte = 'construction-pont'; }
           else if (i === 2 && une(c, 'route' + Math.floor(T / 6))) { but = HEX.voisins(h).find(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v) && ![0, 1, 2, 3, 4, 5].some(k => PL.route(v, k))); carte = 'creation-route'; }
@@ -307,7 +307,9 @@
       // PC, défense sol-air, prisonniers
       // PC (10 déc.) : Recueil quand deux brigades vont se chevaucher à 5 hexagones au plus ; sinon il se rapproche d'elles
       for (const pc of ids(c, 'pc')) if (!occupe(c, pc) && !S.camps[c].pcEnMouvement) { const h = S.camps[c].pions[pc].hex;
-        if (besoinRecueil && dist(besoinRecueil.h, h) <= 4) jouer({ carte: 'recueil', pion: pc, cible: null }, besoinRecueil.txt);
+        const genEau = ids(c, 'gen').map(x => S.camps[c].pions[x]).find(q => q && q.hex && PL.eau(q.hex) && q.cap !== 0 && dist(q.hex, h) <= 5);
+        if (genEau && !S.actions.some(a => a.camp === c && a.carte === 'franchissement' && a.statut !== 'fini')) jouer({ carte: 'franchissement', pion: pc, cible: null }, `génie sur le cours d'eau en ${genEau.hex} : franchissement sans pont`);
+        else if (besoinRecueil && dist(besoinRecueil.h, h) <= 4) jouer({ carte: 'recueil', pion: pc, cible: null }, besoinRecueil.txt);
         else if (besoinRecueil && une(c, 'pc' + Math.floor(T / 6))) { const x = PL.hexagones.filter(y => zoneDe(y) === c && !horsJeu(y) && !PL.eau(y) && dist(y, besoinRecueil.h) <= 4 && dist(y, besoinRecueil.h) >= 2).sort((a, b3) => dist(a, h) - dist(b3, h))[0]; if (x) jouer({ carte: 'bascule-de-pc', pion: pc, cible: x }, 'le PC se rapproche des brigades pour un recueil'); } }
       for (const d of ids(c, 'satcp').concat(ids(c, 'samp'))) if (!occupe(c, d) && une(c, 'surv' + d)) jouer({ carte: 'surveillance', pion: d }, 'mise en batterie');
       for (const pw of ids(c, 'pow')) if (T === 12 && une(c, 'pow')) jouer({ carte: 'transfert-corps', pion: pw }, 'vide le camp de prisonniers');
