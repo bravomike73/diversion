@@ -1538,7 +1538,7 @@ se porte sur l'ennemi en ⇒ closes in on the enemy at
 Aucune : les cours d'eau tenus par un génie ami ⇒ None: watercourses held by a friendly engineer unit
 Jusqu'à nouvel ordre, les brigades, le RID et le RBD franchissent sans pont un cours d'eau sur lequel se tient un pion du génie ami, à 5 hexagones au plus du PC. ⇒ Until further orders, brigades, the infantry battalion and the armoured battalion cross without a bridge any watercourse where a friendly engineer unit stands, within 5 hexes of the CP.
 Aucun pont n'est posé : l'ennemi ne peut pas s'en servir et les axes logistiques ne passent pas. Le génie doit rester sur le cours d'eau. ⇒ No bridge is laid: the enemy cannot use it and supply routes cannot cross. The engineers must stay on the watercourse.
-Se cumule avec le Recueil. Sans effet tant que le PC est en mouvement. ⇒ Combines with Passage of lines. No effect while the CP is moving.
+Le PC organise soit un Recueil, soit un Franchissement : l'un remplace l'autre. Sans effet tant que le PC est en mouvement. ⇒ The CP organises either a Passage of lines or a Crossing: one replaces the other. No effect while the CP is moving.
 Franchissement en place : nos brigades, RID et RBD passent les cours d'eau sans pont là où un génie se tient, à ⇒ Crossing in place: our brigades and battalions cross watercourses without a bridge where an engineer unit stands, within
  hexagones au plus du PC. ⇒  hexes of the CP.
 il faut un pont, ou un génie sur la rivière avec le Franchissement du PC ⇒ a bridge is needed, or an engineer unit on the river with the CP's Crossing
