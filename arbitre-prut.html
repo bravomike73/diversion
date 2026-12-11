@@ -2592,6 +2592,7 @@ const AR = (() => {
           break; }
         case 'destruction-de-pont': {
           if (!ok) break;
+          if (tenuParBrigadeEni(c, [a.cible])) { eff.push(`hexagone ${a.cible} tenu par une brigade ennemie : le génie ne peut pas y travailler`); cr(c, 'nos', `Destruction du pont de ${a.cible} impossible : l'hexagone est tenu par une brigade ennemie.`); break; }
           if (!S.marqueurs.pontsDetruits.includes(a.cible)) S.marqueurs.pontsDetruits.push(a.cible); S.marqueurs.ponts = S.marqueurs.ponts.filter(h => h !== a.cible);
           appliquerMarqueurs(S); CHG(`Pont détruit en ${a.cible}`, [a.cible]); cr(e, 'eni', `Le pont de ${a.cible} a été détruit.`); eff.push(`pont de ${a.cible} détruit`); break; }
         case 'frago': {
@@ -2618,6 +2619,7 @@ const AR = (() => {
           if (ok) { S.marqueurs.obstacles.push({ hex: a.cible, camp: c }); CHG(`${CAMP[c]} : obstacle en ${a.cible}`, [a.cible], c); cr(e, 'eni', `Un obstacle bloque ${a.cible}.`); eff.push(`obstacle en ${a.cible}`); } break;
         case 'construction-pont': case 'franchissement': if (ok && a.carte === 'franchissement' && (S.camps[c].pcEnMouvement || !pionPC(S, c) || HEX.distance(pionPC(S, c).hex, a.cible) > RAYON_PC)) { eff.push('PC en mouvement ou trop loin : franchissement impossible'); cr(c, 'nos', `Franchissement en ${a.cible} impossible : le PC est en mouvement ou à plus de ${RAYON_PC} hexagones.`); } else if (ok) {
           const H = a.carte === 'franchissement' ? [a.cible].concat(a.cible2 ? [a.cible2] : []) : [a.cible];
+          if (tenuParBrigadeEni(c, H)) { const nm = a.carte === 'franchissement' ? 'Franchissement' : 'Construction de pont'; eff.push(`${H.join(', ')} tenu par une brigade ennemie : le génie ne peut pas y travailler`); cr(c, 'nos', `${nm} en ${H.join(', ')} impossible : l'hexagone est tenu par une brigade ennemie.`); break; }
           for (const h of H) { if (!S.marqueurs.ponts.includes(h)) S.marqueurs.ponts.push(h); S.marqueurs.pontsDetruits = S.marqueurs.pontsDetruits.filter(x => x !== h); }
           appliquerMarqueurs(S); CHG(`${CAMP[c]} : pont en ${H.join(', ')}`, H, c); eff.push(`pont en ${H.join(', ')}`); } break;
         case 'creation-route': if (ok) { S.marqueurs.routes.push(a.cible); appliquerMarqueurs(S); CHG(`${CAMP[c]} : route créée en ${a.cible}`, [a.cible], c); eff.push(`route en ${a.cible}`); } break;
@@ -2668,6 +2670,8 @@ const AR = (() => {
       J(`    ${CAMP[c]} ${nomU(c, id)} : ${ch ? 'axe LOG retracé (' + ch.length + ' hex.)' : 'aucun axe LOG possible'}`);
     }
 
+    /* Ben, 11 déc. : pas de travaux du génie (pont construit, franchissement, pont détruit) sur un hexagone tenu par une brigade ennemie */
+    function tenuParBrigadeEni(c, H) { return U(S, AUTRE(c)).some(x => x.type === 'brigade' && vivant(S, AUTRE(c), x.id) && casesDe(S, AUTRE(c), x.id).some(h => H.includes(h))); }
     /* Rive d'une unité arrêtée dans un hexagone de cours d'eau : celle par laquelle elle est entrée, sinon celle de ses arrières (Ben, 11 déc.) */
     function riveDe(c, u, p) {
       if (!p.hex || !PL.eau(p.hex)) return null;
