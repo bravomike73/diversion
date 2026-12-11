@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4b5025">
 <title>DIV.version : arbitre (plateau du Prut)</title>
-<script src="i18n-en.js?v=202612101900"></script>
+<script src="i18n-en.js?v=202612111600"></script>
 <script src="i18n.js?v=202612091500"></script>
 <style>
   * { box-sizing: border-box; }
@@ -306,12 +306,12 @@ const MISSIONS_REG = ['Mouvement', 'Reconnaissance', 'Attaque', 'Défense'];
 const MISSIONS_REG_MOBILES = new Set(['Mouvement', 'Reconnaissance', 'Attaque']);   // RID, RBD : missions qui demandent un objectif (Ben, 10 déc.)
 /* À quoi sert l'objectif, selon la mission (synthèse de conception, § 5) */
 const ROLE_OBJECTIF = {
-  'Reconnaissance offensive': "la brigade avance jusqu'à cet hexagone et s'arrête devant toute unité ennemie en défense, en mouvement ou en attaque. Elle n'attaque jamais : elle révèle.",
-  'Attaque': "la brigade avance jusqu'à cet hexagone et attaque toute unité ennemie rencontrée en chemin.",
+  'Reconnaissance offensive': "la brigade avance jusqu'à cet hexagone sans sortir de son fuseau et s'arrête devant toute unité ennemie de son fuseau. Elle n'attaque jamais : elle révèle.",
+  'Attaque': "la brigade avance jusqu'à cet hexagone sans sortir de son fuseau. Elle se porte sur les unités ennemies de son fuseau qui sont entre elle et l'objectif, pour les détruire ou les chasser ; elle tire sur celles qui sont de part et d'autre du fuseau, sans s'arrêter pour elles.",
   'Raid': "la brigade fonce jusqu'à cet hexagone et n'y attaque que ce qui s'y trouve. En route, elle ne combat que si on l'attaque.",
   'Conquête de zone': "la brigade avance jusqu'à cet hexagone, attaque et cherche à contourner les unités rencontrées.",
-  'Percée': "la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme.",
-  'Exploitation': "la brigade avance vite jusqu'à cet hexagone et attaque tout ce qu'elle trouve sur son chemin ou à côté.",
+  'Percée': "la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. Comme l'Attaque, elle combat l'ennemi de son fuseau et ne fait que tirer sur celui qui est à côté.",
+  'Exploitation': "la brigade avance vite jusqu'à cet hexagone sans sortir de son fuseau : elle attaque tout ce qu'elle trouve dans son fuseau et tire sur ce qui est à côté, sans s'arrêter pour cela.",
   'Mouvement': "la brigade roule jusqu'à cet hexagone. Elle contourne ou s'arrête devant une unité ennemie immobile.",
   "Défense d'usure": "c'est sa zone de regroupement : arrivée en limite de zone, la brigade passe en Mouvement jusqu'à cet hexagone, puis en Réserve.",
 };
@@ -1929,6 +1929,7 @@ const AR = (() => {
   const MISSION_BATAILLON = m => ({ 'Reconnaissance offensive': 'Reconnaissance', 'Mouvement': 'Mouvement', 'Attaque': 'Attaque', 'Raid': 'Attaque', 'Conquête de zone': 'Attaque', 'Percée': 'Attaque', 'Exploitation': 'Attaque' }[m] || 'Défense');
   const OFFENSIVES = new Set(['Attaque', 'Raid', 'Conquête de zone', 'Percée', 'Exploitation']);
   const RECULENT = new Set(['Défense de zone', "Défense d'usure", 'Couverture']);
+  const VERS_ENNEMI = new Set(['Attaque', 'Percée', 'Exploitation']);   // vont chercher l'ennemi de leur fuseau (Ben, 11 déc.)
   const CONTOURNENT = new Set(['Conquête de zone', 'Raid', 'Mouvement', "Défense d'usure"]);   // les autres vont droit et combattent ce qu'elles trouvent (Ben, 10 déc.)
   const DEFENSIVES = new Set(['Défense ferme', 'Défense de zone', "Défense d'usure", 'Couverture']);   // Exploitation −2 contre elles (Ben, 10 déc.)
   const TYPE_MISSION = { // blindée, mécanisée, motorisée
@@ -2304,6 +2305,23 @@ const AR = (() => {
       return P.length > 1 ? P.slice(0, -1).join(', ') + ' et ' + P[P.length - 1] : P[0];
     };
     const degats = x => { const v = volume(x); return v ? 'nous estimons avoir détruit ' + v : 'dégâts sans doute légers, difficiles à estimer'; };
+    /* Dégâts revendiqués par nos unités sur une même unité ennemie pendant le tour (Ben, 11 déc.) : chacune ne revendique que sa part.
+       Les parts réelles sont additionnées, le total est arrondi en sections, puis réparti entre les tireurs au prorata (plus forts restes) :
+       la somme des revendications est égale aux pertes infligées, jamais l'intégralité des pertes pour chacun. */
+    const REVEND = [];
+    const degatsSur = (c, cible, x) => { REVEND.push({ c, cible, x: Math.max(0, x || 0) }); return '\u0001D' + (REVEND.length - 1) + '\u0001'; };
+    function revendications(txt) {
+      const parts = {}, G = {};
+      REVEND.forEach((r, i) => { (G[r.c + '|' + r.cible] = G[r.c + '|' + r.cible] || []).push(i); });
+      for (const L of Object.values(G)) {
+        const tot = L.reduce((s, i) => s + REVEND[i].x, 0), n = Math.round(tot); if (!tot) { for (const i of L) parts[i] = 0; continue; }
+        const q = L.map(i => ({ i, v: REVEND[i].x / tot * n })); let reste = n;
+        for (const o of q) { o.e = Math.floor(o.v); reste -= o.e; }
+        q.slice().sort((a, b) => (b.v - b.e) - (a.v - a.e) || REVEND[b.i].x - REVEND[a.i].x).slice(0, Math.max(0, reste)).forEach(o => o.e++);
+        for (const o of q) parts[o.i] = o.e;
+      }
+      return txt.replace(/\u0001D(\d+)\u0001/g, (m, i) => degats(parts[i] || 0));
+    }
     /* Pertes subies dans les CR des brigades : en volumes, jamais en % (le % de CAPOPS n'apparaît qu'au total) */
     const perdu = x => { const v = volume(x); return v ? 'nous avons perdu ' + v : 'pertes légères'; };
     const regagne = x => { const v = volume(x); return v ? 'nous avons reconstitué ' + v : 'remise en condition légère'; };
@@ -2640,13 +2658,19 @@ const AR = (() => {
       J(`    ${CAMP[c]} ${nomU(c, id)} : ${ch ? 'axe LOG retracé (' + ch.length + ' hex.)' : 'aucun axe LOG possible'}`);
     }
 
+    /* Une brigade dont la tête irait en h : son dispositif (emprise) ne doit couvrir aucune unité de combat ennemie (Ben, 11 déc.) */
+    function empriseLibre(c, u, p, h) {
+      if (u.type !== 'brigade') return true;
+      const Ec = new Set(); for (const x of U(S, AUTRE(c)).filter(x => COMBAT.has(x.type) && vivant(S, AUTRE(c), x.id))) for (const z of casesDe(S, AUTRE(c), x.id)) Ec.add(z);
+      return !empriseBrigade(h, p.k ?? 0, p.mission, p.fuseau, null).cases.some(z => Ec.has(z));
+    }
     /* Repli d'un hexagone, à l'écart de l'ennemi : brigade usée, défense ferme à 30 % (Ben, 10 déc.) ; renvoie le nouvel hexagone ou null */
     function replier(c, id) {
       const p = Pn(S, c)[id], u = uniteDe(c, id); if (!p || !p.hex) return null;
       const E = new Set(); for (const x of U(S, AUTRE(c)).filter(x => COMBAT.has(x.type) && vivant(S, AUTRE(c), x.id))) for (const h of casesDe(S, AUTRE(c), x.id)) E.add(h);
       const F = u.type === 'brigade' && p.fuseau && p.fuseau.length ? new Set(p.fuseau) : null, arr = HEX.voisin(p.hex, ((p.k ?? 0) + 3) % 6);
       const dE = h => E.size ? Math.min(...[...E].map(x => HEX.distance(x, h))) : 99;
-      const cand = HEX.voisins(p.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v) && !E.has(v) && (!F || F.has(v)));
+      const cand = HEX.voisins(p.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !PL.eau(v) && !E.has(v) && (!F || F.has(v)) && empriseLibre(c, u, p, v));
       const d0 = dE(p.hex), sur = cand.filter(v => dE(v) >= d0); if (!sur.length) return null;   // jamais plus près de l'ennemi
       const amis = new Set(); for (const x of U(S, c).filter(x => x.id !== id && COMBAT.has(x.type) && vivant(S, c, x.id))) for (const h of casesDe(S, c, x.id)) amis.add(h);
       const bsd = bsdHex(S, c), dir = bsd || arr;   // Ben, 10 déc. : repli en direction de la BSD
@@ -2658,7 +2682,7 @@ const AR = (() => {
 
     /* --- 3. Déplacement des brigades (et du RID, du RBD) selon leur mission --- */
     J('— Manœuvre des brigades —');
-    const voisinsCombat = (c, hs) => { const E = new Set(); for (const x of U(S, AUTRE(c)).filter(x => COMBAT.has(x.type))) for (const h of casesDe(S, AUTRE(c), x.id)) E.add(h); return hs.some(h => HEX.zone(h, 1).some(v => E.has(v))); };
+    const voisinsCombat = (c, hs, F) => { const E = new Set(); for (const x of U(S, AUTRE(c)).filter(x => COMBAT.has(x.type))) for (const h of casesDe(S, AUTRE(c), x.id)) if (!F || F.has(h)) E.add(h); return hs.some(h => HEX.zone(h, 1).some(v => E.has(v))); };
     for (const c of ['bleu', 'rouge']) for (const u of U(S, c).filter(u => ['brigade', 'rid', 'rbd'].includes(u.type))) {
       const p = Pn(S, c)[u.id]; if (!p || !p.hex) continue;
       let mis = missionBrig(missionDe(S, c, u.id));
@@ -2669,6 +2693,12 @@ const AR = (() => {
         CHG(`${CAMP[c]} : ${u.nom} usée, ${h1 ? `repli ${h0} → ${h1}, ` : ''}passe en ${nm}`, [h0, h1], c);
         crb(c, u.id, 'mvt', `Mouvement : usée, ${h1 ? `se replie de ${h0} à ${h1}` : 'ne peut pas se replier'} et passe en ${nm}.`, `${u.nom} usée : ${h1 ? `repli de ${h0} à ${h1}, ` : ''}passe en ${nm}.`);
         continue;
+      }
+      if (u.type !== 'brigade') {   // Ben, 11 déc. : un RID ou un RBD ne reste pas dans le dispositif d'une brigade ennemie
+        const Eb = new Set(); for (const x of U(S, AUTRE(c)).filter(x => x.type === 'brigade' && vivant(S, AUTRE(c), x.id))) for (const h of casesDe(S, AUTRE(c), x.id)) Eb.add(h);
+        if (Eb.has(p.hex)) { const h0 = p.hex, h1 = replier(c, u.id);
+          J(`  ${CAMP[c]} ${u.nom} : dans le dispositif d'une brigade ennemie, ${h1 ? `se dégage ${h0} → ${h1}` : 'ne peut pas se dégager'}`);
+          if (h1) { CHG(`${CAMP[c]} : ${u.nom} se dégage ${h0} → ${h1}`, [h0, h1], c); cr(c, 'mvt', `${u.nom} se dégage du dispositif ennemi : ${h0} → ${h1}.`); continue; } }
       }
       let but = p.objectif;
       if (mis === "Défense d'usure") {   // recule pour tenir l'horaire sur la ligne finale, puis rejoint son regroupement
@@ -2683,7 +2713,26 @@ const AR = (() => {
       if (!but || !(VITESSE[mis] > 0) || mis === 'Défense ferme' || mis === 'Réserve' || mis === 'Défense de zone' || mis === 'Couverture' || mis === 'Défense') continue;
       if (p.hex === but) continue;
       const E = hexEnnemisReels(S, c);
-      let ch = (CONTOURNENT.has(mis) ? chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, E) : null) || chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, null);
+      // Ben, 11 déc. : Attaque, Percée, Exploitation restent dans leur fuseau ; l'ennemi qui s'y trouve entre la brigade et son objectif
+      // est attaqué (elle se porte sur lui ou reste au contact) ; celui qui est de part et d'autre du fuseau ne l'arrête pas
+      let etape = null;
+      if (u.type === 'brigade' && VERS_ENNEMI.has(mis) && p.fuseau && p.fuseau.length) {
+        const F = new Set(p.fuseau), d0 = HEX.distance(p.hex, but), mesC = casesDe(S, c, u.id), dev = [];
+        for (const x of U(S, AUTRE(c)).filter(x => COMBAT.has(x.type) && vivant(S, AUTRE(c), x.id))) for (const h of casesDe(S, AUTRE(c), x.id)) if (F.has(h) && HEX.distance(h, but) < d0) dev.push(h);
+        if (dev.some(h => mesC.some(m => HEX.distance(m, h) <= 1))) {
+          J(`  ${CAMP[c]} ${u.nom} (${mis}) reste en ${p.hex} : au contact d'un ennemi de son fuseau, entre elle et son objectif`);
+          crb(c, u.id, 'mvt', `Mouvement : reste en ${p.hex}, au contact de l'ennemi qui barre notre fuseau.`, `${u.nom} reste en ${p.hex}, au contact.`);
+          p.avance = 0; continue;
+        }
+        dev.sort((a, b) => HEX.distance(p.hex, a) - HEX.distance(p.hex, b) || HEX.distance(a, but) - HEX.distance(b, but));
+        if (dev.length && chemin(S, c, p.hex, dev[0], mis, p.fuseau, null)) {
+          etape = dev[0];
+          J(`  ${CAMP[c]} ${u.nom} (${mis}) : ennemi dans son fuseau en ${etape}, entre elle et son objectif : elle se porte sur lui`);
+          crb(c, u.id, 'mvt', `Mouvement : ennemi dans notre fuseau en ${etape}, entre nous et l'objectif : nous nous portons sur lui.`, `${u.nom} se porte sur l'ennemi en ${etape}.`);
+        }
+      }
+      let ch = etape ? chemin(S, c, p.hex, etape, mis, p.fuseau, null) : null;
+      if (!ch) ch = (CONTOURNENT.has(mis) ? chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, E) : null) || chemin(S, c, p.hex, but, mis, u.type === 'brigade' ? p.fuseau : null, null);
       let bloque = null;
       if (!ch) {   // la cause est donnée au joueur ; l'unité avance d'abord jusqu'à l'obstacle (Ben, 10 déc.)
         const Fz = u.type === 'brigade' ? p.fuseau : null, ch2 = chemin(S, c, p.hex, but, mis, Fz, null, true), berge = ch2 ? ch2[ch2.length - 1] : p.hex;
@@ -2725,7 +2774,7 @@ const AR = (() => {
         for (const g of U(S, AUTRE(c)).filter(x => x.type === 'grm' && vivant(S, AUTRE(c), x.id) && em.includes(Pn(S, AUTRE(c))[x.id].hex))) {
           const r = D(`${T}|grm|${g.id}|${u.id}`, `${CAMP[AUTRE(c)]} : ${g.nom} découvert par ${u.nom} ?`, 50, AUTRE(c), 'découvert et détruit si dé ≥ 6 ou 0 (50 %)'); if (r.ok) { detruire(AUTRE(c), g.id, `découvert par ${u.nom}`); if (u.type === 'brigade') envoyerPrisonniers(c, u.id, 1, `${g.nom} détruit`); }
         }
-        if (mis === 'Reconnaissance offensive' || mis === 'Reconnaissance') { if (voisinsCombat(c, em)) { arret = 'contact'; break; } }
+        if (mis === 'Reconnaissance offensive' || mis === 'Reconnaissance') { if (voisinsCombat(c, em, brig && p.fuseau && p.fuseau.length ? new Set(p.fuseau) : null)) { arret = 'contact'; break; } }
         if (nx === but) { arret = 'objectif'; break; }
       }
       if (brig) {
@@ -2777,7 +2826,7 @@ const AR = (() => {
           perteCap(e, x.id, perte, `tirs ${u.type === 'brigade' ? ARTI(c) : 'mortier'}`);
           J(`  ${CAMP[c]} ${u.nom} (${u.type === 'brigade' ? ARTI(c) : 'mortier'}) tire sur ${x.nom} (${hs[0]}) : −${pc(perte)}`);
           const arme = u.type === 'brigade' ? ARTI(c) : 'de mortier', cv = nomVu(c, hs[0]);
-          crb(c, u.id, 'cbt', `Artillerie : tirs ${arme} sur ${cv} en ${hs[0]} : ${degats(perte)}.`, `${u.nom} : tirs ${arme} sur ${cv} en ${hs[0]} (${degats(perte)}).`);
+          crb(c, u.id, 'cbt', `Artillerie : tirs ${arme} sur ${cv} en ${hs[0]} : ${degatsSur(c, x.id, perte)}.`, `${u.nom} : tirs ${arme} sur ${cv} en ${hs[0]} (${degatsSur(c, x.id, perte)}).`);
           crb(e, x.id, 'cbt', `Sous le feu : tirs ${arme} ennemis, ${perdu(perte)}.`, `${x.nom} sous les tirs ${arme} ennemis : −${pc(perte)}.`);
         }
         if (u.type === 'brigade') {
@@ -2812,7 +2861,9 @@ const AR = (() => {
         let contre = false;
         if (mb === 'Défense de zone' && u.type === 'brigade' && (p.ligne || []).some(h => mes.includes(h))) { attaque = true; contre = true; }
         if (!attaque) continue;
-        const cibles = U(S, AUTRE(c)).filter(x => COMBAT.has(x.type) && vivant(S, AUTRE(c), x.id)).map(x => ({ x, d: Math.min(...casesDe(S, AUTRE(c), x.id).flatMap(h => mes.map(m => HEX.distance(m, h)))) })).filter(o => o.d <= 1);
+        // Ben, 11 déc. : une brigade n'attaque que l'ennemi présent dans son fuseau ; de part et d'autre, elle ne fait que tirer
+        const Fz = u.type === 'brigade' && p.fuseau && p.fuseau.length ? new Set(p.fuseau) : null;
+        const cibles = U(S, AUTRE(c)).filter(x => COMBAT.has(x.type) && vivant(S, AUTRE(c), x.id) && (!Fz || casesDe(S, AUTRE(c), x.id).some(h => Fz.has(h)))).map(x => ({ x, d: Math.min(...casesDe(S, AUTRE(c), x.id).flatMap(h => mes.map(m => HEX.distance(m, h)))) })).filter(o => o.d <= 1);
         if (!cibles.length) continue;
         const obj = p.objectif; cibles.sort((a, b) => (obj ? Math.min(...casesDe(S, AUTRE(c), a.x.id).map(h => HEX.distance(h, obj))) - Math.min(...casesDe(S, AUTRE(c), b.x.id).map(h => HEX.distance(h, obj))) : 0) || (b.x.type === 'brigade') - (a.x.type === 'brigade'));
         const t = cibles[0].x; let g = G.find(z => z.def.id === t.id && z.dc === AUTRE(c));
@@ -2927,7 +2978,7 @@ const AR = (() => {
       // recul du défenseur d'un hexagone, avance de l'attaquant
       if (recul && vivant(S, dc, def.id)) {
         const q = Pn(S, dc)[def.id], ah = att.flatMap(a => casesDe(S, ac, a.id)), E = hexEnnemisReels(S, dc), F = q.fuseau && q.fuseau.length ? new Set(q.fuseau) : null;
-        const cand = HEX.voisins(q.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !E.has(v) && (!F || F.has(v)));
+        const cand = HEX.voisins(q.hex).filter(v => v && PL.dans(v) && !horsJeu(v) && !E.has(v) && (!F || F.has(v)) && empriseLibre(dc, def, q, v));
         cand.sort((x, y) => Math.min(...ah.map(h => HEX.distance(h, y))) - Math.min(...ah.map(h => HEX.distance(h, x))) || HEX.distance(x, HEX.voisin(q.hex, ((q.k ?? 0) + 3) % 6) || x) - HEX.distance(y, HEX.voisin(q.hex, ((q.k ?? 0) + 3) % 6) || y));
         const old = q.hex; if (misDB === 'Défense ferme') { q.recul20 = true; delete q.dfCalme; }
         if (cand.length) { q.hex = cand[0]; reculFait = `${old} → ${q.hex}`; majAxe(dc, def.id); lignes.push(`    ${def.nom} recule : ${old} → ${q.hex}`); CHG(`${CAMP[dc]} : ${def.nom} recule ${old} → ${q.hex}`, [old, q.hex], dc); }
@@ -2938,8 +2989,9 @@ const AR = (() => {
           const libre = !occupants(S, dc, [old]).length, misA0 = missionBrig(missionDe(S, ac, a0.id));
           if (libre && a0.type === 'brigade' && HEX.distance(pa0.hex, old) <= 2) {
             const nx = HEX.voisins(pa0.hex).filter(v => v && HEX.distance(v, old) < HEX.distance(pa0.hex, old)).sort((x, y) => HEX.distance(x, old) - HEX.distance(y, old))[0] || old;
-            const F = filesDe(pa0), r = pasBrigade(S, ac, pa0, pa0.hex, nx, misA0, F.o, F.b);
-            if (r.ok) { const o0 = pa0.hex; pa0.hex = nx; pa0.etire = r.o.some(x => x) ? r.o : null; pa0.bancs = r.b.map(x => Math.max(0, arr1(x))); majAxe(ac, a0.id); avanceFaite = `${o0} → ${nx}`; lignes.push(`    ${a0.nom} avance : ${o0} → ${nx}`); CHG(`${CAMP[ac]} : ${a0.nom} avance ${o0} → ${nx}`, [o0, nx], ac); }
+            const F = filesDe(pa0), r = pasBrigade(S, ac, pa0, pa0.hex, nx, misA0, F.o, F.b), dansF = !(pa0.fuseau && pa0.fuseau.length) || pa0.fuseau.includes(nx);
+            if (!dansF) lignes.push(`    ${a0.nom} n'avance pas : ce serait sortir de son fuseau.`);
+            else if (r.ok) { const o0 = pa0.hex; pa0.hex = nx; pa0.etire = r.o.some(x => x) ? r.o : null; pa0.bancs = r.b.map(x => Math.max(0, arr1(x))); majAxe(ac, a0.id); avanceFaite = `${o0} → ${nx}`; lignes.push(`    ${a0.nom} avance : ${o0} → ${nx}`); CHG(`${CAMP[ac]} : ${a0.nom} avance ${o0} → ${nx}`, [o0, nx], ac); }
             else { const t = nomTerrain(r.lent), why = t ? `la progression est lente, le terrain est ${t}` : 'la brigade a déjà employé son temps de progression ce tour'; lignes.push(`    Combat victorieux, mais ${why}.`); victoireSansAvance = why; }
           }
         }
@@ -2958,7 +3010,8 @@ const AR = (() => {
       { const vu = ident(ac, def, tr.hex, { mission: true }).nom, issue = ecart <= -3 ? 'notre attaque est repoussée' : ecart <= 0 ? 'attaque stoppée, l\'ennemi tient' : reculFait === 'impossible' ? 'l\'ennemi, acculé, ne peut pas reculer' : reculFait ? 'l\'ennemi recule' : extraD ? 'l\'ennemi s\'accroche à ses positions et subit des pertes' : 'l\'ennemi tient sur place (' + (txtRecul || 'pas de recul') + ')';
         const partD = x => (pd_ + extraD) * (FA.length > 1 && A > 0 ? x.total / A : 1);
         for (const x of brigA) { const av = x.u.id === att[0].id && avanceFaite ? `, nous avançons (${avanceFaite})` : x.u.id === att[0].id && victoireSansAvance ? `, pas d'avance : ${victoireSansAvance}` : '';
-          crb(ac, x.u.id, 'cbt', `Mêlée : ${g.rencontre ? 'rencontre' : 'attaque'} ${vu} en ${tr.hex}${att.length > 1 ? ' (avec ' + att.filter(a => a.id !== x.u.id).map(a => a.nom).join(', ') + ')' : ''} : ${issue}${av}. Pertes : ${perdu(perteN(x))}. Chez l'ennemi : ${degats(partD(x))}.`); } }
+          crb(ac, x.u.id, 'cbt', `Mêlée : ${g.rencontre ? 'rencontre' : 'attaque'} ${vu} en ${tr.hex}${att.length > 1 ? ' (avec ' + att.filter(a => a.id !== x.u.id).map(a => a.nom).join(', ') + ')' : ''} : ${issue}${av}. Pertes : ${perdu(perteN(x))}. Chez l'ennemi : ${degatsSur(ac, def.id, partD(x))}.`); }
+          for (const x of autresA) cr(ac, 'cbt', `${x.u.nom} : chez l'ennemi (${vu}, en ${tr.hex}), ${degatsSur(ac, def.id, partD(x))}.`); }
       { const nb = {}; for (const a of att) { const n = ident(dc, a, Pn(S, ac)[a.id] ? Pn(S, ac)[a.id].hex : tr.hex, { mission: true }).nom; nb[n] = (nb[n] || 0) + 1; }
         const vus = Object.entries(nb).map(([n, k]) => k > 1 ? `${k} × ${n}` : n).join(' et ');
         const issue = ecart <= -3 ? 'attaque repoussée' : ecart <= 0 ? 'attaque stoppée, nous tenons' : reculFait === 'impossible' ? 'recul forcé impossible, encerclée' : reculFait ? `recul forcé (${reculFait})` : extraD ? 'nous nous accrochons à nos positions et subissons des pertes' : `nous tenons (${txtRecul || 'pas de recul'})`;
@@ -3088,7 +3141,7 @@ const AR = (() => {
       L.push('', `Jauges : BSD ${capaciteBSD(pionBSD(S, c))} % · Appui du corps ${X.jauges.corps}/10 · ALAT ${X.jauges.alat}/8 · Drones ${X.jauges.drone}/12 · POW ${X.jauges.pow ?? JAUGES_DEPART.pow}/100 (sans risque jusqu'à ${powCapacite(c)})${(X.powConvois || []).length ? ` · prisonniers en route : ${X.powConvois.reduce((s, v) => s + v.n, 0)} cran(s)` : ''}`);
       sec('Logistique', C.log);
       if (S.fin) L.push('', 'FIN DE PARTIE : ' + S.fin.txt);
-      textes[c] = L.join('\n');
+      textes[c] = revendications(L.join('\n'));
       const pions = {}; for (const [id, p] of Object.entries(X.pions)) pions[id] = { hex: p.hex, k: p.k, mission: p.mission, cap: p.cap ?? 100, objectif: p.objectif || null, perdus: p.perdus || null, neutre: p.neutre || 0, fuseau: p.fuseau || [], ligne: p.ligne || [], horaire: p.horaire || null, axe: p.axe || [], dispo: p.dispo || null, etire: p.etire || null, bataillon: p.bataillon || null };
       synchro[c] = { pions, retirer: [...new Set(X.morts)], jauges: { ...X.jauges }, connus: neuf.map(({ tour, ...k }) => k), oublier: oub, pcEnMouvement: !!X.pcEnMouvement, cr: textes[c], anim: ANIM[c], fin: S.fin ? { gagnant: S.fin.gagnant, txt: S.fin.txt } : null, ponts: { construits: [...S.marqueurs.ponts], detruits: [...S.marqueurs.pontsDetruits] }, marqueurs: { obstacles: S.marqueurs.obstacles.map(o => ({ hex: o.hex, camp: o.camp })), forts: S.marqueurs.forts.filter(f => f.camp === c).map(f => ({ hex: f.hex })) } };
     }

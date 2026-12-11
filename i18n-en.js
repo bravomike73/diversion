@@ -1523,6 +1523,17 @@ Ligne finale : cliquez les hexagones dans l'ordre, d'un bout à l'autre. ⇒ Fin
 touchée ( ⇒ hit (
 dégâts légers ⇒ light damage
 pertes estimées : ⇒ estimated losses:
+# 11 déc. : missions dans le fuseau, revendications de dégâts réparties, RID/RBD hors du dispositif ennemi
+la brigade avance jusqu'à cet hexagone sans sortir de son fuseau et s'arrête devant toute unité ennemie de son fuseau. Elle n'attaque jamais : elle révèle. ⇒ the brigade advances to this hex without leaving its sector and stops in front of any enemy unit in its sector. It never attacks: it reveals.
+la brigade avance jusqu'à cet hexagone sans sortir de son fuseau. Elle se porte sur les unités ennemies de son fuseau qui sont entre elle et l'objectif, pour les détruire ou les chasser ; elle tire sur celles qui sont de part et d'autre du fuseau, sans s'arrêter pour elles. ⇒ the brigade advances to this hex without leaving its sector. It closes in on enemy units in its sector between it and the objective, to destroy them or drive them out; it fires on those on either side of the sector without stopping for them.
+la brigade avance lentement jusqu'à cet hexagone, avec un bonus contre la défense ferme. Comme l'Attaque, elle combat l'ennemi de son fuseau et ne fait que tirer sur celui qui est à côté. ⇒ the brigade advances slowly to this hex, with a bonus against a firm defence. Like the Attack, it fights the enemy in its sector and only fires on the enemy alongside.
+la brigade avance vite jusqu'à cet hexagone sans sortir de son fuseau : elle attaque tout ce qu'elle trouve dans son fuseau et tire sur ce qui est à côté, sans s'arrêter pour cela. ⇒ the brigade advances fast to this hex without leaving its sector: it attacks everything it finds in its sector and fires on what is alongside, without stopping for it.
+, au contact de l'ennemi qui barre notre fuseau. ⇒ , in contact with the enemy blocking our sector.
+Mouvement : ennemi dans notre fuseau en ⇒ Movement: enemy in our sector at
+, entre nous et l'objectif : nous nous portons sur lui. ⇒ , between us and the objective: we close in on it.
+ : chez l'ennemi ( ⇒ : enemy side (
+se dégage du dispositif ennemi ⇒ pulls clear of the enemy position
+se porte sur l'ennemi en ⇒ closes in on the enemy at
 `;
 // règles à motifs, appliquées avant les fragments (ordre des mots différent en anglais)
 window.I18N_EN_REGLES = [
