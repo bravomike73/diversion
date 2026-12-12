@@ -101,27 +101,40 @@ Mécanisée ou blindée ⇒ Mechanized or armored
 3ème Division ⇒ 3rd Division
 EM 1re DIV ⇒ HQ 1st DIV
 EM 3e DIV ⇒ HQ 3rd DIV
-EM 2e DIV G ⇒ HQ 2nd G DIV
 EM 31e DIV ⇒ HQ 31st DIV
-2e Division de la Garde « Tamanskaïa » ⇒ 2nd Guards Division “Tamanskaya”
-2e DIV de la Garde « Tamanskaïa » ⇒ 2nd Guards DIV “Tamanskaya”
-42e Division de la Garde « Evpatoria » ⇒ 42nd Guards Division “Evpatoria”
-42e DIV de la Garde « Evpatoria » ⇒ 42nd Guards DIV “Evpatoria”
+# Forces Vostok (pays imaginaire) : divisions et brigades du plateau du Prut
+1re division de chars de la Garde ⇒ 1st Guards Tank Division
+2e division mécanisée de la Garde ⇒ 2nd Guards Mechanized Division
+3e division motorisée ⇒ 3rd Motorized Division
+4e division d'infanterie ⇒ 4th Infantry Division
+Insigne de la 1re division de chars de la Garde ⇒ 1st Guards Tank Division insignia
+Insigne de la 2e division mécanisée de la Garde ⇒ 2nd Guards Mechanized Division insignia
+Insigne de la 3e division motorisée ⇒ 3rd Motorized Division insignia
+Insigne de la 4e division d'infanterie ⇒ 4th Infantry Division insignia
+EM 1re DCG ⇒ HQ 1st GTD
+EM 2e DMG ⇒ HQ 2nd GMD
+EM 3e DM ⇒ HQ 3rd MD
+EM 4e DI ⇒ HQ 4th ID
+de chars de la Garde ⇒ Guards Tank
+mécanisée de la Garde ⇒ Guards Mechanized
+=d'infanterie ⇒ Infantry
+11e brigade de chars de la Garde ⇒ 11th Guards Tank Brigade
+12e brigade de chars de la Garde ⇒ 12th Guards Tank Brigade
+13e brigade d'infanterie mécanisée de la Garde ⇒ 13th Guards Mechanized Infantry Brigade
+21e brigade d'infanterie mécanisée de la Garde ⇒ 21st Guards Mechanized Infantry Brigade
+22e brigade d'infanterie mécanisée de la Garde ⇒ 22nd Guards Mechanized Infantry Brigade
+23e brigade de chars de la Garde ⇒ 23rd Guards Tank Brigade
+31e brigade d'infanterie motorisée ⇒ 31st Motorized Infantry Brigade
+32e brigade d'infanterie mécanisée ⇒ 32nd Mechanized Infantry Brigade
+33e brigade de chars ⇒ 33rd Tank Brigade
+41e brigade d'infanterie motorisée ⇒ 41st Motorized Infantry Brigade
+42e brigade d'infanterie motorisée ⇒ 42nd Motorized Infantry Brigade
+43e brigade d'infanterie motorisée ⇒ 43rd Motorized Infantry Brigade
+66e brigade de chars (renfort) ⇒ 66th Tank Brigade (reinforcement)
 Division de la Garde ⇒ Guards Division
 Insigne de la 1re Division ⇒ 1st Division insignia
-Insigne de la 2e Division de la Garde ⇒ 2nd Guards Division insignia
 Insigne de la 3e Division ⇒ 3rd Division insignia
-Insigne de la 42e Division de la Garde ⇒ 42nd Guards Division insignia
-« Tamanskaïa » ⇒ “Tamanskaya”
-« Evpatoria » ⇒ “Evpatoria”
-1er RFMG « Sébastopol » ⇒ 1st GMRR “Sevastopol”
-15e RFMG « Chavlinski » ⇒ 15th GMRR “Shavlinsky”
-136e brigade de fusiliers motorisés de la Garde « Ouman-Berlin » (renfort) ⇒ 136th Guards Motor Rifle Brigade “Uman-Berlin” (reinforcement)
-1er régiment de chars de la Garde ⇒ 1st Guards Tank Regiment
 27e brigade d'infanterie de montagne ⇒ 27th Mountain Infantry Brigade
-291e régiment de fusiliers motorisés de la Garde ⇒ 291st Guards Motor Rifle Regiment
-70e régiment de fusiliers motorisés de la Garde ⇒ 70th Guards Motor Rifle Regiment
-71e régiment de fusiliers motorisés de la Garde ⇒ 71st Guards Motor Rifle Regiment
 régiment de fusiliers motorisés de la Garde ⇒ Guards Motor Rifle Regiment
 brigade de fusiliers motorisés de la Garde ⇒ Guards Motor Rifle Brigade
 2e brigade blindée ⇒ 2nd Armored Brigade

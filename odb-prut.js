@@ -1,12 +1,13 @@
 /* Ordres de bataille jouables sur le plateau du Prut (plateau ouvert, fiche plateaux/fiche-prut.md).
-   Chaque camp choisit sa division ; elle est rangée dans compo.div de la mise en place (défaut : 3e DIV, 2e DIV de la Garde).
+   Chaque camp choisit sa division ; elle est rangée dans compo.div de la mise en place (défaut : 3e DIV, 2e division mécanisée de la Garde de Vostok).
+   Rouges = Forces Vostok (pays imaginaire) : divisions v1 à v4, identifiants distincts des divisions bleues 1 et 3.
    Brigade : id (identifiant des pions), nom, long, num (chiffre du pion), org (appuis organiques affichés).
    - composition fixe : genre + regs [nom, arme, symbole] ;
    - composition au choix (Bleus) : mode 'mot' (3 inf. + 1 cav. = motorisée) ou 'meca' (= mécanisée), 2 + 2 = blindée ;
      regs [nom, 'inf' | 'cav', symbole], defaut = les 4 régiments retenus par défaut ; blindeRoue : blindée sur roues.
-   Appuis : noms des pions divisionnaires ; {i} = numéro de la sous-unité. */
+   Appuis : noms des pions divisionnaires ; {i} = numéro de la sous-unité, ou liste des noms quand la numérotation n'est pas continue. */
 window.ODB_PRUT = {
-  defaut: { bleu: '3', rouge: '2' },
+  defaut: { bleu: '3', rouge: 'v2' },
   bleu: {
     '1': {
       nom: '1re Division', court: '1re DIV',
@@ -40,41 +41,65 @@ window.ODB_PRUT = {
     },
   },
   rouge: {
-    '2': {
-      nom: '2e DIV de la Garde « Tamanskaïa »', court: '2e DIV G',
+    'v1': {
+      nom: '1re division de chars de la Garde', court: '1re DCG',
       brigades: [
-        { id: 'r-1RFMG', nom: '1er RFMG', long: '1er RFMG « Sébastopol »', num: '1', genre: 'motorisée',
-          regs: [['Sébastopol 1', 'inf', 'moto'], ['Sébastopol 2', 'inf', 'moto'], ['Sébastopol 3', 'inf', 'moto'], ['Sébastopol 4', 'inf', 'moto']], org: [['Sébastopol ART', 'art'], ['Sébastopol GEN', 'gen']] },
-        { id: 'r-15RFMG', nom: '15e RFMG', long: '15e RFMG « Chavlinski »', num: '15', genre: 'mécanisée',
-          regs: [['Chavlinski 1', 'inf', 'meca'], ['Chavlinski 2', 'inf', 'meca'], ['Chavlinski 3', 'inf', 'meca'], ['Chavlinski 4', 'cav', 'blinde']], org: [['Chavlinski ART', 'art'], ['Chavlinski GEN', 'gen']] },
-        { id: 'r-1RCG', nom: '1er RCG', long: '1er régiment de chars de la Garde', num: '1', genre: 'blindée',
-          regs: [['1 / 1er Chars', 'cav', 'blinde'], ['2 / 1er Chars', 'cav', 'blinde'], ['3 / 1er Chars', 'cav', 'blinde'], ['4 / 1er Chars', 'inf', 'meca']], org: [['1er Chars / ART', 'art'], ['1er Chars / GEN', 'gen']] },
+        { id: 'r-11BCG', nom: '11e BCG', long: '11e brigade de chars de la Garde', num: '11', genre: 'blindée',
+          regs: [['111e BChG', 'cav', 'blinde'], ['112e BChG', 'cav', 'blinde'], ['113e BFMG', 'inf', 'meca'], ['114e BFMG', 'inf', 'meca']], org: [['117e BAA', 'art'], ['116e BG', 'gen']] },
+        { id: 'r-12BCG', nom: '12e BCG', long: '12e brigade de chars de la Garde', num: '12', genre: 'blindée',
+          regs: [['121e BChG', 'cav', 'blinde'], ['122e BChG', 'cav', 'blinde'], ['123e BFMG', 'inf', 'meca'], ['124e BFMG', 'inf', 'meca']], org: [['127e BAA', 'art'], ['126e BG', 'gen']] },
+        { id: 'r-13BIMG', nom: '13e BIMG', long: '13e brigade d\'infanterie mécanisée de la Garde', num: '13', genre: 'mécanisée',
+          regs: [['131e BFMG', 'inf', 'meca'], ['132e BFMG', 'inf', 'meca'], ['133e BFMG', 'inf', 'meca'], ['134e BChG', 'cav', 'blinde']], org: [['137e BAA', 'art'], ['136e BG', 'gen']] },
       ],
-      appuis: { pc: 'EM 2e DIV G', bsd: 'BSD 2', rid: '331e VDV', rbd: '11e RCI', zarr: '{i} / 141e Rosg.', gam: '55e RIH', grm: '{i} / 136', drone: '{i} / 1174', lru: 'Simferopol {i}',
-        gen: '{i} / 211', satcp: '{i} / 1117', samp: '4 / 1117', ge: '{i} / 47' },
+      appuis: { pc: 'EM 1re DCG', bsd: 'BSD 1', rid: '152e BIMot', rbd: '151e BCh', zarr: '14{i}e BDT', gam: '145e EAv', grm: '16{i}e CRD', drone: ['175e EDr', '176e EDr', '177e EDr'], lru: '17{i}e BLM',
+        gen: '19{i}e CGL', satcp: '18{i}e BDSA', samp: '184e BMSA', ge: ['196e CGE', '197e CGE'] },
     },
-    '42': {
-      nom: '42e DIV de la Garde « Evpatoria »', court: '42e DIV G',
+    'v2': {
+      nom: '2e division mécanisée de la Garde', court: '2e DMG',
       brigades: [
-        { id: 'r-70RFMG', nom: '70e RFMG', long: '70e régiment de fusiliers motorisés de la Garde', num: '70', genre: 'mécanisée',
-          regs: [['70 / 1', 'inf', 'meca'], ['70 / 2', 'inf', 'meca'], ['70 / 3', 'inf', 'meca'], ['70 / 4', 'cav', 'blinde']], org: [['70 / ART', 'art'], ['70 / GEN', 'gen']] },
-        { id: 'r-71RFMG', nom: '71e RFMG', long: '71e régiment de fusiliers motorisés de la Garde', num: '71', genre: 'motorisée',
-          regs: [['71 / 1', 'inf', 'moto'], ['71 / 2', 'inf', 'moto'], ['71 / 3', 'inf', 'moto'], ['71 / 4', 'inf', 'moto']], org: [['71 / ART', 'art'], ['71 / GEN', 'gen']] },
-        { id: 'r-291RFMG', nom: '291e RFMG', long: '291e régiment de fusiliers motorisés de la Garde', num: '291', genre: 'motorisée',
-          regs: [['291 / 1', 'inf', 'moto'], ['291 / 2', 'inf', 'moto'], ['291 / 3', 'inf', 'moto'], ['291 / 4', 'inf', 'moto']], org: [['291 / ART', 'art'], ['291 / GEN', 'gen']] },
+        { id: 'r-21BIMG', nom: '21e BIMG', long: '21e brigade d\'infanterie mécanisée de la Garde', num: '21', genre: 'mécanisée',
+          regs: [['211e BFMG', 'inf', 'meca'], ['212e BFMG', 'inf', 'meca'], ['213e BFMG', 'inf', 'meca'], ['214e BChG', 'cav', 'blinde']], org: [['217e BAA', 'art'], ['216e BG', 'gen']] },
+        { id: 'r-22BIMG', nom: '22e BIMG', long: '22e brigade d\'infanterie mécanisée de la Garde', num: '22', genre: 'mécanisée',
+          regs: [['221e BFMG', 'inf', 'meca'], ['222e BFMG', 'inf', 'meca'], ['223e BFMG', 'inf', 'meca'], ['224e BChG', 'cav', 'blinde']], org: [['227e BAA', 'art'], ['226e BG', 'gen']] },
+        { id: 'r-23BCG', nom: '23e BCG', long: '23e brigade de chars de la Garde', num: '23', genre: 'blindée',
+          regs: [['231e BChG', 'cav', 'blinde'], ['232e BChG', 'cav', 'blinde'], ['233e BFMG', 'inf', 'meca'], ['234e BFMG', 'inf', 'meca']], org: [['237e BAA', 'art'], ['236e BG', 'gen']] },
       ],
-      // pions divisionnaires validés par Ben (8 déc.) : ceux de la 2e DIV, sauf le PC, la BSD et les SGRM, déclinés pour la 42e
-      // (les SGRM « 136 » se confondaient avec la 136e BFMG de renfort)
-      appuis: { pc: 'EM 42e DIV G', bsd: 'BSD 42', rid: '331e VDV', rbd: '11e RCI', zarr: '{i} / 141e Rosg.', gam: '55e RIH', grm: '{i} / 42e Rens.', drone: '{i} / 1174', lru: 'Simferopol {i}',
-        gen: '{i} / 211', satcp: '{i} / 1117', samp: '4 / 1117', ge: '{i} / 47' },
+      appuis: { pc: 'EM 2e DMG', bsd: 'BSD 2', rid: '252e BIMot', rbd: '251e BCh', zarr: '24{i}e BDT', gam: '245e EAv', grm: '26{i}e CRD', drone: ['275e EDr', '276e EDr', '277e EDr'], lru: '27{i}e BLM',
+        gen: '29{i}e CGL', satcp: '28{i}e BDSA', samp: '284e BMSA', ge: ['296e CGE', '297e CGE'] },
+    },
+    'v3': {
+      nom: '3e division motorisée', court: '3e DM',
+      brigades: [
+        { id: 'r-31BIMot', nom: '31e BIMot', long: '31e brigade d\'infanterie motorisée', num: '31', genre: 'motorisée',
+          regs: [['311e BIMot', 'inf', 'moto'], ['312e BIMot', 'inf', 'moto'], ['313e BIMot', 'inf', 'moto'], ['314e BCh', 'cav', 'blinde']], org: [['317e BAA', 'art'], ['316e BG', 'gen']] },
+        { id: 'r-32BIM', nom: '32e BIM', long: '32e brigade d\'infanterie mécanisée', num: '32', genre: 'mécanisée',
+          regs: [['321e BFM', 'inf', 'meca'], ['322e BFM', 'inf', 'meca'], ['323e BFM', 'inf', 'meca'], ['324e BCh', 'cav', 'blinde']], org: [['327e BAA', 'art'], ['326e BG', 'gen']] },
+        { id: 'r-33BC', nom: '33e BC', long: '33e brigade de chars', num: '33', genre: 'blindée',
+          regs: [['331e BCh', 'cav', 'blinde'], ['332e BCh', 'cav', 'blinde'], ['333e BIMot', 'inf', 'moto'], ['334e BIMot', 'inf', 'moto']], org: [['337e BAA', 'art'], ['336e BG', 'gen']] },
+      ],
+      appuis: { pc: 'EM 3e DM', bsd: 'BSD 3', rid: '352e BIMot', rbd: '351e BCh', zarr: '34{i}e BDT', gam: '345e EAv', grm: '36{i}e CRD', drone: ['375e EDr', '376e EDr', '377e EDr'], lru: '37{i}e BLM',
+        gen: '39{i}e CGL', satcp: '38{i}e BDSA', samp: '384e BMSA', ge: ['396e CGE', '397e CGE'] },
+    },
+    'v4': {
+      nom: '4e division d\'infanterie', court: '4e DI',
+      brigades: [
+        { id: 'r-41BIMot', nom: '41e BIMot', long: '41e brigade d\'infanterie motorisée', num: '41', genre: 'motorisée',
+          regs: [['411e BIMot', 'inf', 'moto'], ['412e BIMot', 'inf', 'moto'], ['413e BIMot', 'inf', 'moto'], ['414e BCh', 'cav', 'blinde']], org: [['417e BAA', 'art'], ['416e BG', 'gen']] },
+        { id: 'r-42BIMot', nom: '42e BIMot', long: '42e brigade d\'infanterie motorisée', num: '42', genre: 'motorisée',
+          regs: [['421e BIMot', 'inf', 'moto'], ['422e BIMot', 'inf', 'moto'], ['423e BIMot', 'inf', 'moto'], ['424e BCh', 'cav', 'blinde']], org: [['427e BAA', 'art'], ['426e BG', 'gen']] },
+        { id: 'r-43BIMot', nom: '43e BIMot', long: '43e brigade d\'infanterie motorisée', num: '43', genre: 'motorisée',
+          regs: [['431e BIMot', 'inf', 'moto'], ['432e BIMot', 'inf', 'moto'], ['433e BIMot', 'inf', 'moto'], ['434e BCh', 'cav', 'blinde']], org: [['437e BAA', 'art'], ['436e BG', 'gen']] },
+      ],
+      appuis: { pc: 'EM 4e DI', bsd: 'BSD 4', rid: '452e BIMot', rbd: '451e BCh', zarr: '44{i}e BDT', gam: '445e EAv', grm: '46{i}e CRD', drone: ['475e EDr', '476e EDr', '477e EDr'], lru: '47{i}e BLM',
+        gen: '49{i}e CGL', satcp: '48{i}e BDSA', samp: '484e BMSA', ge: ['496e CGE', '497e CGE'] },
     },
   },
-  // renforts de l'attaquant, quelle que soit sa division (4 brigades contre 3)
+  // renforts de l'attaquant, quelle que soit sa division (4 brigades contre 3) ; Prut : toujours la 66e brigade de chars
   renforts: {
     bleu: [],
     rouge: [
-      { id: 'r-136', nom: '136e BFMG', long: '136e brigade de fusiliers motorisés de la Garde « Ouman-Berlin » (renfort)', num: '136', genre: 'mécanisée',
-        regs: [['1 / 136e', 'inf', 'meca'], ['2 / 136e', 'inf', 'meca'], ['3 / 136e', 'inf', 'meca'], ['Chars / 136e', 'cav', 'blinde']], org: [['136e / ART', 'art'], ['136e / GEN', 'gen']] },
+      { id: 'r-66BC', nom: '66e BC', long: '66e brigade de chars (renfort)', num: '66', genre: 'blindée',
+          regs: [['661e BCh', 'cav', 'blinde'], ['662e BCh', 'cav', 'blinde'], ['663e BIMot', 'inf', 'moto'], ['664e BIMot', 'inf', 'moto']], org: [['667e BAA', 'art'], ['666e BG', 'gen']] },
     ],
   },
 };

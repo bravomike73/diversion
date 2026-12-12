@@ -49,9 +49,9 @@
   if (PAGE === 'deploiement' && PLATEAU === 'prut') try {
     const ch = JSON.parse(localStorage.getItem('div-choix') || 'null');
     if (ch && ch.plateau === 'prut' && ch.division) {
-      const div = String(ch.division), c = ['2', '42'].includes(div) ? 'rouge' : 'bleu';
+      const div = String(ch.division), c = div.startsWith('v') ? 'rouge' : 'bleu';   // divisions Vostok : v1 à v4
       const e = JSON.parse(localStorage.getItem(K.dep) || 'null') || { camp: c, bleu: { compo: {}, pions: {} }, rouge: { compo: {}, pions: {} } };
-      const X = e[c] || (e[c] = { compo: {}, pions: {} }), cur = (X.compo && X.compo.div) || (c === 'bleu' ? '3' : '2');
+      const X = e[c] || (e[c] = { compo: {}, pions: {} }), cur = (X.compo && X.compo.div) || (c === 'bleu' ? '3' : 'v2');
       if (cur !== div) { X.compo = Object.assign({}, ch.compo || {}, { div }); X.pions = {}; }
       else if (!X.compo || !Object.keys(X.compo).some(k => k !== 'div')) X.compo = Object.assign({}, ch.compo || {}, { div });
       else X.compo.div = div;
