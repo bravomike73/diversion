@@ -328,7 +328,7 @@ function genreBrig(camp, b) {
   const ch = choixDe(camp, b), inf = ch.filter(r => (b.regs.find(x => x[0] === r) || [])[1] === 'inf').length, cav = ch.length - inf;
   return inf === 3 && cav === 1 ? (b.mode === 'mot' ? 'motorisée' : 'mécanisée') : inf === 2 && cav === 2 ? 'blindée' : null;
 }
-const nomA = (t, i) => String(t).replace('{i}', i);
+const nomA = (t, i) => Array.isArray(t) ? t[i - 1] : String(t).replace('{i}', i);
 function appuis(camp, n) {
   const A = ODBc(camp).appuis, B = camp === 'bleu';
   const L = [

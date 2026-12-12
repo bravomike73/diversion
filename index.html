@@ -310,8 +310,8 @@
   body.ecran4ru #fond-ru { opacity: 1; transform: none; }
   #divs-ru { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1.4s ease-in-out; }
   body.ecran4ru #divs-ru { opacity: 1; pointer-events: auto; transition-delay: 1s; }
-  #divs-ru .div { --lueur: 255, 70, 60; top: 60%; }
-  #divs-ru .div.d2 { left: 18%; } #divs-ru .div.d42 { left: 82%; }
+  #divs-ru .div { --lueur: 255, 70, 60; top: 58%; width: 13vw; }
+  #divs-ru .div.dv1 { left: 14%; } #divs-ru .div.dv2 { left: 38%; } #divs-ru .div.dv3 { left: 62%; } #divs-ru .div.dv4 { left: 86%; }
   #divs-ru .div .nom-camp { white-space: nowrap; font-size: 1rem; letter-spacing: .2em; text-align: center; line-height: 1.6; bottom: -3.6rem; }
   #divs-ru .div .nom-camp small { display: block; font-size: .8em; letter-spacing: .2em; color: #ffd2c8; }
   #divs-ru.choisi .div:not(.elu) { opacity: .12; filter: grayscale(1); transition: opacity 1.2s ease-out, filter 1.2s; }
@@ -491,15 +491,25 @@
   <div id="fond-ru"></div>
   <div id="titre-ecran4ru">Choix de la division</div>
   <div id="divs-ru">
-    <button class="div d2" data-div="2" title="2e Division de la Garde « Tamanskaïa »">
+    <button class="div dv1" data-div="v1" title="1re division de chars de la Garde">
       <span class="rayons"></span><span class="halo"></span>
-      <img alt="Insigne de la 2e Division de la Garde" src="img/accueil/insigne-2div-garde.webp">
-      <span class="nom-camp">2<sup>ème</sup> Division de la Garde<small>« Tamanskaïa »</small></span>
+      <img alt="Insigne de la 1re division de chars de la Garde" src="img/accueil/insigne-vostok-1div-chars-garde.webp">
+      <span class="nom-camp">1<sup>ère</sup> Division<small>de chars de la Garde</small></span>
     </button>
-    <button class="div d42" data-div="42" title="42e Division de la Garde « Evpatoria »">
+    <button class="div dv2" data-div="v2" title="2e division mécanisée de la Garde">
       <span class="rayons"></span><span class="halo"></span>
-      <img alt="Insigne de la 42e Division de la Garde" src="img/accueil/insigne-42div-garde.webp">
-      <span class="nom-camp">42<sup>ème</sup> Division de la Garde<small>« Evpatoria »</small></span>
+      <img alt="Insigne de la 2e division mécanisée de la Garde" src="img/accueil/insigne-vostok-2div-meca-garde.webp">
+      <span class="nom-camp">2<sup>ème</sup> Division<small>mécanisée de la Garde</small></span>
+    </button>
+    <button class="div dv3" data-div="v3" title="3e division motorisée">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Insigne de la 3e division motorisée" src="img/accueil/insigne-vostok-3div-motorisee.webp">
+      <span class="nom-camp">3<sup>ème</sup> Division<small>motorisée</small></span>
+    </button>
+    <button class="div dv4" data-div="v4" title="4e division d'infanterie">
+      <span class="rayons"></span><span class="halo"></span>
+      <img alt="Insigne de la 4e division d'infanterie" src="img/accueil/insigne-vostok-4div-infanterie.webp">
+      <span class="nom-camp">4<sup>ème</sup> Division<small>d'infanterie</small></span>
     </button>
     <button id="retour-div-ru" class="retour-ru">‹ Retour</button>
   </div>
@@ -551,7 +561,7 @@
       }, 1400);
       return;
     }
-    // les Russes arrivent devant le ministère de la Défense, même fondu enchaîné
+    // les Vostok arrivent devant le ministère de la Défense, même fondu enchaîné
     setTimeout(() => document.body.classList.add('ecran4ru'), 600);
     setTimeout(() => {
       document.body.classList.remove('ecran3', 'zoomcarte');
@@ -665,8 +675,8 @@
     document.body.classList.remove('ecran4fr'); document.body.classList.add('ecran3');
   };
 
-  // Écran 4 (Russes) : composition des brigades fixe, on passe directement à la partie
-  const NOMS_RU = { '2': '2e Division de la Garde « Tamanskaïa »', '42': '42e Division de la Garde « Evpatoria »' };
+  // Écran 4 (Vostok) : composition des brigades fixe, on passe directement à la partie
+  const NOMS_RU = { v1: '1re division de chars de la Garde', v2: '2e division mécanisée de la Garde', v3: '3e division motorisée', v4: "4e division d'infanterie" };
   document.querySelectorAll('#divs-ru .div').forEach(d => d.addEventListener('click', () => {
     if (divChoisie) return;
     divChoisie = d.dataset.div;
@@ -780,13 +790,13 @@
 
   // ===== Plateau choisi (écran 3) : Tokmak (fermé) impose ses divisions et ses brigades ; le Prut (ouvert) laisse choisir la division =====
   let plateauChoisi = 'azov', compoChoisie = null;
-  const PRUT_DIVS = ['1', '3', '2', '42'];   // plateau du Prut ouvert : les quatre divisions
+  const PRUT_DIVS = ['1', '3', 'v1', 'v2', 'v3', 'v4'];   // plateau du Prut ouvert : les deux divisions françaises et les quatre divisions Vostok
   const ODB_TOKMAK = { bleu: '1re Division : 9e BIMa, 7e BB et 3-4 (US) BB.', rouge: '31e division mécanisée : 311e, 312e et 313e BM, 314e BB.' };
   function avantPlateau(z) {
     if (z.classList.contains('interdite')) return false;
     plateauChoisi = z.dataset.plateau || 'azov'; compoChoisie = null;
     document.querySelectorAll('#liens-pages a.lien-page').forEach(a => { const p = (a.getAttribute('href').match(/^(deploiement|joueur|arbitre)/) || [])[1]; if (p) a.href = p + (plateauChoisi === 'prut' ? '-prut' : '') + '.html'; });
-    // Prut : plateau ouvert, « Les ponts du Siret » : chaque camp choisit sa division (odb-prut.js), la 136e renforce les Rouges
+    // Prut : plateau ouvert, « Les ponts du Siret » : chaque camp choisit sa division (odb-prut.js), la 66e brigade de chars renforce les Rouges (Vostok)
     document.querySelectorAll('.div').forEach(d => d.classList.toggle('indispo', plateauChoisi === 'prut' && !PRUT_DIVS.includes(d.dataset.div)));
     return true;
   }
