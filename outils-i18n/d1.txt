@@ -162,8 +162,7 @@ Régiment d'infanterie divisionnaire ⇒ Divisional infantry regiment
 Armée de terre française ⇒ French Army
 Armée de Terre ⇒ French Army
 Armée de terre ⇒ French Army
-Forces terrestres russes ⇒ Russian Ground Forces
-Forces Armées Russes ⇒ Russian Armed Forces
+Forces Vostok ⇒ Vostok Forces
 3 inf. + 1 cav. = motorisée · 2 + 2 = blindée ⇒ 3 inf. + 1 cav. = motorized · 2 + 2 = armored
 3 inf. + 1 chars = mécanisée · 2 + 2 = blindée ⇒ 3 inf. + 1 tank = mechanized · 2 + 2 = armored
 # ===== Missions =====
